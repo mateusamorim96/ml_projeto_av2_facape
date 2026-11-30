@@ -15,11 +15,18 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+# hash do commit para reports/environment.json (a imagem não tem git):
+#   docker build --build-arg GIT_COMMIT=$(git rev-parse --short HEAD) -t grupo-07 .
+ARG GIT_COMMIT=desconhecido
+ENV GIT_COMMIT=${GIT_COMMIT}
+
 # Dependências primeiro: melhora o cache de build
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
+# Os dados brutos NÃO entram na imagem (.dockerignore): o pipeline baixa os zips
+# oficiais da PRF e confere o sha256. Para reaproveitar um download, monte data/raw.
 # Um único comando executa o pipeline completo
 CMD ["python", "-m", "src.pipeline", "--config", "configs/base.yaml"]

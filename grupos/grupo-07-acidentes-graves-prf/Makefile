@@ -22,16 +22,16 @@ pipeline:
 	$(PY) -m src.pipeline --config $(CONFIG)
 
 docker-build:
-	docker build -t $(IMAGEM) .
+	docker build --build-arg GIT_COMMIT=$$(git rev-parse --short HEAD) -t $(IMAGEM) .
 
 docker:
-	docker run --rm -v "$(PWD)/data/raw:/app/data/raw:ro" $(IMAGEM)
+	docker run --rm -v "$(PWD)/data/raw:/app/data/raw" -v "$(PWD)/reports:/app/reports" -v "$(PWD)/experiments:/app/experiments" $(IMAGEM)
 
 validar:
-	$(PY) ../scripts/check_entrega.py --grupo grupo-07-acidentes-graves-prf --entrega $(E)
+	$(PY) ../../scripts/check_entrega.py --raiz ../.. --grupo grupo-07 --entrega $(E)
 
 entrega:
-	$(PY) ../scripts/check_entrega.py --grupo grupo-07-acidentes-graves-prf --entrega $(E)
+	$(PY) ../../scripts/check_entrega.py --raiz ../.. --grupo grupo-07 --entrega $(E)
 
 limpar:
 	rm -rf .venv __pycache__ .pytest_cache

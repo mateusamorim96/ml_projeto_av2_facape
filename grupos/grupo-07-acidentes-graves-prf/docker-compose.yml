@@ -8,8 +8,8 @@ services:
       PYTHONHASHSEED: "42"
       MPLBACKEND: "Agg"
     volumes:
-      # dados brutos ficam fora da imagem (não versionados)
-      - ./data/raw:/app/data/raw:ro
+      # dados brutos ficam fora da imagem (não versionados); o pipeline baixa se faltar
+      - ./data/raw:/app/data/raw
       - ./reports:/app/reports
       - ./experiments:/app/experiments
     command: ["python", "-m", "src.pipeline", "--config", "configs/base.yaml"]
