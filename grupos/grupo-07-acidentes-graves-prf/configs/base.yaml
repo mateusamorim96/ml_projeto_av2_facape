@@ -1,0 +1,142 @@
+# Configuração base do pipeline — G07
+# Todos os caminhos são relativos à raiz da pasta do grupo.
+
+project:
+  grupo: G07
+  nome: acidentes-graves-prf-pe
+  ods: 3
+  meta: "3.6"
+  seed: 42
+
+dados:
+  raw: data/raw/            # ignorado pelo Git
+  processed: data/processed/
+  # arquivos oficiais da PRF: "Acidentes (Agrupados por ocorrência)" — um zip por ano.
+  # Os ids são os do Google Drive usados pelos links "Baixar planilha" do portal
+  # https://www.gov.br/prf/pt-br/acesso-a-informacao/dados-abertos/dados-abertos-da-prf
+  padrao_arquivo: "datatran{ano}.zip"
+  anos:
+    2017: 1HPLWt5f_l4RIX3tKjI4tUXyZOev52W0N
+    2018: 1cM4IgGMIiR-u4gBIH5IEe3DcvBvUzedi
+    2019: 1pN3fn2wY34GH6cY-gKfbxRJJBFE0lb_l
+    2020: 1esu6IiH5TVTxFoedv6DBGDd01Gvi8785
+    2021: 12xH8LX9aN2gObR766YN3cMcuycwyCJDz
+    2022: 1PRQjuV5gOn_nn6UNvaJyVURDIfbSAK4-
+    2023: 1-WO3SfNrwwZ5_l7fRTiwBKRw7mi1-HUq
+    2024: 14lB0vqMFkaZj8HZ44b0njYgxs9nAN8KO
+    2025: 1-G3MdmHBt6CprDwcW99xxC4BZ2DU5ryR
+  # sha256 dos zips usados neste estudo (conferido a cada execução)
+  sha256:
+    2017: b5d40934c644e61fed2d70b332aca55b5f4bb293a90cf1771749cd2e2fc20fba
+    2018: a8eab316cc17c1af4d2295a5617c5cce37b57b4737a0d76ce902ed4e7c91084c
+    2019: 3a7022edf4690334aae309cb1b01a7c98649bd9a0a05ce7d0bd3e7416183155d
+    2020: 92cb80217a17268c4f6fb8f91f36284ce90f28aac7053f0e857fafa5e838c9d8
+    2021: a246e0d1205860a475335f8996b532cbe2ca4c1c349bb5a1531bf47a779e3901
+    2022: 5ace05699b82c720e47e28768323630310ef7fe300db57388da246fb448c8855
+    2023: b233c47d16b3980a6692472f9fe1bbab57698700fbb918d22628a5c0a382d985
+    2024: 905dac836867297b261e4edefff6cdb470809814e7e1796b3f2f57517099d165
+    2025: 52c8a631ac9d428bf845e2fa996b8c61f66b219f7014a61d292f9d95d186bb0f
+  arquivo: acidentes-pe.csv   # base consolidada gerada em data/processed/
+  uf: PE
+  alvo: acidente_grave
+  coluna_tempo: ano
+  # validação temporal: o último ano fica guardado como teste final (nunca usado em ajuste)
+  ano_teste: 2025
+  proporcao_teste: null       # não usado: o teste é o ano_teste
+  estratificar: true
+
+atributos:
+  categoricos:
+    - dia_semana
+    - fase_dia
+    - condicao_metereologica
+    - tipo_pista
+    - sentido_via
+    - uso_solo
+    - br
+    - municipio
+  numericos:
+    - hora
+    - mes
+    - km
+    - latitude
+    - longitude
+    - fim_de_semana
+  # o traçado da via vem como lista ("Reta;Declive") e vira indicadores binários
+  tracado: tracado_via
+  # colunas que NÃO podem entrar no modelo (vazamento do alvo ou só conhecidas depois)
+  proibidas:
+    - mortos
+    - feridos_graves
+    - feridos_leves
+    - feridos
+    - ilesos
+    - ignorados
+    - pessoas
+    - veiculos
+    - classificacao_acidente
+    - causa_acidente
+    - tipo_acidente
+    - id
+
+preprocessamento:
+  # decisões justificadas em docs/decisoes-tecnicas.md
+  imputacao_numerica: mediana      # mediana | media | constante
+  imputacao_categorica: moda
+  escalonamento: standard          # standard | minmax | none
+  one_hot_min_frequency: 30
+
+validacao:
+  esquema: repeated-stratified-k-fold
+  n_splits: 5
+  n_repeats: 10
+  metrica_principal: average_precision   # AUC-PR
+  metrica_secundaria: roc_auc
+  recall_alvo: 0.70                       # limiar de decisão da proposta
+
+modelos:
+  baseline:
+    tipo: decision-tree            # árvore rasa: regra interpretável
+    parametros:
+      max_depth: 3
+      min_samples_leaf: 50
+      class_weight: balanced
+  referencia:
+    tipo: dummy                    # piso: prevê a prevalência
+    parametros:
+      strategy: prior
+  familia_1:
+    tipo: logistic                 # linear
+    parametros:
+      C: [0.01, 0.1, 1.0, 10.0]
+  familia_2:
+    tipo: random-forest            # árvores em bagging
+    parametros:
+      n_estimators: [300]
+      max_depth: [8, 14, null]
+      min_samples_leaf: [5, 20]
+      max_features: ["sqrt", 0.3]
+  familia_3:
+    tipo: hist-gradient-boosting   # árvores em boosting
+    parametros:
+      learning_rate: [0.03, 0.1]
+      max_leaf_nodes: [15, 31]
+      min_samples_leaf: [20, 60]
+      l2_regularization: [0.0, 1.0]
+
+busca:
+  metodo: grid                     # grid | random
+  n_iter: 30
+  cv_interna: 3
+  scoring: average_precision
+
+saidas:
+  tabelas: reports/tables/
+  figuras: reports/figures/
+  ambiente: reports/environment.json
+  runs: experiments/runs.csv
+
+teste_estatistico:
+  metodo: friedman-wilcoxon        # Friedman global + Wilcoxon pareado campeão × demais
+  alpha: 0.05
+  correcao: holm

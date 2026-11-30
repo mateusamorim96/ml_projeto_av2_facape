@@ -1,0 +1,251 @@
+modelo,repeticao,fold,auc_pr,roc_auc,auc_pr_treino
+Dummy (prevalência),0,0,0.3252,0.5000,0.3253
+Árvore rasa (baseline),0,0,0.4268,0.6286,0.4172
+Regressão logística,0,0,0.4568,0.6335,0.4778
+Random Forest,0,0,0.4718,0.6418,0.6312
+Gradient Boosting,0,0,0.4694,0.6368,0.5324
+Dummy (prevalência),0,1,0.3253,0.5000,0.3253
+Árvore rasa (baseline),0,1,0.4222,0.6284,0.4177
+Regressão logística,0,1,0.4655,0.6477,0.4759
+Random Forest,0,1,0.4806,0.6495,0.6228
+Gradient Boosting,0,1,0.4762,0.6491,0.5245
+Dummy (prevalência),0,2,0.3253,0.5000,0.3253
+Árvore rasa (baseline),0,2,0.4075,0.6106,0.4200
+Regressão logística,0,2,0.4680,0.6412,0.4748
+Random Forest,0,2,0.4678,0.6403,0.6272
+Gradient Boosting,0,2,0.4597,0.6377,0.5289
+Dummy (prevalência),0,3,0.3253,0.5000,0.3253
+Árvore rasa (baseline),0,3,0.4180,0.6236,0.4189
+Regressão logística,0,3,0.4568,0.6367,0.4777
+Random Forest,0,3,0.4742,0.6457,0.6278
+Gradient Boosting,0,3,0.4620,0.6423,0.5213
+Dummy (prevalência),0,4,0.3253,0.5000,0.3253
+Árvore rasa (baseline),0,4,0.4117,0.6158,0.4200
+Regressão logística,0,4,0.4623,0.6460,0.4764
+Random Forest,0,4,0.4589,0.6390,0.6261
+Gradient Boosting,0,4,0.4634,0.6383,0.5323
+Dummy (prevalência),1,0,0.3252,0.5000,0.3253
+Árvore rasa (baseline),1,0,0.4078,0.6080,0.4204
+Regressão logística,1,0,0.4589,0.6358,0.4776
+Random Forest,1,0,0.4643,0.6388,0.6261
+Gradient Boosting,1,0,0.4572,0.6317,0.5295
+Dummy (prevalência),1,1,0.3253,0.5000,0.3253
+Árvore rasa (baseline),1,1,0.4202,0.6237,0.4143
+Regressão logística,1,1,0.4624,0.6480,0.4770
+Random Forest,1,1,0.4728,0.6468,0.6309
+Gradient Boosting,1,1,0.4704,0.6469,0.5181
+Dummy (prevalência),1,2,0.3253,0.5000,0.3253
+Árvore rasa (baseline),1,2,0.4204,0.6222,0.4181
+Regressão logística,1,2,0.4691,0.6422,0.4740
+Random Forest,1,2,0.4779,0.6483,0.6264
+Gradient Boosting,1,2,0.4755,0.6439,0.5206
+Dummy (prevalência),1,3,0.3253,0.5000,0.3253
+Árvore rasa (baseline),1,3,0.4224,0.6315,0.4183
+Regressão logística,1,3,0.4754,0.6491,0.4721
+Random Forest,1,3,0.4757,0.6479,0.6242
+Gradient Boosting,1,3,0.4711,0.6453,0.5247
+Dummy (prevalência),1,4,0.3253,0.5000,0.3253
+Árvore rasa (baseline),1,4,0.4097,0.6117,0.4208
+Regressão logística,1,4,0.4422,0.6329,0.4828
+Random Forest,1,4,0.4586,0.6424,0.6259
+Gradient Boosting,1,4,0.4579,0.6419,0.5259
+Dummy (prevalência),2,0,0.3252,0.5000,0.3253
+Árvore rasa (baseline),2,0,0.4171,0.6137,0.4192
+Regressão logística,2,0,0.4539,0.6300,0.4784
+Random Forest,2,0,0.4619,0.6343,0.6266
+Gradient Boosting,2,0,0.4611,0.6322,0.5156
+Dummy (prevalência),2,1,0.3253,0.5000,0.3253
+Árvore rasa (baseline),2,1,0.4191,0.6189,0.4185
+Regressão logística,2,1,0.4662,0.6408,0.4759
+Random Forest,2,1,0.4810,0.6425,0.6288
+Gradient Boosting,2,1,0.4797,0.6427,0.5279
+Dummy (prevalência),2,2,0.3253,0.5000,0.3253
+Árvore rasa (baseline),2,2,0.4155,0.6191,0.4182
+Regressão logística,2,2,0.4737,0.6523,0.4732
+Random Forest,2,2,0.4742,0.6531,0.6283
+Gradient Boosting,2,2,0.4734,0.6505,0.5297
+Dummy (prevalência),2,3,0.3253,0.5000,0.3253
+Árvore rasa (baseline),2,3,0.4188,0.6266,0.4186
+Regressão logística,2,3,0.4571,0.6391,0.4792
+Random Forest,2,3,0.4698,0.6448,0.6247
+Gradient Boosting,2,3,0.4676,0.6446,0.5276
+Dummy (prevalência),2,4,0.3253,0.5000,0.3253
+Árvore rasa (baseline),2,4,0.4145,0.6228,0.4177
+Regressão logística,2,4,0.4600,0.6512,0.4764
+Random Forest,2,4,0.4636,0.6481,0.6267
+Gradient Boosting,2,4,0.4613,0.6507,0.5320
+Dummy (prevalência),3,0,0.3252,0.5000,0.3253
+Árvore rasa (baseline),3,0,0.4145,0.6225,0.4195
+Regressão logística,3,0,0.4549,0.6446,0.4782
+Random Forest,3,0,0.4608,0.6507,0.6281
+Gradient Boosting,3,0,0.4577,0.6433,0.5338
+Dummy (prevalência),3,1,0.3253,0.5000,0.3253
+Árvore rasa (baseline),3,1,0.4221,0.6215,0.4171
+Regressão logística,3,1,0.4729,0.6413,0.4736
+Random Forest,3,1,0.4864,0.6482,0.6228
+Gradient Boosting,3,1,0.4801,0.6456,0.5260
+Dummy (prevalência),3,2,0.3253,0.5000,0.3253
+Árvore rasa (baseline),3,2,0.4162,0.6140,0.4192
+Regressão logística,3,2,0.4558,0.6341,0.4779
+Random Forest,3,2,0.4667,0.6371,0.6274
+Gradient Boosting,3,2,0.4727,0.6348,0.5309
+Dummy (prevalência),3,3,0.3253,0.5000,0.3253
+Árvore rasa (baseline),3,3,0.4194,0.6255,0.4184
+Regressão logística,3,3,0.4646,0.6447,0.4767
+Random Forest,3,3,0.4714,0.6448,0.6257
+Gradient Boosting,3,3,0.4666,0.6415,0.5304
+Dummy (prevalência),3,4,0.3253,0.5000,0.3253
+Árvore rasa (baseline),3,4,0.4124,0.6180,0.4200
+Regressão logística,3,4,0.4622,0.6375,0.4762
+Random Forest,3,4,0.4723,0.6460,0.6308
+Gradient Boosting,3,4,0.4627,0.6432,0.5250
+Dummy (prevalência),4,0,0.3252,0.5000,0.3253
+Árvore rasa (baseline),4,0,0.4310,0.6353,0.4153
+Regressão logística,4,0,0.4765,0.6523,0.4722
+Random Forest,4,0,0.4878,0.6564,0.6282
+Gradient Boosting,4,0,0.4824,0.6533,0.5283
+Dummy (prevalência),4,1,0.3253,0.5000,0.3253
+Árvore rasa (baseline),4,1,0.4080,0.6112,0.4202
+Regressão logística,4,1,0.4580,0.6393,0.4782
+Random Forest,4,1,0.4715,0.6419,0.6232
+Gradient Boosting,4,1,0.4645,0.6400,0.5294
+Dummy (prevalência),4,2,0.3253,0.5000,0.3253
+Árvore rasa (baseline),4,2,0.4128,0.6186,0.4201
+Regressão logística,4,2,0.4495,0.6359,0.4788
+Random Forest,4,2,0.4583,0.6415,0.6257
+Gradient Boosting,4,2,0.4510,0.6347,0.5328
+Dummy (prevalência),4,3,0.3253,0.5000,0.3253
+Árvore rasa (baseline),4,3,0.4176,0.6220,0.4191
+Regressão logística,4,3,0.4688,0.6442,0.4750
+Random Forest,4,3,0.4699,0.6402,0.6277
+Gradient Boosting,4,3,0.4652,0.6416,0.5144
+Dummy (prevalência),4,4,0.3253,0.5000,0.3253
+Árvore rasa (baseline),4,4,0.4140,0.6163,0.4187
+Regressão logística,4,4,0.4603,0.6420,0.4774
+Random Forest,4,4,0.4679,0.6405,0.6250
+Gradient Boosting,4,4,0.4665,0.6353,0.5287
+Dummy (prevalência),5,0,0.3252,0.5000,0.3253
+Árvore rasa (baseline),5,0,0.4199,0.6254,0.4172
+Regressão logística,5,0,0.4585,0.6505,0.4784
+Random Forest,5,0,0.4663,0.6550,0.6261
+Gradient Boosting,5,0,0.4692,0.6534,0.5270
+Dummy (prevalência),5,1,0.3253,0.5000,0.3253
+Árvore rasa (baseline),5,1,0.4077,0.6111,0.4214
+Regressão logística,5,1,0.4565,0.6351,0.4786
+Random Forest,5,1,0.4564,0.6364,0.6297
+Gradient Boosting,5,1,0.4540,0.6350,0.5190
+Dummy (prevalência),5,2,0.3253,0.5000,0.3253
+Árvore rasa (baseline),5,2,0.4230,0.6296,0.4175
+Regressão logística,5,2,0.4758,0.6545,0.4730
+Random Forest,5,2,0.4847,0.6554,0.6247
+Gradient Boosting,5,2,0.4811,0.6546,0.5289
+Dummy (prevalência),5,3,0.3253,0.5000,0.3253
+Árvore rasa (baseline),5,3,0.4168,0.6179,0.4190
+Regressão logística,5,3,0.4613,0.6403,0.4764
+Random Forest,5,3,0.4662,0.6400,0.6274
+Gradient Boosting,5,3,0.4621,0.6410,0.5302
+Dummy (prevalência),5,4,0.3253,0.5000,0.3253
+Árvore rasa (baseline),5,4,0.4181,0.6201,0.4195
+Regressão logística,5,4,0.4595,0.6251,0.4759
+Random Forest,5,4,0.4783,0.6392,0.6300
+Gradient Boosting,5,4,0.4709,0.6354,0.5214
+Dummy (prevalência),6,0,0.3252,0.5000,0.3253
+Árvore rasa (baseline),6,0,0.4094,0.6155,0.4216
+Regressão logística,6,0,0.4567,0.6438,0.4772
+Random Forest,6,0,0.4651,0.6444,0.6259
+Gradient Boosting,6,0,0.4658,0.6454,0.5265
+Dummy (prevalência),6,1,0.3253,0.5000,0.3253
+Árvore rasa (baseline),6,1,0.4150,0.6206,0.4191
+Regressão logística,6,1,0.4622,0.6377,0.4773
+Random Forest,6,1,0.4698,0.6474,0.6251
+Gradient Boosting,6,1,0.4631,0.6447,0.5276
+Dummy (prevalência),6,2,0.3253,0.5000,0.3253
+Árvore rasa (baseline),6,2,0.4050,0.6062,0.4214
+Regressão logística,6,2,0.4486,0.6347,0.4806
+Random Forest,6,2,0.4536,0.6329,0.6297
+Gradient Boosting,6,2,0.4511,0.6333,0.5322
+Dummy (prevalência),6,3,0.3253,0.5000,0.3253
+Árvore rasa (baseline),6,3,0.4282,0.6321,0.4162
+Regressão logística,6,3,0.4754,0.6523,0.4729
+Random Forest,6,3,0.4839,0.6521,0.6256
+Gradient Boosting,6,3,0.4772,0.6511,0.5165
+Dummy (prevalência),6,4,0.3253,0.5000,0.3253
+Árvore rasa (baseline),6,4,0.4270,0.6311,0.4166
+Regressão logística,6,4,0.4748,0.6423,0.4733
+Random Forest,6,4,0.4811,0.6451,0.6317
+Gradient Boosting,6,4,0.4770,0.6402,0.5281
+Dummy (prevalência),7,0,0.3252,0.5000,0.3253
+Árvore rasa (baseline),7,0,0.4117,0.6190,0.4203
+Regressão logística,7,0,0.4604,0.6444,0.4760
+Random Forest,7,0,0.4625,0.6418,0.6220
+Gradient Boosting,7,0,0.4638,0.6449,0.5234
+Dummy (prevalência),7,1,0.3253,0.5000,0.3253
+Árvore rasa (baseline),7,1,0.4217,0.6240,0.4167
+Regressão logística,7,1,0.4690,0.6403,0.4754
+Random Forest,7,1,0.4758,0.6448,0.6264
+Gradient Boosting,7,1,0.4704,0.6422,0.5239
+Dummy (prevalência),7,2,0.3253,0.5000,0.3253
+Árvore rasa (baseline),7,2,0.4000,0.6030,0.4223
+Regressão logística,7,2,0.4511,0.6269,0.4793
+Random Forest,7,2,0.4673,0.6344,0.6281
+Gradient Boosting,7,2,0.4638,0.6307,0.5150
+Dummy (prevalência),7,3,0.3253,0.5000,0.3253
+Árvore rasa (baseline),7,3,0.4235,0.6284,0.4174
+Regressão logística,7,3,0.4707,0.6551,0.4748
+Random Forest,7,3,0.4785,0.6549,0.6259
+Gradient Boosting,7,3,0.4807,0.6562,0.5168
+Dummy (prevalência),7,4,0.3253,0.5000,0.3253
+Árvore rasa (baseline),7,4,0.4204,0.6199,0.4169
+Regressão logística,7,4,0.4620,0.6440,0.4765
+Random Forest,7,4,0.4692,0.6479,0.6299
+Gradient Boosting,7,4,0.4627,0.6398,0.5237
+Dummy (prevalência),8,0,0.3252,0.5000,0.3253
+Árvore rasa (baseline),8,0,0.4082,0.6169,0.4203
+Regressão logística,8,0,0.4576,0.6387,0.4785
+Random Forest,8,0,0.4743,0.6500,0.6244
+Gradient Boosting,8,0,0.4661,0.6409,0.5236
+Dummy (prevalência),8,1,0.3253,0.5000,0.3253
+Árvore rasa (baseline),8,1,0.4235,0.6204,0.4181
+Regressão logística,8,1,0.4691,0.6382,0.4741
+Random Forest,8,1,0.4751,0.6417,0.6268
+Gradient Boosting,8,1,0.4719,0.6430,0.5212
+Dummy (prevalência),8,2,0.3253,0.5000,0.3253
+Árvore rasa (baseline),8,2,0.4247,0.6280,0.4172
+Regressão logística,8,2,0.4682,0.6500,0.4750
+Random Forest,8,2,0.4767,0.6488,0.6229
+Gradient Boosting,8,2,0.4754,0.6471,0.5285
+Dummy (prevalência),8,3,0.3253,0.5000,0.3253
+Árvore rasa (baseline),8,3,0.4143,0.6191,0.4196
+Regressão logística,8,3,0.4599,0.6425,0.4767
+Random Forest,8,3,0.4644,0.6407,0.6286
+Gradient Boosting,8,3,0.4684,0.6420,0.5288
+Dummy (prevalência),8,4,0.3253,0.5000,0.3253
+Árvore rasa (baseline),8,4,0.4135,0.6183,0.4188
+Regressão logística,8,4,0.4608,0.6426,0.4778
+Random Forest,8,4,0.4667,0.6461,0.6269
+Gradient Boosting,8,4,0.4614,0.6456,0.5246
+Dummy (prevalência),9,0,0.3252,0.5000,0.3253
+Árvore rasa (baseline),9,0,0.4227,0.6274,0.4173
+Regressão logística,9,0,0.4789,0.6533,0.4713
+Random Forest,9,0,0.4849,0.6618,0.6297
+Gradient Boosting,9,0,0.4906,0.6581,0.5280
+Dummy (prevalência),9,1,0.3253,0.5000,0.3253
+Árvore rasa (baseline),9,1,0.4098,0.6141,0.4199
+Regressão logística,9,1,0.4667,0.6381,0.4757
+Random Forest,9,1,0.4775,0.6393,0.6249
+Gradient Boosting,9,1,0.4601,0.6354,0.5200
+Dummy (prevalência),9,2,0.3253,0.5000,0.3253
+Árvore rasa (baseline),9,2,0.4075,0.6083,0.4199
+Regressão logística,9,2,0.4512,0.6326,0.4796
+Random Forest,9,2,0.4541,0.6325,0.6264
+Gradient Boosting,9,2,0.4471,0.6305,0.5328
+Dummy (prevalência),9,3,0.3253,0.5000,0.3253
+Árvore rasa (baseline),9,3,0.4299,0.6359,0.4149
+Regressão logística,9,3,0.4629,0.6431,0.4766
+Random Forest,9,3,0.4788,0.6505,0.6280
+Gradient Boosting,9,3,0.4760,0.6483,0.5293
+Dummy (prevalência),9,4,0.3253,0.5000,0.3253
+Árvore rasa (baseline),9,4,0.3970,0.6101,0.4114
+Regressão logística,9,4,0.4579,0.6419,0.4773
+Random Forest,9,4,0.4649,0.6416,0.6281
+Gradient Boosting,9,4,0.4615,0.6387,0.5338

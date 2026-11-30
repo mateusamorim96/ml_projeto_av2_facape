@@ -1,0 +1,18 @@
+grupo,valor,n,prevalencia
+fase_dia,amanhecer,969,0.3560
+fase_dia,anoitecer,1352,0.3669
+fase_dia,plena noite,9440,0.4015
+fase_dia,pleno dia,14248,0.2782
+tipo_pista,dupla,12595,0.2694
+tipo_pista,multipla,3020,0.2672
+tipo_pista,simples,10394,0.4228
+uso_solo,rural,12481,0.3646
+uso_solo,urbano,13528,0.2990
+condicao_metereologica,ceu claro,16645,0.3482
+condicao_metereologica,chuva,2245,0.2744
+condicao_metereologica,garoa/chuvisco,643,0.3484
+condicao_metereologica,neve,1,1.0000
+condicao_metereologica,nevoeiro/neblina,53,0.3585
+condicao_metereologica,nublado,3648,0.3136
+condicao_metereologica,sol,2249,0.2699
+condicao_metereologica,vento,164,0.3354

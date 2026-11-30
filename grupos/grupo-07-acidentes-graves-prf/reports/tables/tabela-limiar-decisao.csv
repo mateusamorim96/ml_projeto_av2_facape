@@ -1,0 +1,3 @@
+conjunto,limiar,recall,precisao,f1,alertas_pct,vp,fp,fn,vn
+fora do fold (treino),0.4241,0.7000,0.3958,0.5056,0.5753,5236,7994,2244,7522
+teste 2025,0.4241,0.6735,0.4431,0.5345,0.5626,751,944,364,954

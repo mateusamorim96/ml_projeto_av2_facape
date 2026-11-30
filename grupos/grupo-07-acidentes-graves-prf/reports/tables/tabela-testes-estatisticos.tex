@@ -1,0 +1,10 @@
+\begin{tabular}{lllllllllllll}
+\toprule
+comparacao & diferenca media auc pr & ic95 inf & ic95 sup & estatistica w & p valor & efeito rank bisserial & p valor t corrigido & vitorias campeao & folds & p valor holm & p t corrigido holm & significativo \\
+\midrule
+Random Forest $\times$ Gradient Boosting & 0.004 & -0.001 & 0.008 & 159.000 & 0.000 & 0.751 & 0.127 & 42 & 50 & 0.000 & 0.127 & não \\
+Random Forest $\times$ Regressão logística & 0.008 & 0.003 & 0.014 & 11.000 & 0.000 & 0.983 & 0.003 & 47 & 50 & 0.000 & 0.007 & sim \\
+Random Forest $\times$ Árvore rasa (baseline) & 0.054 & 0.048 & 0.061 & 0.000 & 0.000 & 1.000 & 0.000 & 50 & 50 & 0.000 & 0.000 & sim \\
+Random Forest $\times$ Dummy (prevalência) & 0.146 & 0.137 & 0.155 & 0.000 & 0.000 & 1.000 & 0.000 & 50 & 50 & 0.000 & 0.000 & sim \\
+\bottomrule
+\end{tabular}

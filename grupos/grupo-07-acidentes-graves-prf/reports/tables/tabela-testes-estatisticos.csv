@@ -1,0 +1,5 @@
+comparacao,diferenca_media_auc_pr,ic95_inf,ic95_sup,estatistica_w,p_valor,efeito_rank_bisserial,p_valor_t_corrigido,vitorias_campeao,folds,p_valor_holm,p_t_corrigido_holm,significativo
+Random Forest × Gradient Boosting,0.0035,-0.0010,0.0081,159.0000,0.0000,0.7506,0.1269,42,50,0.0000,0.1269,não
+Random Forest × Regressão logística,0.0083,0.0029,0.0137,11.0000,0.0000,0.9827,0.0034,47,50,0.0000,0.0068,sim
+Random Forest × Árvore rasa (baseline),0.0545,0.0478,0.0611,0.0000,0.0000,1.0000,0.0000,50,50,0.0000,0.0000,sim
+Random Forest × Dummy (prevalência),0.1456,0.1366,0.1545,0.0000,0.0000,1.0000,0.0000,50,50,0.0000,0.0000,sim

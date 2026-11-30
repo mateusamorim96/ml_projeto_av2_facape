@@ -1,0 +1,279 @@
+% ============================================================
+% Artigo do Projeto AV2 — G07 (acidentes graves nas rodovias federais de PE)
+% Compilar a partir desta pasta: latexmk -pdf artigo.tex
+% Regra: tabelas, figuras e números vêm do pipeline:
+%   ../reports/tables/numeros.tex (macros \aucCampeao etc.),
+%   ../reports/tables/artigo-tabela-*.tex e ../reports/figures/*.png.
+% ============================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{siunitx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\graphicspath{{../reports/figures/}}
+
+\input{../reports/tables/numeros.tex}
+
+\title{Quando um acidente vira tragédia? Estimando o risco de acidentes graves nas rodovias federais de Pernambuco com dados abertos da PRF}
+\author{João Matheus Ribeiro Soares (G07) \\ Machine Learning --- Ciência da Computação, FACAPE --- 2026.2}
+\date{Dezembro de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A meta 3.6 dos Objetivos de Desenvolvimento Sustentável pede a redução das mortes e dos ferimentos no trânsito.
+A Polícia Rodoviária Federal (PRF) costuma priorizar a fiscalização pela quantidade de acidentes, que mistura ocorrências
+leves e graves. Este trabalho testa se é possível estimar a probabilidade de um acidente numa rodovia federal de Pernambuco
+terminar com morto ou ferido grave usando apenas o contexto conhecido antes do acidente: local, horário, características
+da via e clima. Usamos \nTotal{} ocorrências registradas pela PRF entre 2017 e 2025, das quais \prevGeral\% foram graves.
+Comparamos um baseline interpretável e três famílias de modelos em validação cruzada estratificada repetida ($5\times10$),
+com teste temporal no ano de 2025. A Random Forest obteve AUC-PR de \aucCampeao{} (IC 95\%: \icCampeaoInf--\icCampeaoSup),
+contra \aucBaseline{} da árvore rasa e \aucDummy{} do acaso. Mas a diferença para o Gradient Boosting não foi significativa
+pelo teste corrigido, e a regressão logística foi a melhor no teste. No limiar escolhido para recall de 0,70, o modelo
+teve recall de \recallTeste{} nos acidentes graves de 2025, com precisão de \precisaoTeste. O sinal é moderado e serve para
+ordenar trechos e horários por risco, não para prever acidentes individuais.
+\end{abstract}
+
+\section{Introdução}
+
+Os acidentes de trânsito estão entre as principais causas de morte de jovens no mundo, e a meta 3.6 da Agenda 2030 propôs
+reduzir pela metade as mortes e os ferimentos nas estradas~\cite{onu2015,who2023}. No Brasil, a Polícia Rodoviária Federal
+(PRF) registra cada acidente atendido nas rodovias federais e publica esses registros como dados abertos~\cite{prf2026}.
+Esses dados são usados principalmente para estatística descritiva, como os anuários que contam acidentes por rodovia.
+
+Contar acidentes, porém, não é o mesmo que medir risco de gravidade. Em Pernambuco, a BR-101, no litoral, é a rodovia com
+mais acidentes registrados, mas tem a menor proporção de casos graves; rodovias do interior, com menos
+ocorrências, chegam perto de metade de acidentes graves (Figura~\ref{fig:mapa}). Se a fiscalização segue só a contagem,
+ela tende a ir para onde há muitas colisões leves.
+
+A pergunta deste trabalho é: \emph{usando apenas informações de contexto conhecidas antes do acidente, é possível estimar
+a probabilidade de um acidente registrado pela PRF em Pernambuco resultar em morto ou ferido grave, com desempenho
+superior a um classificador de referência medido por AUC-PR em validação cruzada repetida?} A decisão associada é:
+se o modelo indicar risco acima de um limiar que garanta recall de 0,70, a PRF inclui aquele trecho e faixa de horário
+como prioritários na escala de fiscalização do mês seguinte.
+
+A literatura de segurança viária estuda a gravidade de acidentes há décadas, com modelos estatísticos ordenados e
+logísticos~\cite{savolainen2011} e, mais recentemente, com árvores e métodos de aprendizado de máquina, que capturam
+interações sem especificá-las~\cite{chang2006,iranitalab2017}. Este trabalho aplica essa ideia aos dados abertos
+da PRF com três cuidados: excluir toda informação que só existe depois do acidente, validar em um ano que o modelo
+nunca viu e comparar os modelos com testes estatísticos que levam em conta a sobreposição dos folds.
+
+\section{Métodos}
+
+\subsection{Dados}
+
+Usamos os arquivos ``Acidentes (Agrupados por ocorrência)'' da PRF de 2017 a 2025 (um CSV por ano, \nBrasil{}
+ocorrências no Brasil), baixados do portal oficial em 30/11/2026, com o sha256 de cada arquivo registrado e conferido
+a cada execução. Os dados são abertos (Decreto n.º 8.777/2016), com uso livre mediante citação da fonte. Recortamos as
+\nTotal{} ocorrências em Pernambuco. A base por ocorrência não contém nome, documento, placa, idade ou sexo dos envolvidos;
+a base por pessoa não foi usada.
+
+A variável-alvo \texttt{acidente\_grave} vale 1 quando houve pelo menos um morto ou um ferido grave. Ela não é cópia de
+nenhuma coluna mantida no modelo: as contagens de vítimas e a classificação oficial do acidente foram usadas só para
+construir o alvo e depois descartadas. Também descartamos a causa e o tipo do acidente, porque são apurados depois da
+ocorrência e não ajudariam a decidir onde fiscalizar. Ficaram 15 atributos de contexto: hora, fase do dia, dia da
+semana, fim de semana, mês, rodovia, quilômetro, município, latitude, longitude, sentido, condição meteorológica, tipo de
+pista, traçado e uso do solo (urbano ou rural). A proporção de graves sobe de \prevPrimeiroAno\% em 2017 para
+\prevUltimoAno\% em 2025, por isso o ano de 2025 foi separado como teste (Tabela~\ref{tab:split}).
+
+\begin{table}[H]
+\centering
+\caption{Divisão temporal dos dados. O teste (2025) não foi usado em nenhuma etapa de ajuste.}
+\label{tab:split}
+\small
+\input{../reports/tables/artigo-tabela-split.tex}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{eda-5-mapa-rodovias.png}
+\caption{Proporção de acidentes graves ao longo das rodovias federais de PE (células com pelo menos 15 acidentes) e por
+rodovia. A BR-101, com mais acidentes, tem a menor proporção de graves.}
+\label{fig:mapa}
+\end{figure}
+
+\subsection{Preparação e validação}
+
+Toda transformação fica dentro de um \texttt{Pipeline} do scikit-learn~\cite{pedregosa2011} e é ajustada apenas nos dados
+de treino de cada fold. Atributos numéricos recebem imputação pela mediana, indicador de ausência e padronização.
+Categóricos recebem a categoria ``ausente'' para valores faltantes (só \nulosClima\% no clima) e codificação one-hot, juntando
+categorias com menos de 30 casos. O traçado, que desde 2021 pode ter vários valores (``reta;declive''), vira
+indicadores binários. O resultado são \nColunas{} colunas.
+
+A validação usa \texttt{RepeatedStratifiedKFold} com 5 folds e 10 repetições (\nFolds{} avaliações por modelo) sobre
+2017--2024, com os mesmos folds para todos os modelos. A métrica principal é a AUC-PR (precisão média), mais informativa
+que a ROC-AUC quando a classe positiva é minoritária~\cite{saito2015}; a acurácia seria enganosa, já que responder
+sempre ``não grave'' acertaria cerca de dois terços dos casos.
+
+\subsection{Modelos e protocolo estatístico}
+
+Comparamos uma referência que prevê a prevalência (\emph{dummy}), um baseline interpretável (árvore de decisão com
+profundidade 3) e três famílias: regressão logística (linear), Random Forest~\cite{breiman2001} (ensemble por
+\emph{bagging}) e Gradient Boosting baseado em histogramas~\cite{friedman2001,ke2017} (ensemble por \emph{boosting}).
+Todos usam pesos de classe balanceados. Os hiperparâmetros foram escolhidos por busca em grade com validação interna de
+3 folds apenas no período de treino; todas as combinações testadas ficam registradas em \texttt{experiments/runs.csv}.
+
+Para comparar os modelos usamos o teste de Friedman e, em seguida, o teste de Wilcoxon pareado entre o campeão e cada
+modelo, com correção de Holm~\cite{demsar2006,holm1979}. Como os folds da validação cruzada repetida compartilham dados,
+o Wilcoxon tende a ser otimista; por isso também calculamos o teste $t$ pareado com a variância corrigida de Nadeau e
+Bengio~\cite{nadeau2003}, que também gera os intervalos de confiança de 95\%. Só consideramos uma diferença real quando
+os dois testes concordam. O tamanho de efeito é a correlação rank-bisserial pareada ($r_{rb}$).
+
+O limiar de decisão foi escolhido nas previsões fora do fold do treino como o maior valor que garante recall de 0,70.
+Os modelos finais foram treinados em 2017--2024 e avaliados uma única vez em 2025. A importância dos atributos foi
+medida por permutação no conjunto de teste.
+
+\section{Resultados}
+
+Os três modelos superaram com folga a referência e o baseline (Tabela~\ref{tab:modelos} e Figura~\ref{fig:comparacao}).
+A Random Forest teve a maior AUC-PR média na validação cruzada (\aucCampeao), seguida de perto pelo Gradient Boosting
+(\aucSegundo). O teste de Friedman rejeitou a igualdade entre os cinco modelos ($\chi^2 = \friedmanEst$,
+$p = \friedmanP$).
+
+\begin{table}[H]
+\centering
+\caption{Desempenho na validação cruzada $5\times10$ (2017--2024) e no teste temporal (2025). IC 95\% com a correção
+de Nadeau e Bengio.}
+\label{tab:modelos}
+\small
+\resizebox{\linewidth}{!}{\input{../reports/tables/artigo-tabela-modelos.tex}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\linewidth]{figura-comparacao-modelos.png}
+\caption{AUC-PR média na validação cruzada repetida, com IC 95\% corrigido. A linha tracejada é a prevalência (acaso).}
+\label{fig:comparacao}
+\end{figure}
+
+A Tabela~\ref{tab:testes} mostra as comparações pareadas. Contra o Gradient Boosting, a Random Forest venceu em \vitoriasSegundo{}
+dos \nFolds{} folds e o Wilcoxon indicou diferença ($p = \pSegundo$), mas a diferença média foi de só \difSegundo{} e o
+intervalo corrigido incluiu zero (\difSegundoInf{} a \difSegundoSup; $p$ corrigido $= \pSegundoT$). Contra a regressão
+logística a diferença foi significativa pelos dois testes, mas também pequena (\difTerceiro). Contra o baseline, o ganho foi
+cerca de \razaoBaseline{} vezes maior.
+
+\begin{table}[H]
+\centering
+\caption{Comparações pareadas entre o campeão da validação cruzada e os demais modelos (correção de Holm nos dois testes).}
+\label{tab:testes}
+\small
+\resizebox{\linewidth}{!}{\input{../reports/tables/artigo-tabela-testes.tex}}
+\end{table}
+
+No teste de 2025, a ordem entre os três modelos mudou: a regressão logística obteve AUC-PR de \aucTesteLogistica,
+a Random Forest \aucTesteCampeao{} e o Gradient Boosting \aucTesteGB{} (Figura~\ref{fig:pr}). As AUC-PR no teste são
+maiores que na validação porque a prevalência de 2025 também é maior (\prevTeste{} contra \prevTreino).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{figura-curvas-pr-teste.png}
+\caption{Curvas precisão-recall no ano de teste (2025), que não foi usado em nenhum ajuste.}
+\label{fig:pr}
+\end{figure}
+
+No limiar de \limiar, escolhido para recall de 0,70 no treino, a Random Forest detectou \recallTeste{} dos acidentes
+graves de 2025, com precisão de \precisaoTeste, emitindo alerta para \alertasTeste\% dos acidentes (Tabela~\ref{tab:limiar}).
+
+\begin{table}[H]
+\centering
+\caption{Desempenho da Random Forest no limiar de decisão. VP, FP, FN e VN: verdadeiros/falsos positivos e negativos.}
+\label{tab:limiar}
+\small
+\resizebox{\linewidth}{!}{\input{../reports/tables/artigo-tabela-limiar.tex}}
+\end{table}
+
+A importância por permutação (Figura~\ref{fig:importancia}) aponta o tipo de pista como o atributo mais relevante
+(queda de \impTop{} na AUC-PR quando embaralhado), seguido da longitude (\impSegundo) e da fase do dia. A EDA mostra o
+mesmo padrão: \prevSimples\% de graves em pista simples contra \prevDupla\% em pista dupla, e \prevNoite\% à noite contra \prevDia\% de dia.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.66\linewidth]{figura-importancia-atributos.png}
+\caption{Importância por permutação no teste (média e desvio de 10 permutações).}
+\label{fig:importancia}
+\end{figure}
+
+\section{Discussão}
+
+\paragraph{O campeão importa?} Não na prática. A diferença entre Random Forest e Gradient Boosting é de terceira casa
+decimal e não resiste ao teste corrigido; a regressão logística, mais simples, foi a melhor no teste temporal. A
+Random Forest também é a que mais memoriza (AUC-PR de \aucTreinoCampeao{} no treino contra \aucCampeao{} na validação). Para uso real, a
+regressão logística seria uma escolha defensável: tem desempenho equivalente e é mais fácil de explicar a um gestor.
+
+\paragraph{O que o modelo aprende.} O modelo aprende o que a literatura de severidade já descreve: pistas simples, sem
+separação entre os sentidos, favorecem colisões frontais, e a noite combina menor visibilidade e maior
+velocidade~\cite{savolainen2011,chang2006}. A localização separa o litoral, com tráfego urbano mais lento, do interior.
+Um achado contraintuitivo da EDA é que acidentes com chuva são \emph{menos} graves que os de céu claro, provavelmente
+porque a chuva aumenta colisões leves em baixa velocidade.
+
+\paragraph{O que o modelo erra.} A Tabela~\ref{tab:erros} mostra três erros reais do teste. Os dois falsos negativos
+com menor probabilidade são acidentes de dia, em pista dupla ou múltipla, no início da BR-232 em Recife, um perfil
+urbano e de baixo risco médio em que o grave é exceção. O modelo não tem informação sobre o que torna aquele acidente
+diferente (tipo de veículo, pedestre, velocidade), que só existe depois do fato. O falso positivo com maior
+probabilidade reúne quase todos os fatores de risco (noite, pista simples, BR-316 no sertão) e mesmo assim não teve
+vítima grave: o modelo estima risco, não destino.
+
+\begin{table}[H]
+\centering
+\caption{Três erros reais do modelo no teste de 2025 ($\hat{p}$: probabilidade estimada de acidente grave).}
+\label{tab:erros}
+\small
+\resizebox{\linewidth}{!}{\input{../reports/tables/artigo-tabela-erros.tex}}
+\end{table}
+
+\paragraph{Desempenho por subgrupo.} O modelo não afeta pessoas individualmente, mas afeta onde a fiscalização vai.
+O recall é alto à noite (\recallNoite) e em pista simples (\recallSimples), mas baixo de dia (\recallDia) e em pista
+dupla (\recallDupla), como mostra a Figura~\ref{fig:subgrupos}. Usado sem cuidado, o modelo concentraria a fiscalização
+à noite e em pista simples, deixando de reforçar trechos de pista dupla que também têm acidentes graves.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{figura-subgrupos.png}
+\caption{Recall e precisão por subgrupo no ano de teste, no limiar de decisão.}
+\label{fig:subgrupos}
+\end{figure}
+
+\paragraph{Ameaças à validade.} (i) A prevalência cresce ano a ano; o limiar calibrado no passado ficou abaixo da meta de
+recall em 2025 (\recallTeste) e precisaria ser recalibrado a cada ano. (ii) A busca de hiperparâmetros usou os mesmos
+dados de treino da validação cruzada, o que deixa as médias levemente otimistas; o teste em 2025 controla esse efeito.
+(iii) Só entram acidentes atendidos pela PRF, e o modelo não conhece o volume de tráfego de cada trecho. (iv) A
+unidade da decisão é trecho e horário, mas o modelo foi avaliado por acidente.
+
+\section{Conclusão}
+
+A resposta à pergunta é sim, com ressalvas: o contexto conhecido antes de um acidente permite estimar sua gravidade
+melhor que o acaso e que uma regra simples (AUC-PR \aucCampeao{} contra \aucDummy{} e \aucBaseline), com resultado
+mantido em um ano futuro. O ganho, porém, é moderado (ROC-AUC \rocCampeao), as três famílias de modelos empatam na
+prática e o modelo erra de forma desigual entre subgrupos. Recomendamos usá-lo como apoio ao planejamento: ordenar
+trechos e faixas de horário por risco de gravidade, junto com a contagem de acidentes que a PRF já usa, e não como
+decisão automática. Como próximos passos, propomos incluir o volume de tráfego do DNIT, avaliar o modelo agregado por
+trecho de 10~km e faixa de horário e recalibrar o limiar a cada ano.
+
+\section*{Declaração de reprodutibilidade}
+
+Código, configuração e documentação: \url{https://github.com/matheusbald/ml_projeto_av2_facape}, pasta
+\texttt{grupos/grupo-07-acidentes-graves-prf}, tag \texttt{v1.0-entrega}. Comando único:
+\texttt{docker build -t grupo-07 . \&\& docker run --rm grupo-07} (imagem \texttt{python:3.11-slim}, versões fixadas em
+\texttt{requirements.txt}, semente 42). O pipeline baixa os dados oficiais da PRF e confere o sha256 de cada arquivo.
+Todas as tabelas, figuras e números deste artigo são gerados por \texttt{src/pipeline.py}.
+
+\section*{Uso de IA generativa}
+
+O assistente Claude (Anthropic) foi usado para escrever e revisar código e texto. As saídas foram executadas e
+conferidas pelo autor, que responde por todas as escolhas metodológicas.
+
+\bibliographystyle{plain}
+\bibliography{referencias}
+
+\end{document}
