@@ -1,0 +1,49 @@
+subgrupo,n_municipios,modelo,mae_pp,mae_ic95_inferior_pp,mae_ic95_superior_pp,delta_vs_persistencia_pp,delta_ic95_inferior_pp,delta_ic95_superior_pp,amostra_pequena
+Nordeste (treino),1166,persistencia,8.0264,7.4297,8.6477,,,,False
+Nordeste (treino),1166,ridge,8.1864,7.6595,8.7354,0.1600,-0.2091,0.5230,False
+Nordeste (treino),1166,random_forest,7.3392,6.7968,7.9210,-0.6872,-1.0508,-0.3167,False
+Nordeste (treino),1166,knn,9.1731,8.6546,9.7262,1.1467,0.6189,1.6696,False
+PE+BA,458,persistencia,5.6896,5.0653,6.4119,,,,False
+PE+BA,458,ridge,6.2931,5.7415,6.8667,0.6035,0.1623,1.0464,False
+PE+BA,458,random_forest,5.5333,4.9699,6.0685,-0.1563,-0.5705,0.2718,False
+PE+BA,458,knn,7.5701,6.9497,8.2006,1.8805,1.1584,2.6152,False
+RIDE Petrolina-Juazeiro,6,persistencia,5.8550,1.0583,12.7117,,,,True
+RIDE Petrolina-Juazeiro,6,ridge,6.4422,3.7420,9.1430,0.5872,-4.4930,4.4364,True
+RIDE Petrolina-Juazeiro,6,random_forest,6.6141,3.4587,9.7902,0.7591,-4.4268,5.4418,True
+RIDE Petrolina-Juazeiro,6,knn,5.4427,3.7065,6.9799,-0.4123,-8.8823,5.2192,True
+UF AL,77,persistencia,11.1377,8.5094,14.3901,,,,False
+UF AL,77,ridge,9.8892,7.5236,12.5800,-1.2485,-3.1613,0.6715,False
+UF AL,77,random_forest,9.1333,6.7259,11.9474,-2.0043,-3.8979,0.0208,False
+UF AL,77,knn,11.0945,9.1618,13.2210,-0.0432,-3.2240,2.9775,False
+UF BA,320,persistencia,4.6998,4.0992,5.4168,,,,False
+UF BA,320,ridge,5.2289,4.6647,5.8402,0.5291,0.1081,0.9639,False
+UF BA,320,random_forest,4.5706,4.0362,5.1897,-0.1292,-0.4852,0.2299,False
+UF BA,320,knn,6.5245,5.9027,7.2037,1.8247,1.1110,2.5418,False
+UF CE,146,persistencia,7.2997,5.8411,8.9713,,,,False
+UF CE,146,ridge,7.4184,6.0443,8.9160,0.1187,-0.7371,0.9505,False
+UF CE,146,random_forest,7.1279,5.8208,8.7064,-0.1718,-0.9460,0.6444,False
+UF CE,146,knn,8.6799,7.3269,10.1837,1.3802,0.1570,2.5115,False
+UF MA,133,persistencia,10.5481,8.2725,13.2360,,,,False
+UF MA,133,ridge,10.5253,8.4643,12.6511,-0.0228,-1.3766,1.3332,False
+UF MA,133,random_forest,9.3234,7.1452,11.7197,-1.2247,-2.5756,0.1055,False
+UF MA,133,knn,10.7007,8.4610,13.0931,0.1526,-1.7561,2.0989,False
+UF PB,154,persistencia,10.5747,8.6910,12.7917,,,,False
+UF PB,154,ridge,10.0938,8.5226,11.9393,-0.4809,-1.6874,0.7150,False
+UF PB,154,random_forest,9.3928,7.8675,11.1693,-1.1819,-2.4134,0.1086,False
+UF PB,154,knn,10.8046,9.1976,12.4854,0.2299,-1.4268,1.7807,False
+UF PE,138,persistencia,7.9849,6.5991,9.4185,,,,False
+UF PE,138,ridge,8.7609,7.5593,9.9536,0.7760,-0.3423,1.8921,False
+UF PE,138,random_forest,7.7656,6.5438,9.1569,-0.2193,-1.3938,0.9230,False
+UF PE,138,knn,9.9947,8.6850,11.2870,2.0099,0.3165,3.7451,False
+UF PI,12,persistencia,13.2758,4.9764,23.7751,,,,True
+UF PI,12,ridge,22.1502,16.1712,27.8656,8.8743,-0.1696,17.1074,True
+UF PI,12,random_forest,19.0711,12.0906,26.4286,5.7952,-0.5630,12.9157,True
+UF PI,12,knn,20.8646,15.8202,26.7470,7.5887,-0.5175,15.5992,True
+UF RN,128,persistencia,8.8644,7.0019,10.7762,,,,False
+UF RN,128,ridge,10.1603,8.5708,11.9020,1.2959,0.3319,2.2865,False
+UF RN,128,random_forest,9.0914,7.5037,10.8746,0.2270,-0.6898,1.0967,False
+UF RN,128,knn,11.4340,9.9338,13.1006,2.5696,1.1613,4.0370,False
+UF SE,58,persistencia,8.6936,6.9591,11.6576,,,,False
+UF SE,58,ridge,5.1369,3.8322,7.1376,-3.5567,-4.7706,-2.5104,False
+UF SE,58,random_forest,3.4533,1.8729,5.7771,-5.2403,-5.8966,-4.6028,False
+UF SE,58,knn,5.2782,3.6225,7.2124,-3.4154,-4.9212,-2.0125,False

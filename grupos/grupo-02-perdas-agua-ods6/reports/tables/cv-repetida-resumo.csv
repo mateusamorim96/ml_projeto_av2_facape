@@ -1,0 +1,5 @@
+posicao,modelo,familia,mae_media_pp,mae_desvio_pp,mae_ic95_inferior_pp,mae_ic95_superior_pp,rmse_media_pp,rmse_desvio_pp,rmse_ic95_inferior_pp,rmse_ic95_superior_pp,mae_treino_media_pp,hiperparametros_mais_frequentes,folds_com_esses_hiperparametros,posto_medio_friedman
+1,random_forest,ensemble_arvores,7.4487,0.6234,6.7977,8.0997,11.9838,1.3845,10.5381,13.4294,4.2182,"{""max_depth"": null, ""min_samples_leaf"": 5}",40/50,1.0800
+2,persistencia,baseline,8.0265,0.8118,7.1789,8.8742,13.3698,1.7508,11.5416,15.1981,8.0264,{},50/50,2.2000
+3,ridge,linear_regularizada,8.2859,0.6209,7.6376,8.9343,12.5094,1.3696,11.0792,13.9395,7.5453,"{""alpha"": 100.0}",40/50,2.7400
+4,knn,distancia,9.4220,0.6775,8.7145,10.1295,13.3532,1.1553,12.1468,14.5596,0.0000,"{""n_neighbors"": 5, ""weights"": ""distance""}",25/50,3.9800
