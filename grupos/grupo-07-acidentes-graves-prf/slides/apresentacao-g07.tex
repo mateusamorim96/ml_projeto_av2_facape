@@ -1,0 +1,194 @@
+% Slides da apresentação (E7/E8) — G07. Compilar nesta pasta: latexmk -pdf apresentacao-g07.tex
+% Números e figuras vêm do pipeline (../reports/).
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{default}
+\usecolortheme{default}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\graphicspath{{../reports/figures/}}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\definecolor{destaque}{HTML}{C44E52}
+\setbeamercolor{frametitle}{fg=destaque}
+\setbeamercolor{title}{fg=destaque}
+\setbeamercolor{itemize item}{fg=destaque}
+
+\input{../reports/tables/numeros.tex}
+
+\title{Quando um acidente vira tragédia?}
+\subtitle{Risco de acidentes graves nas rodovias federais de Pernambuco com dados abertos da PRF}
+\author{João Matheus Ribeiro Soares --- G07}
+\institute{Machine Learning --- FACAPE 2026.2 --- ODS 3, meta 3.6}
+\date{Dezembro de 2026}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+% 1 — ODS e decisão
+\begin{frame}{O problema e a decisão}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\textbf{ODS 3.6:} reduzir pela metade mortes e ferimentos no trânsito.
+
+\medskip
+A PRF prioriza a fiscalização pela \textbf{quantidade} de acidentes, que mistura leves e graves.
+
+\medskip
+\textbf{Decisão:}\\
+\emph{Se o modelo indicar risco $\geq$ \limiar{} para um trecho e horário, a PRF coloca esse trecho e horário como
+prioridade na escala do mês seguinte.}
+
+\medskip
+Erro mais caro: \textbf{falso negativo} (trecho perigoso sem reforço) $\Rightarrow$ meta de recall 0,70.
+\column{0.46\textwidth}
+\includegraphics[width=\linewidth]{eda-3-pista-uso-solo.png}
+\end{columns}
+\end{frame}
+
+% 2 — dados
+\begin{frame}{Dados: PRF, acidentes agrupados por ocorrência}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{itemize}
+\item Fonte oficial, dados abertos, sha256 conferido
+\item 2017--2025, recorte PE: \textbf{\nTotal{} acidentes}
+\item Alvo: \textbf{morto ou ferido grave} (\prevGeral\%)
+\item 15 atributos \textbf{conhecidos antes} do acidente: local, hora, via, clima
+\item Fora: vítimas, causa e tipo (só existem depois)
+\item Sem dados pessoais
+\end{itemize}
+\column{0.48\textwidth}
+\includegraphics[width=\linewidth]{eda-1-gravidade-por-ano.png}\\
+\footnotesize Gravidade sobe de \prevPrimeiroAno\% para \prevUltimoAno\% $\Rightarrow$ 2025 vira teste temporal.
+\end{columns}
+\end{frame}
+
+% 3 — achados da EDA
+\begin{frame}{O que os dados mostram}
+\centering
+\includegraphics[width=0.9\linewidth]{eda-5-mapa-rodovias.png}
+
+\begin{itemize}
+\item Pista simples: \prevSimples\% de graves contra \prevDupla\% na dupla. Noite: \prevNoite\% contra \prevDia\% de dia.
+\item BR-101 tem mais acidentes, mas a menor proporção de graves: \textbf{contar $\neq$ medir risco}.
+\end{itemize}
+\end{frame}
+
+% 4 — método
+\begin{frame}{Método}
+\begin{itemize}
+\item \texttt{Pipeline} do scikit-learn: imputação, one-hot e traçado ajustados \textbf{só no treino} de cada fold
+\item Referência (dummy), baseline (árvore rasa) e 3 famílias:\\
+regressão logística (linear) $\cdot$ Random Forest (bagging) $\cdot$ Gradient Boosting (boosting)
+\item Hiperparâmetros: grade com CV interna, só em 2017--2024
+\item Validação: \textbf{5 folds $\times$ 10 repetições}, mesmos folds para todos
+\item Métrica: \textbf{AUC-PR} (1/3 de graves $\Rightarrow$ acurácia engana)
+\item Estatística: Friedman, Wilcoxon e $t$ corrigido (Nadeau--Bengio), Holm, $r_{rb}$, IC 95\%
+\item Teste final: \textbf{2025}, nunca visto
+\end{itemize}
+\end{frame}
+
+% 5 — resultados com IC
+\begin{frame}{Resultados com intervalo de confiança}
+\begin{columns}[c]
+\column{0.58\textwidth}
+\includegraphics[width=\linewidth]{figura-comparacao-modelos.png}
+\column{0.4\textwidth}
+\begin{itemize}
+\item Campeão na CV: \textbf{\campeao{}} --- AUC-PR \aucCampeao{} [\icCampeaoInf; \icCampeaoSup]
+\item Baseline \aucBaseline{} $\cdot$ acaso \aucDummy
+\item Friedman: $p = \friedmanP$
+\item RF $\times$ GB: $\Delta$ = \difSegundo{}, IC [\difSegundoInf; \difSegundoSup], $p$ corrigido \pSegundoT{}
+$\Rightarrow$ \textbf{empate prático}
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% 6 — teste e limiar
+\begin{frame}{No ano de teste (2025)}
+\begin{columns}[c]
+\column{0.5\textwidth}
+\includegraphics[width=\linewidth]{figura-curvas-pr-teste.png}
+\column{0.48\textwidth}
+\begin{itemize}
+\item AUC-PR: logística \aucTesteLogistica{} $\cdot$ RF \aucTesteCampeao{} $\cdot$ GB \aucTesteGB
+\item Limiar \limiar{} (recall 0,70 no treino):
+\begin{itemize}
+\item recall \recallTeste{}, precisão \precisaoTeste
+\item alerta em \alertasTeste\% dos acidentes
+\end{itemize}
+\item Recall ficou abaixo da meta: a gravidade de 2025 é maior que a do passado
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% 7 — interpretação e erros
+\begin{frame}{Interpretação: o que o modelo usa e onde erra}
+\begin{columns}[c]
+\column{0.5\textwidth}
+\includegraphics[width=\linewidth]{figura-importancia-atributos.png}
+\column{0.48\textwidth}
+\begin{itemize}
+\item Pesa mais: \textbf{tipo de pista}, \textbf{longitude} (sertão $\times$ litoral), \textbf{fase do dia}
+\item Erros: graves de dia, em pista dupla, em Recife (perfil de baixo risco)
+\item Falso positivo: noite, pista simples, BR-316 --- risco alto, sem vítima grave
+\item O modelo estima \textbf{risco}, não destino
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% 8 — subgrupos e limitações
+\begin{frame}{Subgrupos e limitações}
+\begin{columns}[c]
+\column{0.52\textwidth}
+\includegraphics[width=\linewidth]{figura-subgrupos.png}
+\column{0.46\textwidth}
+\begin{itemize}
+\item Recall: noite \recallNoite{} $\times$ dia \recallDia; pista simples \recallSimples{} $\times$ dupla \recallDupla
+\item Sinal moderado (ROC-AUC \rocCampeao)
+\item Prevalência muda $\Rightarrow$ recalibrar o limiar a cada ano
+\item Só acidentes atendidos pela PRF; sem volume de tráfego
+\item \textbf{Não usar} para decisões sobre um acidente real ou sobre pessoas
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% 9 — demo
+\begin{frame}[fragile]{Reprodução: um comando}
+\begin{verbatim}
+docker build -t grupo-07 .
+docker run --rm grupo-07
+\end{verbatim}
+\begin{itemize}
+\item Baixa os dados oficiais da PRF e confere o sha256
+\item Roda dados $\rightarrow$ features $\rightarrow$ modelos $\rightarrow$ avaliação (\textasciitilde 10 min)
+\item Gera todas as tabelas, figuras e números do artigo
+\item \texttt{python:3.11-slim}, versões fixadas, semente 42, tag \texttt{v1.0-entrega}
+\end{itemize}
+\end{frame}
+
+% 10 — o que faria diferente
+\begin{frame}{Conclusão e o que eu faria diferente}
+\textbf{Resposta:} sim, o contexto prevê a gravidade melhor que o acaso e que uma regra simples, e o resultado se
+manteve em 2025. Mas o ganho é moderado e as três famílias empatam na prática.
+
+\medskip
+\textbf{Recomendação:} usar como apoio para ordenar trechos e horários por risco, junto com a contagem atual.
+
+\medskip
+\textbf{Faria diferente:}
+\begin{itemize}
+\item Incluir o volume de tráfego (DNIT) para separar ``muito acidente'' de ``muito tráfego''
+\item Avaliar por trecho de 10 km $\times$ faixa de horário, que é a unidade real da decisão
+\item Recalibrar o limiar por ano e testar calibração de probabilidades
+\end{itemize}
+\end{frame}
+
+\end{document}
