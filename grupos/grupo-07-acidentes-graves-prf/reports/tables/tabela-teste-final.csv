@@ -1,0 +1,6 @@
+modelo,auc_pr_teste,roc_auc_teste
+Regressão logística,0.5047,0.6342
+Random Forest,0.4981,0.6285
+Gradient Boosting,0.4923,0.6277
+Árvore rasa (baseline),0.4542,0.6127
+Dummy (prevalência),0.3701,0.5000

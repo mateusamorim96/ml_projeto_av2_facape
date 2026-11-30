@@ -1,0 +1,6 @@
+modelo,familia,hiperparametros,valor_treino,valor_validacao,desvio
+Random Forest,ensemble bagging,"{""max_depth"": 14, ""max_features"": ""sqrt"", ""min_samples_leaf"": 5, ""n_estimators"": 300}",0.6421,0.4695,0.0048
+Gradient Boosting,ensemble boosting,"{""l2_regularization"": 0.0, ""learning_rate"": 0.03, ""max_leaf_nodes"": 31, ""min_samples_leaf"": 60}",0.5286,0.4631,0.0033
+Regressão logística,linear,"{""C"": 0.1}",0.4781,0.4597,0.0058
+Árvore rasa (baseline),árvore de decisão,"{""class_weight"": ""balanced"", ""max_depth"": 3, ""min_samples_leaf"": 50}",0.4182,0.4159,0.0084
+Dummy (prevalência),referência,"{""strategy"": ""prior""}",0.3253,0.3253,0.0000

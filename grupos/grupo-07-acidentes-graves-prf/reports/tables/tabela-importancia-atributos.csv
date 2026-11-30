@@ -1,0 +1,16 @@
+atributo,queda_auc_pr,desvio
+tipo_pista,0.0185,0.0043
+longitude,0.0149,0.0070
+fase_dia,0.0136,0.0060
+latitude,0.0039,0.0043
+br,0.0032,0.0033
+municipio,0.0032,0.0037
+km,0.0024,0.0012
+fim_de_semana,0.0015,0.0007
+tracado_via,0.0013,0.0024
+uso_solo,0.0007,0.0022
+sentido_via,0.0003,0.0009
+dia_semana,-0.0007,0.0015
+mes,-0.0010,0.0009
+hora,-0.0015,0.0030
+condicao_metereologica,-0.0025,0.0015

@@ -1,0 +1,11 @@
+\begin{tabular}{llllll}
+\toprule
+modelo & familia & hiperparametros & valor treino & valor validacao & desvio \\
+\midrule
+Random Forest & ensemble bagging & \{"max\_depth": 14, "max\_features": "sqrt", "min\_samples\_leaf": 5, "n\_estimators": 300\} & 0.642 & 0.469 & 0.005 \\
+Gradient Boosting & ensemble boosting & \{"l2\_regularization": 0.0, "learning\_rate": 0.03, "max\_leaf\_nodes": 31, "min\_samples\_leaf": 60\} & 0.529 & 0.463 & 0.003 \\
+Regressão logística & linear & \{"C": 0.1\} & 0.478 & 0.460 & 0.006 \\
+Árvore rasa (baseline) & árvore de decisão & \{"class\_weight": "balanced", "max\_depth": 3, "min\_samples\_leaf": 50\} & 0.418 & 0.416 & 0.008 \\
+Dummy (prevalência) & referência & \{"strategy": "prior"\} & 0.325 & 0.325 & 0.000 \\
+\bottomrule
+\end{tabular}

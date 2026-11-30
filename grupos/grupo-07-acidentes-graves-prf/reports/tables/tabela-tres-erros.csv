@@ -1,0 +1,4 @@
+tipo_erro,data_inversa,horario,dia_semana,br,km,municipio,fase_dia,condicao_metereologica,tipo_pista,tracado_via,uso_solo,prob_grave,real
+falso negativo,2025-01-03,10:40:00,sexta,232,5.0000,recife,pleno dia,sol,multipla,reta,urbano,0.2570,1
+falso negativo,2025-04-30,06:30:00,quarta,232,4.0000,recife,pleno dia,ceu claro,dupla,declive;viaduto,urbano,0.2580,1
+falso positivo,2025-02-27,19:12:00,quinta,316,43.0000,araripina,plena noite,nublado,simples,reta,rural,0.7908,0
