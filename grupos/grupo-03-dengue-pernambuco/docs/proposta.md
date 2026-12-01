@@ -6,7 +6,7 @@ Entrega E1 · Triagem de risco de hospitalização por dengue em Pernambuco
 - **ODS:** 3 — Saúde e Bem-Estar.
 - **Meta:** 3.3 — Até 2030, acabar com as epidemias de AIDS, tuberculose, malária e doenças tropicais negligenciadas e combater a hepatite, as doenças transmitidas pela água e outras doenças transmissíveis [1].
 - **Por que essa meta:** o projeto investiga apoio à identificação de notificações com maior risco de hospitalização por dengue. A contribuição pretendida é qualificar a priorização para avaliação e acompanhamento. Melhor desempenho preditivo não comprova redução de hospitalizações, mortalidade ou transmissão; esses impactos exigiriam avaliação posterior.
-- **Relevância local:** o recorte é todo o estado de Pernambuco, sem restrição a Petrolina ou ao semiárido. A SES-PE descreve a recorrência de epidemias e a necessidade de organizar a rede para a sazonalidade das arboviroses [2]. Essa demanda fundamenta o estudo estadual, incluindo diferenças entre municípios e regiões de saúde.
+- **Relevância local:** o recorte abrange o estado de Pernambuco, sem restrição a Petrolina ou ao semiárido. A SES-PE descreve a recorrência de epidemias e a necessidade de organizar a rede para a sazonalidade das arboviroses [2]. Essa demanda fundamenta o estudo estadual, incluindo diferenças entre municípios e regiões de saúde.
 
 ## 2. Problema
 
