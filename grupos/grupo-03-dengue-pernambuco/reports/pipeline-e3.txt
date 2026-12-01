@@ -1,0 +1,9 @@
+[pipeline] E3: carga e reproducao do recorte E2
+[dados] dengbr19.csv.zip: recorte e fluxo E2 conferidos
+[dados] dengbr20.csv.zip: recorte e fluxo E2 conferidos
+[dados] dengbr21.csv.zip: recorte e fluxo E2 conferidos
+[dados] dengbr22.csv.zip: recorte e fluxo E2 conferidos
+[dados] dengbr23.csv.zip: recorte e fluxo E2 conferidos
+[dados] dengbr24.csv.zip: recorte e fluxo E2 conferidos
+[pipeline] desenvolvimento=82609 teste_reservado=8830 purgados=234
+[pipeline] 50 folds congelados; cinco figuras geradas; nenhum modelo treinado

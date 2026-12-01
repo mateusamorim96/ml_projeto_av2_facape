@@ -1,0 +1,596 @@
+{
+  "generated_at": "2026-12-01T23:24:22.136282+00:00",
+  "source_commit": "11d0c5aa8d206f833bb419b437d57eacd8830a41",
+  "source_hashes": {
+    "configs/base.yaml": "0c6c5f8fa26dee52e0f710fe36c5204a982fbea4c64dc9a3e6f6484246c73ce5",
+    "requirements.txt": "81dcefa51985bf66e71378d81137fa0e74e79e0bbe79eb41dccdeb6433d97deb",
+    "src/data/adquirir.py": "bef58f71f88b559dc950e2ba0ae58204844c3cadfc5b37c0f8ce19cbe95ec32e",
+    "src/data/auditar-dados.py": "298b1dcf09fdddcf63f4e92f2ba14cc9a5d92f7b86eb9369ead463d64c0db87e",
+    "src/data/prepare.py": "49e1cc223b4091247b4131c0ac0a1436bb2546f41531a27a16899dd19f7c4974",
+    "src/evaluation/eda.py": "6cb5a2dac6c826e730320583367f6ca94b5a6cd2c5c6c2c63441e33cc8f0b939",
+    "src/evaluation/splits.py": "cf0f20ed9492341bf4640d5772c5dbd01b7b1da690305f0a2426afba45be9ccb",
+    "src/features/build.py": "4c2a9a04a80dcbed852dc10709cce4671c7210fbf19db0180fcd06882f92d234",
+    "src/pipeline.py": "d5cc221068fc1a3c6abf7448c60c03b9f596bc95dc89effbc30a32c901241831"
+  },
+  "source_hash_convention": "SHA-256 de fonte UTF-8 com finais de linha LF; brutos usam hash binario",
+  "python": "3.12.1",
+  "packages": {
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scipy": "1.14.1",
+    "scikit-learn": "1.5.2",
+    "matplotlib": "3.9.2",
+    "seaborn": "0.13.2",
+    "pyyaml": "6.0.2",
+    "joblib": "1.4.2",
+    "nbformat": "5.10.4",
+    "nbclient": "0.10.0",
+    "ipykernel": "6.29.5"
+  },
+  "config_sha256": "0c6c5f8fa26dee52e0f710fe36c5204a982fbea4c64dc9a3e6f6484246c73ce5",
+  "config_values": {
+    "project": {
+      "grupo": "G03",
+      "nome": "dengue-pernambuco",
+      "ods": 3,
+      "meta": "3.3",
+      "seed": 42
+    },
+    "dados": {
+      "raw": "data/raw",
+      "processed": "data/processed",
+      "fontes": "configs/dados.json",
+      "auditoria_e2": "reports/auditoria-dados.json",
+      "alvo": "y",
+      "coluna_tempo": "DT_NOTIFIC"
+    },
+    "particao": {
+      "teste_inicio": "2024-01-01",
+      "exigir_desfecho_encerrado_antes_teste": true
+    },
+    "preprocessamento": {
+      "idade_maxima_anos": 130,
+      "dias_sintomas_maximo": 60,
+      "imputacao_numerica": "median",
+      "imputacao_categorica": "nao_informado",
+      "indicador_ausencia_numerica": true,
+      "escalonamento": "standard",
+      "one_hot_min_frequency": 5
+    },
+    "validacao": {
+      "esquema": "repeated-stratified-group-k-fold",
+      "n_splits": 5,
+      "n_repeats": 10,
+      "cv_interna": 3,
+      "metrica_principal": "average_precision",
+      "metrica_secundaria": "recall",
+      "finalidade": "comparacao_interna_no_periodo_de_desenvolvimento"
+    },
+    "eda": {
+      "minimo_registros_celula": 20
+    },
+    "saidas": {
+      "tabelas": "reports/tables",
+      "figuras": "reports/figures",
+      "ambiente": "reports/environment.json",
+      "preparacao": "reports/preparacao-e3.json",
+      "runs": "experiments/runs.csv"
+    },
+    "escopo": {
+      "entrega": "E3",
+      "treinamento_modelos": false,
+      "avaliacao_teste": false
+    }
+  },
+  "seed": 42,
+  "data_signature": "713d8e945b4b635122458552ab95fe7b9af5482e093a353c7969aaea1d7bd9d3",
+  "cohort_n": 91673,
+  "cohort_positive": 153,
+  "processed_files": {
+    "desenvolvimento.csv": "a1bca74db201aa29d1b3b3d52e5c7690b20a0ac86a4afb3d3de21f1a474126d0",
+    "teste-reservado.csv": "be530b2517fa505c8a0cca327a45200ebfea98b9d8c8b8f482b04057fe11267a",
+    "purgados.csv": "e4dc3cf326b8526138cde059abdeb1bc3a8ce1a20e24c48799c6c43a1db0b737"
+  },
+  "canonical_duplicate_excess": 57,
+  "partition_manifest": {
+    "data_signature": "713d8e945b4b635122458552ab95fe7b9af5482e093a353c7969aaea1d7bd9d3",
+    "cutoff": "2024-01-01",
+    "seed": 42,
+    "partition_hash": "c354289efd16813238baa9a48d227a4d6cb141d129e6fa075df191d24303ad9e",
+    "folds_hash": "266592453ff16a040e45a0f5bd1a9ea353e3bdc61784100548b39d044a32f770",
+    "partitions": [
+      {
+        "particao": "desenvolvimento",
+        "registros": 82609,
+        "positivos": 116,
+        "negativos": 82493,
+        "prevalencia": 0.0014042053529276471,
+        "grupos": 82553,
+        "notificacao_min": "2018-12-30",
+        "notificacao_max": "2023-12-30",
+        "encerramento_max": "2023-12-31"
+      },
+      {
+        "particao": "teste_reservado",
+        "registros": 8830,
+        "positivos": 35,
+        "negativos": 8795,
+        "prevalencia": 0.003963759909399773,
+        "grupos": 8829,
+        "notificacao_min": "2024-01-01",
+        "notificacao_max": "2024-12-28",
+        "encerramento_max": "2025-06-16"
+      },
+      {
+        "particao": "purgados",
+        "registros": 234,
+        "positivos": 2,
+        "negativos": 232,
+        "prevalencia": 0.008547008547008548,
+        "grupos": 234,
+        "notificacao_min": "2023-03-31",
+        "notificacao_max": "2023-12-30",
+        "encerramento_max": "2024-04-16"
+      }
+    ],
+    "folds": [
+      {
+        "repeticao": 0,
+        "fold": 0,
+        "treino_n": 66088,
+        "validacao_n": 16521,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 0,
+        "fold": 1,
+        "treino_n": 66088,
+        "validacao_n": 16521,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 0,
+        "fold": 2,
+        "treino_n": 66085,
+        "validacao_n": 16524,
+        "treino_positivos": 92,
+        "validacao_positivos": 24
+      },
+      {
+        "repeticao": 0,
+        "fold": 3,
+        "treino_n": 66091,
+        "validacao_n": 16518,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 0,
+        "fold": 4,
+        "treino_n": 66084,
+        "validacao_n": 16525,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 1,
+        "fold": 0,
+        "treino_n": 66090,
+        "validacao_n": 16519,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 1,
+        "fold": 1,
+        "treino_n": 66090,
+        "validacao_n": 16519,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 1,
+        "fold": 2,
+        "treino_n": 66086,
+        "validacao_n": 16523,
+        "treino_positivos": 92,
+        "validacao_positivos": 24
+      },
+      {
+        "repeticao": 1,
+        "fold": 3,
+        "treino_n": 66081,
+        "validacao_n": 16528,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 1,
+        "fold": 4,
+        "treino_n": 66089,
+        "validacao_n": 16520,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 2,
+        "fold": 0,
+        "treino_n": 66092,
+        "validacao_n": 16517,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 2,
+        "fold": 1,
+        "treino_n": 66087,
+        "validacao_n": 16522,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 2,
+        "fold": 2,
+        "treino_n": 66086,
+        "validacao_n": 16523,
+        "treino_positivos": 92,
+        "validacao_positivos": 24
+      },
+      {
+        "repeticao": 2,
+        "fold": 3,
+        "treino_n": 66085,
+        "validacao_n": 16524,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 2,
+        "fold": 4,
+        "treino_n": 66086,
+        "validacao_n": 16523,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 3,
+        "fold": 0,
+        "treino_n": 66092,
+        "validacao_n": 16517,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 3,
+        "fold": 1,
+        "treino_n": 66084,
+        "validacao_n": 16525,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 3,
+        "fold": 2,
+        "treino_n": 66084,
+        "validacao_n": 16525,
+        "treino_positivos": 92,
+        "validacao_positivos": 24
+      },
+      {
+        "repeticao": 3,
+        "fold": 3,
+        "treino_n": 66087,
+        "validacao_n": 16522,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 3,
+        "fold": 4,
+        "treino_n": 66089,
+        "validacao_n": 16520,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 4,
+        "fold": 0,
+        "treino_n": 66091,
+        "validacao_n": 16518,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 4,
+        "fold": 1,
+        "treino_n": 66087,
+        "validacao_n": 16522,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 4,
+        "fold": 2,
+        "treino_n": 66087,
+        "validacao_n": 16522,
+        "treino_positivos": 92,
+        "validacao_positivos": 24
+      },
+      {
+        "repeticao": 4,
+        "fold": 3,
+        "treino_n": 66089,
+        "validacao_n": 16520,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 4,
+        "fold": 4,
+        "treino_n": 66082,
+        "validacao_n": 16527,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 5,
+        "fold": 0,
+        "treino_n": 66085,
+        "validacao_n": 16524,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 5,
+        "fold": 1,
+        "treino_n": 66091,
+        "validacao_n": 16518,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 5,
+        "fold": 2,
+        "treino_n": 66091,
+        "validacao_n": 16518,
+        "treino_positivos": 92,
+        "validacao_positivos": 24
+      },
+      {
+        "repeticao": 5,
+        "fold": 3,
+        "treino_n": 66084,
+        "validacao_n": 16525,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 5,
+        "fold": 4,
+        "treino_n": 66085,
+        "validacao_n": 16524,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 6,
+        "fold": 0,
+        "treino_n": 66086,
+        "validacao_n": 16523,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 6,
+        "fold": 1,
+        "treino_n": 66088,
+        "validacao_n": 16521,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 6,
+        "fold": 2,
+        "treino_n": 66086,
+        "validacao_n": 16523,
+        "treino_positivos": 92,
+        "validacao_positivos": 24
+      },
+      {
+        "repeticao": 6,
+        "fold": 3,
+        "treino_n": 66084,
+        "validacao_n": 16525,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 6,
+        "fold": 4,
+        "treino_n": 66092,
+        "validacao_n": 16517,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 7,
+        "fold": 0,
+        "treino_n": 66091,
+        "validacao_n": 16518,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 7,
+        "fold": 1,
+        "treino_n": 66083,
+        "validacao_n": 16526,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 7,
+        "fold": 2,
+        "treino_n": 66085,
+        "validacao_n": 16524,
+        "treino_positivos": 92,
+        "validacao_positivos": 24
+      },
+      {
+        "repeticao": 7,
+        "fold": 3,
+        "treino_n": 66093,
+        "validacao_n": 16516,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 7,
+        "fold": 4,
+        "treino_n": 66084,
+        "validacao_n": 16525,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 8,
+        "fold": 0,
+        "treino_n": 66087,
+        "validacao_n": 16522,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 8,
+        "fold": 1,
+        "treino_n": 66086,
+        "validacao_n": 16523,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 8,
+        "fold": 2,
+        "treino_n": 66086,
+        "validacao_n": 16523,
+        "treino_positivos": 92,
+        "validacao_positivos": 24
+      },
+      {
+        "repeticao": 8,
+        "fold": 3,
+        "treino_n": 66092,
+        "validacao_n": 16517,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 8,
+        "fold": 4,
+        "treino_n": 66085,
+        "validacao_n": 16524,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 9,
+        "fold": 0,
+        "treino_n": 66088,
+        "validacao_n": 16521,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 9,
+        "fold": 1,
+        "treino_n": 66086,
+        "validacao_n": 16523,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 9,
+        "fold": 2,
+        "treino_n": 66085,
+        "validacao_n": 16524,
+        "treino_positivos": 92,
+        "validacao_positivos": 24
+      },
+      {
+        "repeticao": 9,
+        "fold": 3,
+        "treino_n": 66089,
+        "validacao_n": 16520,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      },
+      {
+        "repeticao": 9,
+        "fold": 4,
+        "treino_n": 66088,
+        "validacao_n": 16521,
+        "treino_positivos": 93,
+        "validacao_positivos": 23
+      }
+    ],
+    "test_model_evaluated": false,
+    "cv_purpose": "interpolacao interna no desenvolvimento; nao rolling forecast"
+  },
+  "preprocessing_demo": {
+    "fit_scope": "desenvolvimento, apos split externo",
+    "must_refit_inside_each_cv_training": true,
+    "shape": [
+      82609,
+      26
+    ],
+    "numeric_columns": [
+      "idade_anos",
+      "dias_sintomas"
+    ],
+    "training_medians": [
+      26.0,
+      3.0
+    ],
+    "output_features": [
+      "numeric__idade_anos",
+      "numeric__dias_sintomas",
+      "numeric__missingindicator_idade_anos",
+      "numeric__missingindicator_dias_sintomas",
+      "categorical__sexo_F",
+      "categorical__sexo_M",
+      "categorical__sexo_nao_informado",
+      "categorical__gestacao_1",
+      "categorical__gestacao_2",
+      "categorical__gestacao_3",
+      "categorical__gestacao_4",
+      "categorical__gestacao_5",
+      "categorical__gestacao_6",
+      "categorical__gestacao_nao_informado",
+      "categorical__mes_notificacao_1",
+      "categorical__mes_notificacao_10",
+      "categorical__mes_notificacao_11",
+      "categorical__mes_notificacao_12",
+      "categorical__mes_notificacao_2",
+      "categorical__mes_notificacao_3",
+      "categorical__mes_notificacao_4",
+      "categorical__mes_notificacao_5",
+      "categorical__mes_notificacao_6",
+      "categorical__mes_notificacao_7",
+      "categorical__mes_notificacao_8",
+      "categorical__mes_notificacao_9"
+    ],
+    "test_transformed": false
+  },
+  "eda_scope": "apenas desenvolvimento com desfechos conhecidos antes do corte",
+  "eda_conclusions": [
+    "No desenvolvimento há 116 positivos entre 82609 registros (0.1404%). Acurácia pode ocultar falhas na classe rara; manter AP, recall e precisão e não balancear o teste.",
+    "O maior volume mensal elegível foi 6370 em 2019-05. A amostra varia no tempo; manter teste externo temporal. Essas contagens não estimam incidência populacional.",
+    "Situação gestacional apresenta a maior ausência efetiva (11.06%). Preservar desconhecido e ajustar imputações apenas no treino, dentro do Pipeline.",
+    "A mediana de idade válida no desenvolvimento é 26.00 anos. Usar idade convertida, tratar códigos inválidos como ausentes e avaliar erros por faixa etária.",
+    "1003 intervalos desde sintomas são ausentes após a regra de qualidade de 60 dias. Não usar datas históricas implausíveis como atraso real; imputar no treino e preservar indicador de ausência."
+  ],
+  "models_trained": false,
+  "test_performance_evaluated": false
+}
