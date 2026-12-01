@@ -60,7 +60,7 @@ def main():
     if images != 5:
         raise ValueError(f"Esperadas cinco figuras; obtidas {images}")
     nbformat.validate(notebook)
-    nbformat.write(notebook, path)
+    path.write_text(nbformat.writes(notebook), encoding="utf-8", newline="\n")
     evidence = {
         "notebook": str(path.relative_to(ROOT)).replace("\\", "/"),
         "notebook_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
