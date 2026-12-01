@@ -101,3 +101,15 @@ Fontes consultadas em 01/12/2026.
 3. [Ministério da Saúde — Dados abertos SINAN/Dengue](https://dadosabertos.saude.gov.br/dataset/arboviroses-dengue).
 4. [SINAN — Instruções de preenchimento da ficha dengue/chikungunya](https://portalsinan.saude.gov.br/images/documentos/Agravos/Dengue/Instrucional_DENGUE_CHIK.pdf).
 5. [Scikit-learn — Average Precision](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html).
+
+## Atualização de viabilidade na E2
+
+A auditoria de 01/12/2026 ampliou o período de 2022–2024 para 2019–2024, mantendo a residência em Pernambuco, conforme a contingência desta proposta. Foram encontrados 208.397 registros estaduais, dos quais 91.673 atendem às regras temporais e de completude, com 153 hospitalizações posteriores à notificação. Os 54 positivos de 2022–2024 motivaram a ampliação.
+
+A licença específica do conjunto foi identificada como Creative Commons Atribuição (cc-by) nos metadados estruturados do catálogo. Os brutos permanecem fora do Git.
+
+Para a análise principal, os campos clínicos da investigação foram excluídos por ausência de histórico de preenchimento. Os atributos previstos passam a ser idade convertida, sexo, situação gestacional, mês e dias desde primeiros sintomas. A formulação continua retrospectiva, sob hipótese de disponibilidade desses dados gerais na origem; não há comprovação de triagem em tempo real.
+
+Hospitalizações anteriores ou no mesmo dia da notificação não foram convertidas em exemplos de evento futuro. A seleção retém somente 153 das 6.240 hospitalizações registradas; o estudo não representará todas as internações por dengue do estado. As contagens não são métricas de um modelo.
+
+Regras, hashes, compatibilidade, ausência do alvo, duplicatas aparentes e riscos de privacidade estão documentados em [dicionario-de-dados.md](dicionario-de-dados.md). Esta atualização complementa o planejamento E1 acima e registra as decisões da E2, sem alterar retrospectivamente a branch já submetida da E1.

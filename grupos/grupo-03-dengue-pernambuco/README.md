@@ -1,6 +1,6 @@
 # G03 — Triagem de risco de hospitalização por dengue em Pernambuco
 
-Projeto AV2 de Machine Learning · FACAPE 2026.2 · **Entrega atual: E1 — Proposta**.
+Projeto AV2 de Machine Learning · FACAPE 2026.2 · **Entrega atual: E2 — Dados**.
 
 ## Integrantes
 
@@ -10,57 +10,94 @@ Projeto AV2 de Machine Learning · FACAPE 2026.2 · **Entrega atual: E1 — Prop
 | Henrique Lima | 25796 | Distribuição de responsabilidades a definir pela equipe |
 | Ian Gabriel | Ainda não informada | Distribuição de responsabilidades a definir pela equipe |
 
-Todos os integrantes deverão compreender e defender todas as etapas do trabalho.
+Todos os integrantes deverão compreender e defender todas as etapas.
 
 ## ODS, meta e problema
 
-**ODS 3 — Saúde e Bem-Estar; meta 3.3 — combate às epidemias e doenças transmissíveis.** O projeto investigará a identificação de notificações de dengue com maior risco de hospitalização subsequente entre residentes em Pernambuco. O recorte abrange o estado inteiro.
+**ODS 3 — Saúde e Bem-Estar; meta 3.3 — combate às epidemias e doenças transmissíveis.** O projeto investigará hospitalização subsequente à notificação de dengue entre residentes em Pernambuco.
 
-A proposta completa, com justificativa local, pergunta falsificável, métricas, riscos e contingências, está em [docs/proposta.md](docs/proposta.md).
+A [proposta](docs/proposta.md) apresenta a pergunta, a decisão e os riscos. A [auditoria E2 e o dicionário](docs/dicionario-de-dados.md) documentam as restrições encontradas nos dados reais.
 
 ## Decisão
 
 > “Se o modelo indicar risco de hospitalização acima de um limiar previamente definido na validação, a equipe de saúde poderá priorizar o caso para avaliação clínica e acompanhamento, conforme os protocolos vigentes.”
 
-Falsos positivos podem aumentar a carga de acompanhamento; falsos negativos podem deixar de sinalizar casos posteriormente hospitalizados. O limiar será selecionado no desenvolvimento, antes do teste. Não há limiar clínico validado nem autorização de uso assistencial.
+Falsos positivos podem aumentar a carga de acompanhamento; falsos negativos podem deixar de sinalizar casos posteriormente hospitalizados. O limiar será escolhido no desenvolvimento. Não existe limiar clínico validado nem modelo treinado nesta entrega.
 
 ## Dados e licença
 
-Fonte prevista: [Ministério da Saúde — SINAN/Dengue](https://dadosabertos.saude.gov.br/dataset/arboviroses-dengue), filtrada por UF de residência Pernambuco. Planeja-se auditar bases consolidadas de 2022–2024; volume, hospitalizações, datas, atributos e compatibilidade entre anos serão medidos na E2.
+Fonte: [Ministério da Saúde — SINAN/Dengue](https://dadosabertos.saude.gov.br/dataset/arboviroses-dengue). Foram baixados e auditados seis recursos anuais nacionais, **2019–2024**, filtrando a UF de residência `SG_UF=26`.
 
-Alvo proposto: hospitalização registrada no episódio, usando apenas informação sustentada como disponível antes do evento. Internações sem ordenação temporal demonstrável não integrarão a coorte prospectiva. Valores ignorados do alvo não serão convertidos em ausência de hospitalização.
+- **208.397** notificações de residentes em Pernambuco.
+- **91.673** registros elegíveis pelas regras temporais e de completude, com **153 positivos** e **91.520 negativos**.
+- Prevalência elegível: **0,1669%**.
+- 119 campos originais em 2019 e 121 nos demais anos; 118 nomes em comum.
+- Cinco atributos previstos na análise principal: idade convertida, sexo, situação gestacional, mês de notificação e dias desde os primeiros sintomas.
+- **Licença:** Creative Commons Atribuição (`cc-by`) nos metadados específicos do conjunto. Evidência em [reports/licenca-fonte.json](reports/licenca-fonte.json).
+- **Data de acesso:** 01/12/2026. URLs, IDs, tamanhos, datas e hashes dos sete recursos, incluindo o dicionário oficial: [configs/dados.json](configs/dados.json).
 
-Os termos específicos do recurso ainda serão verificados. O aviso geral de licença do portal não comprova automaticamente a licença de cada arquivo. Brutos, processados e microdados não serão publicados no Git.
+**Alvo:** `HOSPITALIZ=1` versus `2`, com internação estritamente posterior à notificação para os positivos e coerente com o encerramento. Branco/ignorado não vira negativo. A coorte exige encerramento válido. A população inclui episódios notificados, sem seleção pela confirmação final da doença.
 
-## Como reproduzir a verificação da E1
+Os brutos ficam em cache externo, fora do Git; os relatórios contêm estatísticas agregadas. Não são publicados microdados de pacientes. Data/ano de nascimento e identificadores de serviços são excluídos do modelo.
 
-Na raiz do repositório, com Python 3.10 ou superior:
+## Como reproduzir a E2
+
+Na pasta do grupo, com Python 3.11 ou superior. Os scripts de aquisição e auditoria usam apenas a biblioteca padrão.
+
+```powershell
+$dadosG03 = Join-Path $env:TEMP 'codex-g03-e2/raw'
+python -B src/data/adquirir.py --raw-dir $dadosG03
+python -B src/data/auditar-dados.py --raw-dir $dadosG03 --source-config configs/dados.json --output-dir reports
+python -B scripts/gerar-tabelas-e2.py --report reports/audit.json --output-dir reports/tables
+```
+
+Para conferir somente o cache existente, acrescentar `--verify-only` ao downloader. Download inicial: aproximadamente 418 MB; a auditoria lê os CSVs compactados em fluxo e leva poucos minutos nesta máquina. SHA-256 divergente interrompe a execução para investigação de revisão do provedor.
+
+Evidência da rodada executada: [reports/auditoria-dados.json](reports/auditoria-dados.json), com hash do auditor e hashes dos dados. Para regenerar somente as tabelas já auditadas:
 
 ```sh
-python -B scripts/check_entrega.py --grupo grupo-03 --entrega E1
+python -B scripts/gerar-tabelas-e2.py --report reports/auditoria-dados.json --output-dir reports/tables
+```
+
+Na raiz do repositório, verificar a entrega:
+
+```sh
+python -B scripts/check_entrega.py --grupo grupo-03 --entrega E2
 python -B scripts/check_entrega.py --namespace
 ```
 
-O esqueleto foi gerado pelo script oficial. Pipeline, dependências, configuração, artigo e Docker herdados do template são pontos de partida para as próximas etapas; não representam implementação ou reprodução de resultados. Não é necessário instalar dependências de ML para revisar a proposta.
+Pipeline de ML e Docker ainda são os arquivos iniciais do template; execução ponta a ponta, EDA e treinamento pertencem às próximas entregas. O cache fica fora do repositório para que o validador oficial não encontre dados locais em sua varredura de `data/raw/`.
 
-## Resultados e métricas planejadas
+## Resultados da auditoria e métricas planejadas
 
-Ainda não existem resultados experimentais. A métrica principal será **Average Precision (AP)**, resumo da curva precisão–recall, distinguida da área trapezoidal. Recall, precisão, F2 e carga de alertas serão avaliados no limiar congelado. A hipótese é superar referências constante e linear com ganho sustentado e utilidade prática.
+- [Resumo por ano](reports/tables/resumo-dados.csv).
+- [Fluxo exclusivo de inclusão/exclusão](reports/tables/fluxo-coorte.csv).
+- [Variáveis por ano, no recorte PE e na coorte elegível](reports/tables/dicionario-variaveis.csv).
+
+Não existem resultados de desempenho. A métrica principal continua **Average Precision (AP)**, acompanhada de recall, precisão, F2 e carga de alertas no limiar congelado.
 
 ## Limitações e uso responsável
 
-Hospitalização registrada depende também de acesso ao serviço, práticas assistenciais e completude da notificação. A ficha consolidada não garante que todos os campos existissem na avaliação inicial. A viabilidade temporal do problema será auditada antes da modelagem.
+**108.936 registros (52,2738%)** têm hospitalização branca ou ignorada. Das 6.240 hospitalizações registradas, somente 153 atendem às regras de evento futuro e demais filtros. A coorte selecionada não representa todas as hospitalizações ou todas as pessoas com dengue em Pernambuco.
 
-O estudo será retrospectivo e acadêmico. Não usar para diagnóstico, prescrição, indicação automática de internação ou recusa de atendimento. Avaliar diferenças por subgrupo sem expor pessoas ou pequenos grupos identificáveis. Não alegar redução de óbitos, internações ou transmissão sem evidência própria.
+A ampliação de 2022–2024 para 2019–2024 ocorreu devido aos poucos eventos posteriores à notificação, conforme contingência prevista na E1. O esquema de 2019 contém data de nascimento; os posteriores, ano de nascimento. Os campos divergentes não serão usados em X.
+
+Sintomas e comorbidades foram excluídos da análise principal por falta de histórico que comprove quando foram preenchidos. Mesmo com atributos gerais, a avaliação é retrospectiva sob hipótese de disponibilidade; não comprova triagem em tempo real. Há 114 excessos de linhas idênticas no recorte PE, sendo 35 na coorte, sem identificador que permita concluir se são as mesmas pessoas. A E3 deverá tratar o risco de repetição entre partições.
+
+Hospitalização registrada depende também de acesso aos serviços, práticas assistenciais e completude. Não usar para diagnóstico, prescrição, internação automática ou recusa de atendimento. Evitar exposição de pessoas ou de pequenos subgrupos identificáveis. Não alegar redução de óbitos, internações ou transmissão sem evidência própria.
 
 ## Estrutura e próximas entregas
 
-- `docs/proposta.md`: proposta E1.
-- `docs/dicionario-de-dados.md`: roteiro para auditoria E2.
-- `docs/decisoes-tecnicas.md`: roteiro para decisões das etapas seguintes.
-- `configs/`, `src/`, `notebooks/`, `experiments/`, `reports/`: esqueleto para E3–E6.
-- `article/` e `slides/`: comunicação prevista para E7.
+`src/data/`: aquisição e auditoria; `configs/dados.json`: fontes congeladas; `reports/`: evidência agregada; `docs/`: proposta e dicionário. As pastas `src/features/`, `src/models/`, `src/evaluation/`, `notebooks/`, `article/` e `slides/` serão desenvolvidas nas etapas correspondentes.
+
+Próxima etapa: E3 — definir e congelar as partições, preparar atributos sem vazamento e produzir EDA com cinco visualizações e conclusões.
 
 ## Uso de IA
 
-Codex auxiliou na elaboração da proposta e na consulta a fontes oficiais. Verificação nesta etapa: leitura das regras e do template do professor, conferência documental e validação estrutural E1. A equipe é responsável por revisar o conteúdo e realizar a defesa.
+| Parte do trabalho | Ferramenta | Como foi verificado |
+| --- | --- | --- |
+| Apoio à estruturação e redação da proposta e do README, a partir do tema e recorte definidos pelo autor | Codex (OpenAI) | Conferência dos requisitos e consulta à documentação oficial. |
+| Apoio à aquisição, programação da auditoria e documentação da E2 | Codex (OpenAI) | Leitura dos arquivos oficiais, conferência de SHA-256, inspeção do dicionário e geração de tabelas por script. |
+| Apoio à interpretação dos requisitos e preparação do repositório | Codex (OpenAI) | Script oficial de criação do grupo, validador do professor, revisão de escopo e hook. |
+
+A equipe é responsável pela revisão final, pelas decisões e pela defesa do conteúdo.
