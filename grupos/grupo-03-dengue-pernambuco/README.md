@@ -1,96 +1,66 @@
-# G03 — Tema do Grupo (preencher)
+# G03 — Triagem de risco de hospitalização por dengue em Pernambuco
 
-> Projeto AV2 de Machine Learning · FACAPE 2026.2
-> Pasta: `grupos/grupo-03-dengue-pernambuco-slug` · Entrega atual: E1
+Projeto AV2 de Machine Learning · FACAPE 2026.2 · **Entrega atual: E1 — Proposta**.
 
 ## Integrantes
 
 | Nome | Matrícula | Papel |
-| ---- | --------- | ----- |
-| preencher | | dados e pipeline |
-| preencher | | modelagem |
-| preencher | | avaliação e estatística |
-| preencher | | artigo, Docker e apresentação |
+| --- | --- | --- |
+| Victor Brito | 25982 | Distribuição de responsabilidades a definir pela equipe |
+| Henrique Lima | 25796 | Distribuição de responsabilidades a definir pela equipe |
+| Ian Gabriel | Ainda não informada | Distribuição de responsabilidades a definir pela equipe |
 
----
+Todos os integrantes deverão compreender e defender todas as etapas do trabalho.
 
-## 1. ODS, meta e problema
+## ODS, meta e problema
 
-- **ODS:** preencher (ex.: ODS 6 — Água potável e saneamento)
-- **Meta:** preencher (ex.: 6.1 — acesso universal e equitativo à água potável)
-- **Problema:** preencher (2–4 linhas, com o recorte local)
-- **Público/beneficiário:** preencher
+**ODS 3 — Saúde e Bem-Estar; meta 3.3 — combate às epidemias e doenças transmissíveis.** O projeto investigará a identificação de notificações de dengue com maior risco de hospitalização subsequente entre residentes em Pernambuco. O recorte abrange o estado inteiro.
 
-## 2. Decisão
+A proposta completa, com justificativa local, pergunta falsificável, métricas, riscos e contingências, está em [docs/proposta.md](docs/proposta.md).
 
-> “Se o modelo indicar **preencher**, a equipe **preencher** fará **preencher**.”
+## Decisão
 
-- **Custo do falso positivo:** preencher
-- **Custo do falso negativo:** preencher
-- **Métrica principal:** preencher (e por que não acurácia, se for o caso)
+> “Se o modelo indicar risco de hospitalização acima de um limiar previamente definido na validação, a equipe de saúde poderá priorizar o caso para avaliação clínica e acompanhamento, conforme os protocolos vigentes.”
 
-## 3. Dados e licença
+Falsos positivos podem aumentar a carga de acompanhamento; falsos negativos podem deixar de sinalizar casos posteriormente hospitalizados. O limiar será selecionado no desenvolvimento, antes do teste. Não há limiar clínico validado nem autorização de uso assistencial.
 
-- **Fonte:** preencher (instituição + URL)
-- **Data de acesso:** preencher
-- **Licença:** preencher
-- **Volume:** preencher (registros × atributos)
-- **Alvo:** preencher
-- Detalhes em [`docs/dicionario-de-dados.md`](docs/dicionario-de-dados.md).
+## Dados e licença
 
-## 4. Como reproduzir
+Fonte prevista: [Ministério da Saúde — SINAN/Dengue](https://dadosabertos.saude.gov.br/dataset/arboviroses-dengue), filtrada por UF de residência Pernambuco. Planeja-se auditar bases consolidadas de 2022–2024; volume, hospitalizações, datas, atributos e compatibilidade entre anos serão medidos na E2.
 
-```bash
-# 1. ambiente local
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+Alvo proposto: hospitalização registrada no episódio, usando apenas informação sustentada como disponível antes do evento. Internações sem ordenação temporal demonstrável não integrarão a coorte prospectiva. Valores ignorados do alvo não serão convertidos em ausência de hospitalização.
 
-# 2. pipeline completo
-python -m src.pipeline --config configs/base.yaml
+Os termos específicos do recurso ainda serão verificados. O aviso geral de licença do portal não comprova automaticamente a licença de cada arquivo. Brutos, processados e microdados não serão publicados no Git.
 
-# 3. ou via Docker (ambiente limpo)
-docker build -t grupo-03-dengue-pernambuco .
-docker run --rm grupo-03-dengue-pernambuco
+## Como reproduzir a verificação da E1
+
+Na raiz do repositório, com Python 3.10 ou superior:
+
+```sh
+python -B scripts/check_entrega.py --grupo grupo-03 --entrega E1
+python -B scripts/check_entrega.py --namespace
 ```
 
-- **Tempo estimado de execução:** preencher (ex.: 6 min em CPU 4 núcleos)
-- **Saídas:** `reports/tables/`, `reports/figures/`, `reports/environment.json`
+O esqueleto foi gerado pelo script oficial. Pipeline, dependências, configuração, artigo e Docker herdados do template são pontos de partida para as próximas etapas; não representam implementação ou reprodução de resultados. Não é necessário instalar dependências de ML para revisar a proposta.
 
-## 5. Resultados principais
+## Resultados e métricas planejadas
 
-| Modelo | Métrica (média ± desvio) | IC 95% | p-valor vs baseline |
-| ------ | ------------------------ | ------ | ------------------- |
-| preencher | | | |
+Ainda não existem resultados experimentais. A métrica principal será **Average Precision (AP)**, resumo da curva precisão–recall, distinguida da área trapezoidal. Recall, precisão, F2 e carga de alertas serão avaliados no limiar congelado. A hipótese é superar referências constante e linear com ganho sustentado e utilidade prática.
 
-Figuras: preencher (links de `reports/figures/`).
+## Limitações e uso responsável
 
-## 6. Limitações
+Hospitalização registrada depende também de acesso ao serviço, práticas assistenciais e completude da notificação. A ficha consolidada não garante que todos os campos existissem na avaliação inicial. A viabilidade temporal do problema será auditada antes da modelagem.
 
-- preencher (o que o dado não cobre)
-- preencher (viés conhecido, subnotificação, recorte temporal)
-- preencher (o que o modelo **não** faz)
+O estudo será retrospectivo e acadêmico. Não usar para diagnóstico, prescrição, indicação automática de internação ou recusa de atendimento. Avaliar diferenças por subgrupo sem expor pessoas ou pequenos grupos identificáveis. Não alegar redução de óbitos, internações ou transmissão sem evidência própria.
 
-## 7. Uso responsável
+## Estrutura e próximas entregas
 
-- **Não usar para:** preencher (ex.: decisão individual automatizada, ranking de pessoas)
-- **Dados pessoais:** preencher (ausentes / agregados por município / removidos)
-- **Desempenho por subgrupo:** preencher
-- **Uso de IA generativa:** preencher (ferramenta, trecho, como foi verificado)
+- `docs/proposta.md`: proposta E1.
+- `docs/dicionario-de-dados.md`: roteiro para auditoria E2.
+- `docs/decisoes-tecnicas.md`: roteiro para decisões das etapas seguintes.
+- `configs/`, `src/`, `notebooks/`, `experiments/`, `reports/`: esqueleto para E3–E6.
+- `article/` e `slides/`: comunicação prevista para E7.
 
----
+## Uso de IA
 
-## Estrutura desta pasta
-
-```text
-grupo-03-dengue-pernambuco-slug/
-├── README.md               ← este arquivo
-├── configs/base.yaml       ← seed, caminhos, folds, hiperparâmetros
-├── data/raw/               ← NÃO versionado
-├── src/                    ← data, features, models, evaluation, pipeline
-├── notebooks/              ← EDA e experimentos
-├── experiments/runs.csv    ← log de execuções
-├── reports/                ← tabelas e figuras geradas
-├── article/                ← artigo IMRaD
-├── slides/                 ← apresentação
-└── docs/                   ← proposta, dicionário, decisões técnicas
-```
+Codex auxiliou na elaboração da proposta e na consulta a fontes oficiais. Verificação nesta etapa: leitura das regras e do template do professor, conferência documental e validação estrutural E1. A equipe é responsável por revisar o conteúdo e realizar a defesa.
