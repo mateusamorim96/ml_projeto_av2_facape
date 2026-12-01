@@ -1,0 +1,5 @@
+posicao_mae_validacao,modelo,familia,hiperparametros,mae_treino_cv_pp,mae_validacao_cv_pp,desvio_mae_validacao_cv_pp,rmse_treino_cv_pp,rmse_validacao_cv_pp,desvio_rmse_validacao_cv_pp,n_folds_cv,seed
+1,random_forest,ensemble_arvores,"{""max_depth"": null, ""min_samples_leaf"": 2}",3.1313,7.4729,0.269,5.3696,12.0379,0.589,3,42
+2,persistencia,baseline,{},8.0262,8.0257,0.8011,13.4707,13.4386,1.2993,3,42
+3,ridge,linear_regularizada,"{""alpha"": 100.0}",7.5438,8.5002,0.5073,11.0381,12.7617,0.8385,3,42
+4,knn,distancia,"{""n_neighbors"": 5, ""weights"": ""distance""}",0.0,9.5478,0.5269,0.0,13.5489,0.7179,3,42

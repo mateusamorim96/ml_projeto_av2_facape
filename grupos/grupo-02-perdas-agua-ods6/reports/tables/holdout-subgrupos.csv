@@ -1,0 +1,25 @@
+subgrupo,n_municipios,modelo,mae_pp,mae_ic95_inferior_pp,mae_ic95_superior_pp,delta_vs_persistencia_pp,delta_ic95_inferior_pp,delta_ic95_superior_pp,amostra_pequena
+Nordeste (teste),292,persistencia,9.0355,7.7115,10.5056,,,,False
+Nordeste (teste),292,random_forest,8.4598,7.2614,9.7528,-0.5757,-1.3990,0.1889,False
+PE+BA,114,persistencia,6.6682,5.3212,8.2868,,,,False
+PE+BA,114,random_forest,5.2777,4.3819,6.2306,-1.3906,-2.5886,-0.3621,False
+RIDE Petrolina-Juazeiro,2,persistencia,37.4000,13.7200,61.0800,,,,True
+RIDE Petrolina-Juazeiro,2,random_forest,11.4149,2.5243,20.3055,-25.9851,-40.7745,-11.1957,True
+UF AL,16,persistencia,10.3550,6.7774,14.1190,,,,True
+UF AL,16,random_forest,8.8049,5.8414,11.9219,-1.5501,-5.2815,2.4585,True
+UF BA,76,persistencia,5.7650,4.3489,7.7461,,,,False
+UF BA,76,random_forest,4.1957,3.4362,5.0503,-1.5693,-2.9174,-0.5477,False
+UF CE,36,persistencia,7.4439,4.7628,10.5370,,,,False
+UF CE,36,random_forest,7.1046,4.5959,10.1366,-0.3393,-2.2286,1.9380,False
+UF MA,30,persistencia,12.8523,7.4105,19.3016,,,,False
+UF MA,30,random_forest,13.2482,8.2401,19.1224,0.3959,-2.3581,3.3106,False
+UF PB,43,persistencia,14.6463,9.0427,22.2787,,,,False
+UF PB,43,random_forest,13.5763,9.0361,19.4499,-1.0700,-4.2524,1.2253,False
+UF PE,38,persistencia,8.4747,5.7943,11.5380,,,,False
+UF PE,38,random_forest,7.4415,5.3896,9.6676,-1.0333,-3.1882,1.1988,False
+UF PI,5,persistencia,11.9000,3.2860,20.5140,,,,True
+UF PI,5,random_forest,21.7891,13.0593,30.1726,9.8891,1.8805,16.9166,True
+UF RN,31,persistencia,8.1316,5.3694,11.2305,,,,False
+UF RN,31,random_forest,10.9481,8.0698,14.3411,2.8165,1.1793,4.5034,False
+UF SE,17,persistencia,6.9171,6.2622,7.6096,,,,True
+UF SE,17,random_forest,2.4940,1.4387,3.8211,-4.4231,-5.6404,-2.9565,True

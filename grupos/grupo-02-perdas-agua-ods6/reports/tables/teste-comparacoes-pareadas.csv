@@ -1,0 +1,7 @@
+modelo_a,modelo_b,ganho_mae_pp,ganho_desvio_pp,ganho_ic95_inferior_pp,ganho_ic95_superior_pp,ganho_relativo_pct,dz_cohen,t_corrigido,p_nadeau_bengio,W_wilcoxon,p_wilcoxon,r_rank_bisserial,folds_a_vence,envolve_campeao,envolve_baseline,p_holm_wilcoxon,p_holm_nadeau_bengio,conclusao
+random_forest,persistencia,0.5778,0.4179,0.1414,1.0142,7.1986,1.3826,2.6608,0.0105,42.0000,0.0000,0.9341,46,True,True,0.0000,0.0210,diferenca confirmada; relevancia pratica incerta (IC cruza o minimo relevante)
+random_forest,ridge,0.8372,0.3027,0.5211,1.1533,10.1041,2.7655,5.3222,0.0000,0.0000,0.0000,1.0000,50,True,False,0.0000,0.0000,diferenca confirmada; relevancia pratica incerta (IC cruza o minimo relevante)
+random_forest,knn,1.9733,0.4285,1.5258,2.4207,20.9433,4.6048,8.8620,0.0000,0.0000,0.0000,1.0000,50,True,False,0.0000,0.0000,diferenca confirmada e relevante (IC inteiro acima do minimo relevante)
+persistencia,ridge,0.2594,0.4595,-0.2204,0.7393,3.1309,0.5645,1.0864,0.2826,280.0000,0.0004,0.5608,36,False,True,0.0004,0.2826,so o Wilcoxon detecta; o teste corrigido nao confirma
+persistencia,knn,1.3955,0.6342,0.7332,2.0578,14.8109,2.2002,4.2343,0.0001,0.0000,0.0000,1.0000,50,False,True,0.0000,0.0003,diferenca confirmada; relevancia pratica incerta (IC cruza o minimo relevante)
+ridge,knn,1.1361,0.3960,0.7225,1.5496,12.0575,2.8687,5.5208,0.0000,2.0000,0.0000,0.9969,49,False,False,0.0000,0.0000,diferenca confirmada; relevancia pratica incerta (IC cruza o minimo relevante)
