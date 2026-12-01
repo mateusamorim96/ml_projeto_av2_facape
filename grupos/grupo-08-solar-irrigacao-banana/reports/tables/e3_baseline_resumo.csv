@@ -1,0 +1,2 @@
+modelo,cv_esquema,n_splits,cv_mae_media_kw,cv_mae_std_kw,cv_mae_ic95_kw,cv_rmse_media_kw,cv_r2_media,teste_mae_kw,teste_rmse_kw,teste_r2
+persistence_baseline,time-series,5,0.2261,0.0405,0.0355,0.3997,0.8667,0.1863,0.3528,0.8558

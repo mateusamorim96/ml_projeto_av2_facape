@@ -1,0 +1,5 @@
+modelo,ranque_medio_friedman,friedman_chi2,friedman_p_valor,nemenyi_cd_alpha05,nemenyi_p_valor_vs_baseline,wilcoxon_p_valor_teste_vs_baseline,reducao_mae_cv_pct,tamanho_efeito_cohen_d
+persistence_baseline,4.0,13.56,0.00357,2.0976,,,0.0,0.0
+ridge,3.0,13.56,0.00357,2.0976,0.611061,1.4e-05,40.61,2.9768
+random_forest,1.4,13.56,0.00357,2.0976,0.007913,0.0,56.32,4.2807
+hist_gradient_boosting,1.6,13.56,0.00357,2.0976,0.017325,0.0,55.68,4.2107

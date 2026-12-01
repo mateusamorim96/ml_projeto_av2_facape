@@ -1,0 +1,71 @@
+# Configuracao base do pipeline - G08
+# Todos os caminhos sao relativos a raiz da pasta do grupo.
+
+project:
+  grupo: G08
+  nome: solar-irrigacao-banana
+  ods: 7
+  meta: "7.2"
+  seed: 42
+
+dados:
+  raw: data/raw/
+  processed: data/processed/
+  arquivo: solar_vale_sf_raw.csv
+  alvo: potencia_kw
+  coluna_tempo: timestamp
+  proporcao_teste: 0.2
+  estratificar: false
+  anos_coleta: [2024, 2025]
+  latitude: -8.807
+  longitude: -39.825
+  potencia_sistema_kwp: 4.4
+
+preprocessamento:
+  imputacao_numerica: mediana
+  imputacao_categorica: moda
+  escalonamento: standard
+  one_hot_min_frequency: 5
+
+validacao:
+  esquema: time-series
+  n_splits: 5
+  n_repeats: 10
+  metrica_principal: mae
+  metrica_secundaria: rmse
+
+modelos:
+  baseline:
+    tipo: persistence
+    parametros: {}
+  familia_1:
+    tipo: ridge
+    parametros:
+      alpha: [0.1, 1.0, 10.0, 100.0]
+  familia_2:
+    tipo: random-forest
+    parametros:
+      n_estimators: [100, 200]
+      max_depth: [8, 16, null]
+  familia_3:
+    tipo: hist-gradient-boosting
+    parametros:
+      learning_rate: [0.03, 0.1]
+      max_depth: [5, 10]
+
+busca:
+  metodo: grid
+  n_iter: 30
+  cv_interna: 3
+  scoring: neg_mean_absolute_error
+
+saidas:
+  tabelas: reports/tables/
+  figuras: reports/figures/
+  ambiente: reports/environment.json
+  runs: experiments/runs.csv
+
+teste_estatistico:
+  metodo: friedman-nemenyi
+  alpha: 0.05
+  correcao: nemenyi

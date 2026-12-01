@@ -1,0 +1,3 @@
+particao,registros,inicio,fim,atributos
+treino,14035,2024-01-01 00:00:00,2025-08-07 18:00:00,20
+teste_holdout,3509,2025-08-07 19:00:00,2025-12-31 23:00:00,20
