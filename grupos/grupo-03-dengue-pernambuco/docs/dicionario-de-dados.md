@@ -194,3 +194,13 @@ O cache foi mantido fora do repositório porque o validador do professor examina
 ## Situação da E2
 
 Fonte, licença, volume, dicionário, alvo, ausência, hashes, compatibilidade e privacidade estão documentados com dados reais. EDA e preparação de atributos permanecem para a E3. A baixa prevalência e a seleção temporal são limitações do estudo, não resultados de desempenho.
+
+## Atualização da preparação na E3
+
+A coorte auditada da E2 continua com 91.673 registros e 153 positivos. Para a avaliação temporal, 82.609 registros (116 positivos) compõem o desenvolvimento; 8.830 (35 positivos) ficam reservados a partir de 01/01/2024; outros 234 (dois positivos) são purgados porque o encerramento ocorreu após a fronteira.
+
+O agrupamento canônico usa os 118 campos comuns aos anos e encontra 57 excessos de coincidências, enquanto os 35 excessos da E2 foram contados por linha completa no esquema original de cada arquivo. Nenhum desses valores demonstra identidade de paciente. Os registros são mantidos, agrupando coincidências nos folds.
+
+Na E3, idade codificada inválida vira desconhecida; sexo ignorado e gestação ignorada são tratados como ausentes; gestação 6 permanece “não se aplica”. Intervalos de sintomas fora de 0–60 dias ficam desconhecidos, sem excluir o episódio. A imputação e a escala são ajustadas somente no treino correspondente, dentro do Pipeline.
+
+As cinco visualizações usam apenas desenvolvimento, com notificação e encerramento anteriores ao corte. Regras, estatísticas e decisões: [decisoes-tecnicas.md](decisoes-tecnicas.md). Os processados continuam fora do Git, no diretório externo configurado na execução.

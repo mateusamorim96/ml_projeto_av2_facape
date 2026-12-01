@@ -113,3 +113,9 @@ Para a análise principal, os campos clínicos da investigação foram excluído
 Hospitalizações anteriores ou no mesmo dia da notificação não foram convertidas em exemplos de evento futuro. A seleção retém somente 153 das 6.240 hospitalizações registradas; o estudo não representará todas as internações por dengue do estado. As contagens não são métricas de um modelo.
 
 Regras, hashes, compatibilidade, ausência do alvo, duplicatas aparentes e riscos de privacidade estão documentados em [dicionario-de-dados.md](dicionario-de-dados.md). Esta atualização complementa o planejamento E1 acima e registra as decisões da E2, sem alterar retrospectivamente a branch já submetida da E1.
+
+## Atualização de preparação na E3
+
+Foram congelados desenvolvimento anterior a 2024, com desfechos encerrados antes desse corte, e teste temporal a partir de 01/01/2024. A E3 entrega preparação executável por YAML, cinco visualizações com conclusões e notebook executado, sem treinar classificadores ou calcular desempenho no teste.
+
+O desenvolvimento tem 82.609 registros e 116 positivos. A baixa prevalência reforça a escolha de Average Precision, recall e precisão. As decisões sobre dados ausentes, datas implausíveis e grupos canônicos estão em [decisoes-tecnicas.md](decisoes-tecnicas.md).

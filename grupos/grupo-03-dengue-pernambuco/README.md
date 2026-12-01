@@ -1,6 +1,6 @@
 # G03 — Triagem de risco de hospitalização por dengue em Pernambuco
 
-Projeto AV2 de Machine Learning · FACAPE 2026.2 · **Entrega atual: E2 — Dados**.
+Projeto AV2 de Machine Learning · FACAPE 2026.2 · **Entrega atual: E3 — EDA e preparação**.
 
 ## Integrantes
 
@@ -40,7 +40,49 @@ Fonte: [Ministério da Saúde — SINAN/Dengue](https://dadosabertos.saude.gov.b
 
 Os brutos ficam em cache externo, fora do Git; os relatórios contêm estatísticas agregadas. Não são publicados microdados de pacientes. Data/ano de nascimento e identificadores de serviços são excluídos do modelo.
 
-## Como reproduzir a E2
+## Preparação e EDA — E3
+
+O [notebook executado](notebooks/01-eda-dengue-pernambuco.ipynb) contém cinco visualizações recalculadas em kernel real, cada uma com conclusão para modelagem. O [registro técnico](docs/decisoes-tecnicas.md) documenta as decisões e suas limitações.
+
+| Partição | Registros | Positivos |
+| --- | --- | --- |
+| Desenvolvimento, com notificação e desfecho conhecidos antes de 2024 | 82.609 | 116 |
+| Teste reservado, notificações a partir de 01/01/2024 | 8.830 | 35 |
+| Purgados por encerramento posterior à fronteira | 234 | 2 |
+
+A EDA usa somente o desenvolvimento. Mediana, escala e encoding são ajustados depois da separação externa; na E4, um Pipeline novo deverá ser ajustado dentro de cada treino de CV. Foram congelados **50 folds internos**, por cinco divisões e dez repetições sobre grupos canônicos, sem separar cópias idênticas entre treino e validação.
+
+O desbalanceamento no desenvolvimento é **0,1404% de positivos**. A situação gestacional tem **11,06% de ausência efetiva**, a mediana de idade válida é **26 anos** e **1.003 intervalos desde sintomas** são tratados como desconhecidos pela regra de qualidade de 0–60 dias. O pico de volume mensal elegível foi de 6.370 registros em maio de 2019; isso não estima incidência populacional.
+
+### Como reproduzir a E3
+
+Na pasta do grupo, com Python 3.11 ou superior. Para manter o ambiente e os dados fora da varredura local do validador:
+
+~~~powershell
+python -m venv "$env:TEMP/facape-dengue-venv"
+$pyG03 = Join-Path $env:TEMP 'facape-dengue-venv/Scripts/python.exe'
+& $pyG03 -m pip install -r requirements.txt
+$dadosG03 = Join-Path $env:TEMP 'codex-g03-e2/raw'
+$processadosG03 = Join-Path $env:TEMP 'codex-g03-e3/processed-v2'
+& $pyG03 -B -m src.pipeline --config configs/base.yaml --raw-dir $dadosG03 --processed-dir $processadosG03
+& $pyG03 -B tests/test-preparacao.py --processed-dir $processadosG03 --json reports/testes-e3.json
+& $pyG03 -B scripts/executar-notebook.py --processed-dir $processadosG03
+~~~
+
+Em Linux, use o executável `bin/python` do ambiente e diretórios externos equivalentes. Sem os argumentos de diretório, o pipeline usa os caminhos de `configs/base.yaml`. O primeiro processamento lê os seis ZIPs em fluxo; execuções seguintes conferem os hashes e reutilizam a cache compatível. Fonte revisada interrompe a verificação de hashes; CSV processado alterado é reconstruído a partir dos brutos verificados; manifesto de partições divergente provoca erro.
+
+**Saídas:** CSVs e matrizes processadas no cache externo; tabelas agregadas em `reports/tables/`; cinco figuras em `reports/figures/`; notebook com outputs reais em `notebooks/`. O arquivo `desenvolvimento-transformado.npy` é uma demonstração de preparação e não deve ser reutilizado como matriz pré-ajustada na CV da E4.
+
+**Evidências:** [preparação](reports/preparacao-e3.json), [oito testes](reports/testes-e3.json), [execução do notebook](reports/notebook-e3.json) e [log](reports/pipeline-e3.txt). Nenhum classificador foi treinado e nenhuma métrica de desempenho no teste foi calculada.
+
+Na raiz do repositório:
+
+~~~sh
+python -B scripts/check_entrega.py --grupo grupo-03 --entrega E3
+python -B scripts/check_entrega.py --namespace
+~~~
+
+## Como reproduzir a auditoria E2
 
 Na pasta do grupo, com Python 3.11 ou superior. Os scripts de aquisição e auditoria usam apenas a biblioteca padrão.
 
@@ -66,7 +108,7 @@ python -B scripts/check_entrega.py --grupo grupo-03 --entrega E2
 python -B scripts/check_entrega.py --namespace
 ```
 
-Pipeline de ML e Docker ainda são os arquivos iniciais do template; execução ponta a ponta, EDA e treinamento pertencem às próximas entregas. O cache fica fora do repositório para que o validador oficial não encontre dados locais em sua varredura de `data/raw/`.
+O pipeline já executa a preparação e a EDA da E3. Treinamento e Docker permanecem nas entregas correspondentes. O cache fica fora do repositório para que o validador oficial não encontre dados locais em sua varredura de `data/raw/`.
 
 ## Resultados da auditoria e métricas planejadas
 
@@ -88,9 +130,9 @@ Hospitalização registrada depende também de acesso aos serviços, práticas a
 
 ## Estrutura e próximas entregas
 
-`src/data/`: aquisição e auditoria; `configs/dados.json`: fontes congeladas; `reports/`: evidência agregada; `docs/`: proposta e dicionário. As pastas `src/features/`, `src/models/`, `src/evaluation/`, `notebooks/`, `article/` e `slides/` serão desenvolvidas nas etapas correspondentes.
+`src/data/`: aquisição e auditoria; `configs/dados.json`: fontes congeladas; `reports/`: evidência agregada; `docs/`: proposta e dicionário. `src/features/` implementa os atributos e o pré-processador; `src/evaluation/` contém partições e EDA; `notebooks/` contém a análise executada. Modelagem, artigo e slides serão desenvolvidos nas etapas correspondentes.
 
-Próxima etapa: E3 — definir e congelar as partições, preparar atributos sem vazamento e produzir EDA com cinco visualizações e conclusões.
+Próxima etapa: E4 — baseline e três famílias de modelos, com busca aninhada, registro de experimentos e comparação nos folds compartilhados, preservando o teste externo.
 
 ## Uso de IA
 
@@ -98,6 +140,9 @@ Próxima etapa: E3 — definir e congelar as partições, preparar atributos sem
 | --- | --- | --- |
 | Apoio à estruturação e redação da proposta e do README, a partir do tema e recorte definidos pelo autor | Codex (OpenAI) | Conferência dos requisitos e consulta à documentação oficial. |
 | Apoio à aquisição, programação da auditoria e documentação da E2 | Codex (OpenAI) | Leitura dos arquivos oficiais, conferência de SHA-256, inspeção do dicionário e geração de tabelas por script. |
+| Apoio à programação da preparação, EDA e verificações E3 | Codex (OpenAI) | Execução com dados oficiais, testes de separação e imputação, inspeção das cinco figuras e execução real do notebook. |
 | Apoio à interpretação dos requisitos e preparação do repositório | Codex (OpenAI) | Script oficial de criação do grupo, validador do professor, revisão de escopo e hook. |
 
 A equipe é responsável pela revisão final, pelas decisões e pela defesa do conteúdo.
+
+Os hashes dos fontes são calculados em UTF-8 com finais de linha normalizados em LF, para permitir conferência entre Windows e Linux. Os hashes dos dados brutos continuam binários, sem normalização. O notebook é salvo em LF antes de calcular seu hash.
