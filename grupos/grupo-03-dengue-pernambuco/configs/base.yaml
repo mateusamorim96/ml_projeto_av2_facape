@@ -1,64 +1,51 @@
-# Configuração base do pipeline — G03
-# Todos os caminhos são relativos à raiz da pasta do grupo.
-
 project:
   grupo: G03
-  nome: preencher-tema
-  ods: preencher            # ex.: 6
-  meta: preencher           # ex.: "6.1"
+  nome: dengue-pernambuco
+  ods: 3
+  meta: "3.3"
   seed: 42
 
 dados:
-  raw: data/raw/            # ignorado pelo Git
-  processed: data/processed/
-  arquivo: preencher.csv    # nome do arquivo baixado
-  alvo: preencher
-  coluna_tempo: null        # preencha se houver ordem temporal
-  proporcao_teste: 0.2
-  estratificar: true
+  raw: data/raw
+  processed: data/processed
+  fontes: configs/dados.json
+  auditoria_e2: reports/auditoria-dados.json
+  alvo: y
+  coluna_tempo: DT_NOTIFIC
+
+particao:
+  teste_inicio: "2024-01-01"
+  exigir_desfecho_encerrado_antes_teste: true
 
 preprocessamento:
-  # decisões que precisam de justificativa em docs/decisoes-tecnicas.md
-  imputacao_numerica: mediana      # mediana | media | constante
-  imputacao_categorica: moda
-  escalonamento: standard          # standard | minmax | none
+  idade_maxima_anos: 130
+  dias_sintomas_maximo: 60
+  imputacao_numerica: median
+  imputacao_categorica: nao_informado
+  indicador_ausencia_numerica: true
+  escalonamento: standard
   one_hot_min_frequency: 5
 
 validacao:
-  esquema: stratified-k-fold       # stratified-k-fold | k-fold | time-series | group
+  esquema: repeated-stratified-group-k-fold
   n_splits: 5
   n_repeats: 10
-  metrica_principal: preencher     # f1 | roc_auc | average_precision | rmse | mae
-  metrica_secundaria: null
-
-modelos:
-  baseline:
-    tipo: dummy                    # dummy | logistic | decision-tree
-    parametros: {}
-  familia_1:
-    tipo: preencher
-    parametros:
-      preencher: null
-  familia_2:
-    tipo: preencher
-    parametros: {}
-  familia_3:
-    tipo: preencher
-    parametros: {}
-
-busca:
-  metodo: grid                     # grid | random
-  n_iter: 30
   cv_interna: 3
-  scoring: preencher
+  metrica_principal: average_precision
+  metrica_secundaria: recall
+  finalidade: comparacao_interna_no_periodo_de_desenvolvimento
+
+eda:
+  minimo_registros_celula: 20
 
 saidas:
-  tabelas: reports/tables/
-  figuras: reports/figures/
+  tabelas: reports/tables
+  figuras: reports/figures
   ambiente: reports/environment.json
+  preparacao: reports/preparacao-e3.json
   runs: experiments/runs.csv
 
-teste_estatistico:
-  metodo: preencher                # wilcoxon | mcnemar | friedman-nemenyi
-  alpha: 0.05
-  correcao: preencher              # bonferroni | holm | none
+escopo:
+  entrega: E3
+  treinamento_modelos: false
+  avaliacao_teste: false

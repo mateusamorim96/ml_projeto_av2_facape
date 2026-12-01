@@ -1,217 +1,142 @@
-#!/usr/bin/env python3
-"""Pipeline ponta a ponta do grupo G03 (preencher).
-
-Uso:
-    python -m src.pipeline --config configs/base.yaml
-    python -m src.pipeline --config configs/base.yaml --etapa preparacao
-
-Contrato deste esqueleto:
-  1. le a configuracao YAML em `configs/base.yaml`;
-  2. valida o ambiente e registra `reports/environment.json`;
-  3. executa as etapas em ordem: dados -> features -> modelos -> avaliacao;
-  4. grava tabelas em `reports/tables/` e figuras em `reports/figures/`.
-
-As etapas abaixo sao intencionalmente vazias: implemente-as mantendo a assinatura.
-Nao crie um `notebook` paralelo com a logica do pipeline -- o Docker executa AQUI.
-"""
-from __future__ import annotations
-
+"""Pipeline E3: dados -> particoes -> preparacao -> EDA, sem modelos."""
+from pathlib import Path
+from datetime import datetime, timezone
 import argparse
+import hashlib
+import importlib.metadata
 import json
 import os
 import platform
 import random
 import subprocess
 import sys
-from datetime import datetime, timezone
-from pathlib import Path
+import numpy as np
+import pandas as pd
+import yaml
+from src.data.prepare import load_cohort
+from src.features.build import build_preprocessor, source_features, NUMERIC
+from src.evaluation.splits import temporal_split, shared_folds, freeze_partitions
+from src.evaluation.eda import save_eda
 
 RAIZ = Path(__file__).resolve().parent.parent
 
 
-# ----------------------------------------------------------------- utilidades
+def carregar_config(path):
+    cfg = yaml.safe_load(Path(path).read_text("utf-8"))
+    if cfg["project"]["grupo"] != "G03" or cfg["escopo"]["entrega"] != "E3":
+        raise ValueError("Configuracao nao corresponde a E3 do G03")
+    if cfg["escopo"]["treinamento_modelos"] or cfg["escopo"]["avaliacao_teste"]:
+        raise ValueError("A E3 nao treina modelos nem avalia desempenho no teste")
+    return cfg
 
 
-def carregar_config(caminho: Path) -> dict:
-    """Le o YAML de configuracao (dependencia: pyyaml)."""
-    try:
-        import yaml
-    except ModuleNotFoundError as exc:  # pragma: no cover
-        raise SystemExit("Falta pyyaml. Rode: pip install -r requirements.txt") from exc
-    if not caminho.is_file():
-        raise SystemExit(f"Config nao encontrada: {caminho}")
-    with caminho.open(encoding="utf-8") as arquivo:
-        return yaml.safe_load(arquivo)
+def code_revision(group):
+    result = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=group, capture_output=True, text=True
+    )
+    return result.stdout.strip() if result.returncode == 0 else "staging-sem-commit"
 
 
-def fixar_sementes(seed: int) -> None:
-    """Fixa sementes de random/numpy para reprodutibilidade."""
-    os.environ["PYTHONHASHSEED"] = str(seed)
+def code_hashes(group):
+    files = list((group / "src").rglob("*.py")) + [group/"configs/base.yaml", group/"requirements.txt"]
+    return {
+        str(p.relative_to(group)).replace("\\", "/"): hashlib.sha256(p.read_bytes()).hexdigest()
+        for p in sorted(files)
+    }
+
+
+def run_preparation(cfg, group=RAIZ, raw_dir=None, processed_dir=None,
+                    output_root=None, refresh=False, config_path=None):
+    seed = int(cfg["project"]["seed"])
     random.seed(seed)
-    try:
-        import numpy as np
-
-        np.random.seed(seed)
-    except ModuleNotFoundError:
-        pass
-
-
-def versao_git() -> str:
-    try:
-        return subprocess.run(
-            ["git", "rev-parse", "--short", "HEAD"],
-            capture_output=True,
-            text=True,
-            cwd=RAIZ,
-            timeout=10,
-        ).stdout.strip() or "sem-git"
-    except (OSError, subprocess.SubprocessError):
-        return "sem-git"
-
-
-def registrar_ambiente(cfg: dict, destino: Path) -> None:
-    """Grava reports/environment.json (exigido na E6)."""
-    import importlib.metadata as md
-
-    pacotes = sorted(
-        {d.split("==")[0].strip().lower() for d in _requirements() if d.strip()}
+    np.random.seed(seed)
+    raw = Path(raw_dir or os.environ.get("G03_RAW_DIR", group/cfg["dados"]["raw"])).resolve()
+    processed = Path(processed_dir or os.environ.get("G03_PROCESSED_DIR", group/cfg["dados"]["processed"])).resolve()
+    output = Path(output_root or group).resolve()
+    table_dir = output/cfg["saidas"]["tabelas"]
+    figure_dir = output/cfg["saidas"]["figuras"]
+    table_dir.mkdir(parents=True, exist_ok=True)
+    print("[pipeline] E3: carga e reproducao do recorte E2", flush=True)
+    frame, data_meta = load_cohort(group, raw, processed, cfg, refresh)
+    dev, test, purged = temporal_split(frame, cfg)
+    folds = shared_folds(dev, cfg)
+    manifest = freeze_partitions(
+        dev, test, purged, folds, processed, cfg, data_meta["signature"]
     )
-    versoes = {}
-    for pacote in pacotes:
-        try:
-            versoes[pacote] = md.version(pacote)
-        except md.PackageNotFoundError:
-            versoes[pacote] = "nao instalado"
-    destino.parent.mkdir(parents=True, exist_ok=True)
-    destino.write_text(
-        json.dumps(
-            {
-                "gerado_em": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                "commit": versao_git(),
-                "python": platform.python_version(),
-                "plataforma": platform.platform(),
-                "seed": cfg.get("project", {}).get("seed"),
-                "grupo": cfg.get("project", {}).get("grupo"),
-                "pacotes": versoes,
-            },
-            indent=2,
-            ensure_ascii=False,
-        ),
-        encoding="utf-8",
-    )
+    for name, selected in [("desenvolvimento", dev), ("teste-reservado", test), ("purgados", purged)]:
+        selected.to_csv(processed/f"{name}.csv", index=False, date_format="%Y-%m-%d", lineterminator="\n")
+    # Apenas demonstracao de preparacao no desenvolvimento. Na E4, recriar este
+    # objeto dentro de cada treino de CV; nao reutilizar o ajuste global abaixo.
+    transformer = build_preprocessor(cfg)
+    transformed = transformer.fit_transform(source_features(dev))
+    if not np.isfinite(transformed).all():
+        raise ValueError("Preparacao gerou valores nao finitos")
+    np.save(processed/"desenvolvimento-transformado.npy", transformed)
+    names = transformer.get_feature_names_out().tolist()
+    numeric_stats = transformer.named_steps["columns"].named_transformers_["numeric"].named_steps["imputer"].statistics_
+    pd.DataFrame(manifest["partitions"]).to_csv(table_dir/"particoes-e3.csv", index=False, lineterminator="\n")
+    pd.DataFrame(manifest["folds"]).to_csv(table_dir/"folds-e3.csv", index=False, lineterminator="\n")
+    conclusions = save_eda(dev, cfg, figure_dir, table_dir)
+    versions = {}
+    for package in ["numpy","pandas","scipy","scikit-learn","matplotlib","seaborn","pyyaml","joblib","nbformat","nbclient","ipykernel"]:
+        versions[package] = importlib.metadata.version(package)
+    evidence = {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "source_commit": code_revision(group),
+        "source_hashes": code_hashes(group),
+        "python": platform.python_version(), "packages": versions,
+        "config_sha256": hashlib.sha256(Path(config_path or group/"configs/base.yaml").read_bytes()).hexdigest(),
+        "config_values": cfg,
+        "seed": seed, "data_signature": data_meta["signature"],
+        "cohort_n": len(frame), "cohort_positive": int(frame.y.sum()),
+        "processed_files": {name: hashlib.sha256((processed/name).read_bytes()).hexdigest()
+                            for name in ["desenvolvimento.csv", "teste-reservado.csv", "purgados.csv"]},
+        "canonical_duplicate_excess": data_meta["canonical_duplicate_excess"],
+        "partition_manifest": manifest,
+        "preprocessing_demo": {
+            "fit_scope": "desenvolvimento, apos split externo",
+            "must_refit_inside_each_cv_training": True,
+            "shape": list(transformed.shape),
+            "numeric_columns": NUMERIC,
+            "training_medians": numeric_stats.tolist(),
+            "output_features": names,
+            "test_transformed": False,
+        },
+        "eda_scope": "apenas desenvolvimento com desfechos conhecidos antes do corte",
+        "eda_conclusions": conclusions,
+        "models_trained": False, "test_performance_evaluated": False,
+    }
+    destination = output/cfg["saidas"]["preparacao"]
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(json.dumps(evidence, ensure_ascii=False, indent=2), "utf-8")
+    environment = output/cfg["saidas"]["ambiente"]
+    environment.write_text(json.dumps({
+        "commit": evidence["source_commit"], "python": evidence["python"],
+        "packages": versions, "seed": seed,
+    }, indent=2), "utf-8")
+    print(f"[pipeline] desenvolvimento={len(dev)} teste_reservado={len(test)} purgados={len(purged)}", flush=True)
+    print(f"[pipeline] {len(folds)} folds congelados; cinco figuras geradas; nenhum modelo treinado", flush=True)
+    return evidence
 
 
-def _requirements() -> list[str]:
-    arquivo = RAIZ / "requirements.txt"
-    if not arquivo.is_file():
-        return []
-    linhas = arquivo.read_text(encoding="utf-8").splitlines()
-    return [
-        ln.split("#")[0].strip()
-        for ln in linhas
-        if ln.strip() and not ln.strip().startswith("-")
-    ]
-
-
-# -------------------------------------------------------------------- etapas
-
-
-def etapa_dados(cfg: dict) -> None:
-    """Carrega o dado bruto e valida colunas esperadas.
-
-    Implemente:
-      * ler `dados.raw` + `dados.arquivo` (CSV/Parquet/JSON);
-      * conferir presenca da coluna alvo e das colunas usadas;
-      * aplicar filtros de recorte documentados no dicionario de dados;
-      * gravar em `dados.processed`.
-    """
-    raise NotImplementedError("etapa_dados: implemente a carga e a validacao")
-
-
-def etapa_features(cfg: dict) -> None:
-    """Constroi o ColumnTransformer e o split de treino/teste.
-
-    Implemente:
-      * split ANTES de qualquer fit de transformacao (evita vazamento);
-      * imputacao, escalonamento e encoding vindos de `preprocessamento`;
-      * retorno do pipeline de features pronto para o modelo.
-    """
-    raise NotImplementedError("etapa_features: implemente o pre-processamento")
-
-
-def etapa_modelos(cfg: dict) -> None:
-    """Treina baseline + tres familias e registra em experiments/runs.csv.
-
-    Implemente:
-      * uma funcao build_*() por familia, lendo hiperparametros do YAML;
-      * busca de hiperparametros em CV interna (nunca no teste);
-      * log append-only em `saidas.runs` com modelo, params, seed e metricas.
-    """
-    raise NotImplementedError("etapa_modelos: implemente o treino e a busca")
-
-
-def etapa_avaliacao(cfg: dict) -> None:
-    """Valida com CV repetida, aplica teste estatistico e gera figuras.
-
-    Implemente:
-      * mesma lista de folds (mesma seed) para todos os modelos;
-      * media e desvio da metrica principal;
-      * teste conforme `teste_estatistico` + tamanho de efeito + IC;
-      * tabelas em `saidas.tabelas` e figuras em `saidas.figuras`.
-    """
-    raise NotImplementedError("etapa_avaliacao: implemente a comparacao estatistica")
-
-
-ETAPAS = {
-    "dados": etapa_dados,
-    "features": etapa_features,
-    "modelos": etapa_modelos,
-    "avaliacao": etapa_avaliacao,
-}
-
-
-# ---------------------------------------------------------------------- main
-
-
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Pipeline do projeto AV2 (G03).")
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="configs/base.yaml")
-    parser.add_argument(
-        "--etapa",
-        choices=sorted(ETAPAS),
-        help="executa apenas uma etapa (default: todas, em ordem)",
-    )
-    parser.add_argument(
-        "--somente-ambiente",
-        action="store_true",
-        help="apenas valida config e grava reports/environment.json",
-    )
+    parser.add_argument("--etapa", choices=["preparacao"], default="preparacao")
+    parser.add_argument("--raw-dir", type=Path)
+    parser.add_argument("--processed-dir", type=Path)
+    parser.add_argument("--output-root", type=Path)
+    parser.add_argument("--refresh-cache", action="store_true")
     args = parser.parse_args(argv)
-
-    cfg = carregar_config(RAIZ / args.config)
-    seed = int(cfg.get("project", {}).get("seed", 42))
-    fixar_sementes(seed)
-
-    for chave in ("tabelas", "figuras"):
-        (RAIZ / cfg["saidas"][chave]).mkdir(parents=True, exist_ok=True)
-    registrar_ambiente(cfg, RAIZ / cfg["saidas"]["ambiente"])
-    print(f"[pipeline] grupo={cfg['project'].get('grupo')} seed={seed} commit={versao_git()}")
-
-    if args.somente_ambiente:
-        print("[pipeline] ambiente registrado; etapas nao executadas")
-        return 0
-
-    ordem = [args.etapa] if args.etapa else ["dados", "features", "modelos", "avaliacao"]
-    for nome in ordem:
-        print(f"[pipeline] etapa: {nome}")
-        ETAPAS[nome](cfg)
-    print("[pipeline] concluido")
+    config_path = Path(args.config)
+    if not config_path.is_absolute():
+        config_path = RAIZ/config_path
+    cfg = carregar_config(config_path)
+    run_preparation(cfg, raw_dir=args.raw_dir, processed_dir=args.processed_dir,
+                    output_root=args.output_root, refresh=args.refresh_cache,
+                    config_path=config_path)
     return 0
 
 
 if __name__ == "__main__":
-    try:
-        sys.exit(main())
-    except NotImplementedError as exc:
-        print(f"[pipeline] etapa pendente: {exc}", file=sys.stderr)
-        sys.exit(2)
+    sys.exit(main())
