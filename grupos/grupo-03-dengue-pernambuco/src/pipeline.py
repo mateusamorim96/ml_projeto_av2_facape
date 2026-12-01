@@ -13,7 +13,7 @@ import sys
 import numpy as np
 import pandas as pd
 import yaml
-from src.data.prepare import load_cohort
+from src.data.prepare import load_cohort, text_sha256
 from src.features.build import build_preprocessor, source_features, NUMERIC
 from src.evaluation.splits import temporal_split, shared_folds, freeze_partitions
 from src.evaluation.eda import save_eda
@@ -40,7 +40,7 @@ def code_revision(group):
 def code_hashes(group):
     files = list((group / "src").rglob("*.py")) + [group/"configs/base.yaml", group/"requirements.txt"]
     return {
-        str(p.relative_to(group)).replace("\\", "/"): hashlib.sha256(p.read_bytes()).hexdigest()
+        str(p.relative_to(group)).replace("\\", "/"): text_sha256(p)
         for p in sorted(files)
     }
 
@@ -84,8 +84,9 @@ def run_preparation(cfg, group=RAIZ, raw_dir=None, processed_dir=None,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "source_commit": code_revision(group),
         "source_hashes": code_hashes(group),
+        "source_hash_convention": "SHA-256 de fonte UTF-8 com finais de linha LF; brutos usam hash binario",
         "python": platform.python_version(), "packages": versions,
-        "config_sha256": hashlib.sha256(Path(config_path or group/"configs/base.yaml").read_bytes()).hexdigest(),
+        "config_sha256": text_sha256(Path(config_path or group/"configs/base.yaml")),
         "config_values": cfg,
         "seed": seed, "data_signature": data_meta["signature"],
         "cohort_n": len(frame), "cohort_positive": int(frame.y.sum()),

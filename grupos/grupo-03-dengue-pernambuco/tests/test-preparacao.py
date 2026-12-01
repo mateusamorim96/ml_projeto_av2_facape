@@ -16,6 +16,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src.pipeline import carregar_config
+from src.data.prepare import text_sha256
 from src.features.build import build_preprocessor, source_features, NUMERIC
 from src.evaluation.splits import temporal_split, shared_folds, freeze_partitions
 from src.evaluation.eda import eda_tables
@@ -32,6 +33,13 @@ class PreparationTests(unittest.TestCase):
             cls.frame[c] = pd.to_datetime(cls.frame[c])
         cls.dev, cls.test, cls.purged = temporal_split(cls.frame, cls.cfg)
         cls.folds = shared_folds(cls.dev, cls.cfg)
+
+    def test_source_hash_is_stable_across_line_endings(self):
+        actual = (ROOT/"src/data/prepare.py").read_text("utf-8")
+        with tempfile.TemporaryDirectory(prefix="g03-source-") as directory:
+            copy_path = Path(directory)/"source.py"
+            copy_path.write_bytes(actual.replace("\n", "\r\n").encode("utf-8"))
+            self.assertEqual(text_sha256(copy_path), text_sha256(ROOT/"src/data/prepare.py"))
 
     def test_cohort_reproduces_e2(self):
         audit = json.loads((ROOT/"reports/auditoria-dados.json").read_text("utf-8"))
@@ -124,7 +132,7 @@ if __name__ == "__main__":
         args.json.write_text(json.dumps({
             "tests_run": result.testsRun, "success": result.wasSuccessful(),
             "failure_count": len(result.failures), "error_count": len(result.errors),
-            "test_script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+            "test_script_sha256": text_sha256(Path(__file__)),
             "log": stream.getvalue(),
             "source": "coorte oficial com hashes verificados; nenhum modelo treinado",
         }, ensure_ascii=False, indent=2), "utf-8")

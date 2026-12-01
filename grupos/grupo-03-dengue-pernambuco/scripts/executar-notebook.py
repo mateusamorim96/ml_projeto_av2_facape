@@ -64,7 +64,7 @@ def main():
     evidence = {
         "notebook": str(path.relative_to(ROOT)).replace("\\", "/"),
         "notebook_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-        "runner_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "runner_sha256": hashlib.sha256(Path(__file__).read_text("utf-8").encode("utf-8")).hexdigest(),
         "python": platform.python_version(),
         "code_cells_executed": len(code),
         "execution_counts": [c.execution_count for c in code],

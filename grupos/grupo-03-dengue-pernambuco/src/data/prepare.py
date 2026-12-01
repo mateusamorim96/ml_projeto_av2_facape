@@ -21,11 +21,16 @@ RETAIN = [
 DATES = ["DT_NOTIFIC", "DT_SIN_PRI", "DT_ENCERRA"]
 
 
+def text_sha256(path):
+    """Hash canonico de fonte UTF-8; dados brutos continuam com hash binario."""
+    return hashlib.sha256(Path(path).read_text(encoding="utf-8").encode("utf-8")).hexdigest()
+
+
 def cohort_signature(config, audit):
     payload = {
         "sources": [(r["name"], r["sha256"]) for r in config["resources"]],
-        "rules": sha256(RULES_PATH),
-        "reader": sha256(Path(__file__)),
+        "rules": text_sha256(RULES_PATH),
+        "reader": text_sha256(Path(__file__)),
         "common_columns": audit["common_columns"],
     }
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
@@ -34,7 +39,7 @@ def cohort_signature(config, audit):
 def load_cohort(group, raw_dir, processed_dir, cfg, refresh=False):
     source = json.loads((group / cfg["dados"]["fontes"]).read_text("utf-8"))
     audit = json.loads((group / cfg["dados"]["auditoria_e2"]).read_text("utf-8"))
-    if sha256(RULES_PATH) != audit["script_sha256"]:
+    if text_sha256(RULES_PATH) != audit["script_sha256"]:
         raise ValueError("Regras E2 alteradas: atualizar a auditoria antes de continuar")
     raw_dir.mkdir(parents=True, exist_ok=True)
     for resource in source["resources"]:
