@@ -1,0 +1,5 @@
+modelo,params,cv_mae_media_kw,cv_mae_std_kw,cv_mae_ic95_kw,cv_rmse_media_kw,cv_r2_media,teste_mae_kw,teste_rmse_kw,teste_r2,ranque_friedman,nemenyi_p_vs_baseline,wilcoxon_teste_p_vs_baseline,reducao_mae_cv_pct,cohen_d_vs_baseline
+persistence_baseline,{},0.2261,0.0405,0.0355,0.3997,0.8667,0.1863,0.3528,0.8558,4.0,,,0.0,0.0
+ridge,"{""alpha"": 10.0}",0.1343,0.0161,0.0141,0.2236,0.9554,0.1621,0.244,0.9311,3.0,0.611061,1.4e-05,40.61,2.9768
+random_forest,"{""max_depth"": null, ""n_estimators"": 200}",0.0988,0.0112,0.0098,0.1834,0.9708,0.0902,0.1646,0.9686,1.4,0.007913,0.0,56.32,4.2807
+hist_gradient_boosting,"{""learning_rate"": 0.1, ""max_depth"": 10}",0.1002,0.012,0.0105,0.1821,0.9716,0.0918,0.1669,0.9677,1.6,0.017325,0.0,55.68,4.2107

@@ -1,0 +1,6 @@
+modelo,fold,n_treino,n_validacao,mae_kw,rmse_kw,r2
+persistence_baseline,1,2340,2339,0.2288,0.3943,0.8676
+persistence_baseline,2,4679,2339,0.2289,0.4123,0.8676
+persistence_baseline,3,7018,2339,0.2762,0.4677,0.8836
+persistence_baseline,4,9357,2339,0.2336,0.4159,0.8685
+persistence_baseline,5,11696,2339,0.1629,0.3084,0.846
