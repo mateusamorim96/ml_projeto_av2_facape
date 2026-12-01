@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering
+\caption{Simulação da regra operacional de acionamento ($\ge 1{,}47\text{ kW}$ com margem inferior de 95\%) no conjunto de teste.}
+\label{tab:regra-operacional}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Modelo & Margem 95\% (kW) & Horas Ligadas & Falsos Positivos & Precisão Op. & Cobertura Útil \\
+\midrule
+Persistência (baseline) & -0,7836 & 286 & 2 & 99,30\% & 27,00\% \\
+Ridge Regression & -0,4474 & 752 & 30 & 96,01\% & 68,63\% \\
+\textbf{Random Forest} & -0,3377 & 775 & 15 & 98,06\% & 72,24\% \\
+HistGradientBoosting & -0,3290 & 790 & 17 & 97,85\% & 73,48\% \\
+\bottomrule
+\end{tabular}
+\end{table}

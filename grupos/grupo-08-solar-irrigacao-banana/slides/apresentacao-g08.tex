@@ -1,0 +1,104 @@
+% ============================================================
+% Slides de Apresentacao (Beamer) — Grupo G08
+% Compilar: latexmk -pdf apresentacao-g08.tex
+% ============================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usetheme{Madrid}
+\usecolortheme{beaver}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+
+\title[G08 --- Irrigação Solar na Banana Pacovan]{Previsão de Geração Solar para Acionamento Seguro de Irrigação na Banana Pacovan}
+\subtitle{Projeto AV2 de Machine Learning --- ODS 7 (Meta 7.2) e ODS 2 (Meta 2.4)}
+\author[G08 --- FACAPE]{André Medrado Freire \and Lázaro Emanoel da Silva de Souza \and Juan Glauber Oliveira Porto \and Alessandro Galvão do Nascimento Filho}
+\institute[FACAPE]{Faculdade de Ciências Aplicadas e Sociais de Petrolina (FACAPE)}
+\date{2026.2}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{1. Problema, ODS e Decisão Operacional}
+  \begin{itemize}
+    \item \textbf{Alinhamento ODS:} ODS 7, meta 7.2 (ampliar energias renováveis na matriz energética) com apoio à ODS 2, meta 2.4 (agricultura irrigada sustentável).
+    \item \textbf{Contexto local:} Irrigação localizada por gotejamento da banana Pacovan no Vale do São Francisco (arranjo FV de \SI{4,4}{kWp} + motobomba de \SI{2}{cv} $\approx \SI{1,47}{kW}$).
+    \item \textbf{Problema prático:} Passagens rápidas de nuvens derrubam a potência gerada e causam desarme do inversor/motobomba.
+    \item \textbf{Decisão suportada pelo modelo:}
+      \begin{block}{Regra de Acionamento (Horizonte de 1 hora)}
+        Acionar o setor de gotejamento no turno seguinte somente se a potência prevista $\hat{y}_t > \SI{1,47}{kW}$ \textbf{e} o limite inferior do IC de 95\% também superar \SI{1,47}{kW}.
+      \end{block}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{2. Base de Dados e Prevenção de Vazamento}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+    \begin{itemize}
+      \item \textbf{Volume e recorte:} 17.544 registros horários (jan/2024 a dez/2025).
+      \item \textbf{Fontes públicas (LGPD-safe):}
+        \begin{itemize}
+          \item NASA POWER ($-8{,}807^\circ, -39{,}825^\circ$): irradiância, índice de claridade, temperatura, umidade, vento e chuva.
+          \item ONS (Dados Abertos PE): fator de capacidade solar horário escalado para \SI{4,4}{kWp}.
+        \end{itemize}
+      \item \textbf{Remoção de vazamento:} descartadas 4 colunas do ONS usadas na definição determinística do alvo.
+    \end{itemize}
+    \column{0.46\textwidth}
+    \includegraphics[width=\linewidth]{../reports/figures/eda_perfil_horario_geracao.png}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{3. Protocolo Experimental e Modelos Comparados}
+  \begin{itemize}
+    \item \textbf{Split temporal estrito:} 80\% treino (14.035 h) e 20\% teste cego (3.509 h), sem embaralhamento.
+    \item \textbf{Engenharia de atributos (20 features):} variáveis meteorológicas, razão de céu limpo, encoding cíclico de hora/mês e defasagens causais ($t-1$).
+    \item \textbf{Validação:} \texttt{TimeSeriesSplit(n\_splits=5)} com \texttt{Pipeline} ajustado apenas no treino (\texttt{seed=42}).
+    \item \textbf{4 abordagens avaliadas:} Persistência (baseline), \texttt{Ridge}, \texttt{RandomForestRegressor} e \texttt{HistGradientBoostingRegressor}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{4. Resultados: Comparação Estatística (Friedman-Nemenyi)}
+  \input{../reports/tables/e4_comparacao_modelos.tex}
+  \begin{itemize}
+    \item \textbf{Teste global de Friedman:} $\chi^2 = 13{,}5600$ ($p = 0{,}0036$); $CD = 2{,}0976$ ($\alpha = 0{,}05$).
+    \item \textbf{Vencedor:} \textbf{Random Forest} reduziu o MAE CV em \textbf{56,32\%} frente ao baseline ($p = 0{,}0079$; $d = 4{,}28$).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{5. Impacto na Decisão de Bombeamento ($\ge \SI{1,47}{kW}$)}
+  \input{../reports/tables/e4_regra_decisao_operacional.tex}
+  \begin{itemize}
+    \item Com margem de segurança de 95\%, o \textbf{Random Forest} amplia o aproveitamento das janelas úteis de \textbf{27,0\%} (286 h) para \textbf{72,2\%} (775 h), mantendo \textbf{98,06\%} de precisão operacional.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{6. Análise de Erros Estratificada e Interpretabilidade (E5)}
+  \begin{columns}[T]
+    \column{0.50\textwidth}
+    \includegraphics[width=\linewidth]{../reports/figures/e5_erros_por_regime_horario.png}
+    \column{0.50\textwidth}
+    \includegraphics[width=\linewidth]{../reports/figures/e5_importancia_atributos_rf.png}
+  \end{columns}
+  \vspace{0.2cm}
+  \small Na janela diurna (07h--17h), o MAE é de \SI{0,1712}{kW} (\SI{0,1861}{kW} sob nebulosidade), com apenas 15 falsos positivos em 3.509 horas. Principais atributos: \texttt{ALLSKY\_SFC\_SW\_DWN} e \texttt{potencia\_kw\_lag1}.
+\end{frame}
+
+\begin{frame}{7. Reprodutibilidade, Limitações e Próximos Passos}
+  \begin{itemize}
+    \item \textbf{Reprodutibilidade (E6):} \texttt{Dockerfile} com imagem base fixada por \textit{digest} SHA-256, dependências travadas em \texttt{requirements.txt} e execução por comando único (\texttt{docker run --rm grupo-08}).
+    \item \textbf{Limitações atuais:}
+      \begin{itemize}
+        \item Uso de fator de capacidade regional (ONS) como \textit{proxy} da geração local;
+        \item Limiar nominal de \SI{1,47}{kW} requer medição elétrica de campo (rendimento inversor/motor e pico de partida).
+      \end{itemize}
+    \item \textbf{Conclusão:} Modelo aprovado como sistema de apoio à decisão para programação horária dos turnos de irrigação.
+  \end{itemize}
+\end{frame}
+
+\end{document}
