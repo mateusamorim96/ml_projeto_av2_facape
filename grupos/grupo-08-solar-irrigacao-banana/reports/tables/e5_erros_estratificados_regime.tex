@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering
+\caption{Análise estratificada de erros do modelo vencedor (Random Forest) por regime operacional no conjunto de teste.}
+\label{tab:erros-estratificados}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Regime Operacional & Horas (\%) & Potência Média (kW) & MAE (kW) & Viés Médio (kW) \\
+\midrule
+Global (24h) & 3509 (100,0\%) & 0,7836 & 0,0902 & -0,0413 \\
+Período Noturno (geração nula) & 1635 (46,6\%) & 0,0010 & 0,0009 & -0,0007 \\
+Janela Diurna de Irrigação (07h–17h) & 1606 (45,8\%) & 1,6046 & 0,1712 & -0,0765 \\
+Diurno Céu Limpo (07h–17h, kt\_ratio >= 0,70) & 1349 (38,4\%) & 1,6653 & 0,1684 & -0,0746 \\
+Diurno Nublado/Transição (07h–17h, kt\_ratio < 0,70) & 257 (7,3\%) & 1,2858 & 0,1861 & -0,0868 \\
+\bottomrule
+\end{tabular}
+\end{table}

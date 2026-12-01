@@ -1,0 +1,123 @@
+% ============================================================
+% Artigo do Projeto AV2 — G08
+% Compilar: latexmk -pdf artigo.tex
+% ============================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{siunitx}
+\usepackage{hyperref}
+\usepackage[margin=2.5cm]{geometry}
+
+\title{Previsão horária de geração solar para acionamento de motobomba na irrigação de banana Pacovan}
+\author{
+  G08 --- André Medrado Freire, Lázaro Emanoel da Silva de Souza,\\
+  Juan Glauber Oliveira Porto, Alessandro Galvão do Nascimento Filho\\
+  \small Machine Learning --- Faculdade de Ciências Aplicadas e Sociais de Petrolina (FACAPE) --- 2026.2
+}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+No cultivo irrigado de banana Pacovan no Vale do São Francisco, o custo da energia elétrica pesa no manejo diário e o uso direto de energia solar sem bancos de baterias fica sujeito a desligamentos quando passam nuvens. Este trabalho avalia modelos de aprendizado de máquina para prever, com 1 hora de antecedência, a potência de um arranjo fotovoltaico de \SI{4,4}{kWp} destinado a acionar uma motobomba de \SI{2}{cv} (\SI{1,47}{kW}), em apoio à meta 7.2 do ODS 7. Foram reunidas 17.544 horas de dados (2024--2025) da base NASA POWER e do Operador Nacional do Sistema Elétrico (ONS), com divisão cronológica 80/20 e validação cruzada em 5 janelas expansivas. Testaram-se Persistência, Ridge, Random Forest e HistGradientBoosting usando o Erro Absoluto Médio (MAE). O Random Forest alcançou MAE de \SI{0,0988}{kW} na validação cruzada (queda de 56,3\% frente ao baseline; Friedman $p = 0{,}0036$; Nemenyi $p = 0{,}0079$) e \SI{0,1712}{kW} na janela diurna de irrigação (07h--17h). Aplicando margem inferior de confiança de 95\%, o modelo libera 775 horas de bombeamento com 98,06\% de precisão operacional, mostrando-se adequado para orientar o turno seguinte de rega.
+\end{abstract}
+
+\section{Introdução}
+A banana Pacovan (\textit{Musa} spp.) exige turnos frequentes de irrigação localizada no Submédio do Vale do São Francisco para manter a produtividade sob altas taxas de evapotranspiração \cite{embrapa2021banana}. Nesse cenário, alimentar o bombeamento com geração fotovoltaica dedicada reduz o gasto com energia da rede e apoia a ampliação de fontes renováveis na agricultura, dialogando com o Objetivo de Desenvolvimento Sustentável 7 (meta 7.2) e, de forma complementar, com práticas agrícolas sustentáveis previstas na meta 2.4 \cite{onu2015agenda}.
+
+Quando o sistema opera sem baterias de grande capacidade, a potência entregue ao inversor varia conforme a cobertura de nuvens. Ligar a motobomba em horários instáveis provoca queda de tensão e desarmes seguidos, o que prejudica o equipamento e interrompe a lâmina de irrigação. A questão que orienta este trabalho é verificar até que ponto algoritmos treinados com variáveis meteorológicas e histórico recente conseguem prever a geração elétrica na hora seguinte para dar segurança ao acionamento de uma motobomba de \SI{2}{cv}.
+
+A regra operacional definida pelo grupo estabelece que o operador deve acionar o setor de gotejamento no turno seguinte (em até 1 hora) somente quando a potência prevista superar o consumo mínimo estimado da motobomba --- partido inicialmente dos \SI{1,47}{kW} mecânicos do motor de \SI{2}{cv}, valor a ser ajustado pelo rendimento em medição de campo --- e o limite inferior do intervalo de confiança de 95\% também ficar acima desse patamar. Para responder a esse problema, estruturamos um pipeline reprodutível com divisão temporal sem vazamento, comparação estatística entre três famílias de modelos e análise de erros separada por turno e nebulosidade.
+
+\section{Métodos}
+
+\subsection{Dados}
+A base reúne 17.544 registros horários entre 1\textsuperscript{o} de janeiro de 2024 e 31 de dezembro de 2025. As variáveis climáticas foram coletadas na plataforma NASA POWER \cite{nasapower2024} para a coordenada de referência entre Santa Maria da Boa Vista e Petrolina, PE ($-8{,}807^\circ$, $-39{,}825^\circ$): irradiância global horizontal (\texttt{ALLSKY\_SFC\_SW\_DWN}), irradiância de céu claro (\texttt{CLRSKY\_SFC\_SW\_DWN}), índice de claridade (\texttt{ALLSKY\_KT}), temperatura a \SI{2}{m} (\texttt{T2M}), umidade relativa (\texttt{RH2M}), velocidade do vento a \SI{10}{m} (\texttt{WS10M}), precipitação (\texttt{PRECTOTCORR}) e pressão atmosférica (\texttt{PS}).
+
+A variável alvo (\texttt{potencia\_kw}) corresponde à potência ativa estimada para um gerador de \SI{4,4}{kWp}, calculada a partir do fator de capacidade horário das usinas fotovoltaicas de Pernambuco publicado nos dados abertos do ONS \cite{ons2025geracao}. Todas as bases têm acesso público e não envolvem dados pessoais, atendendo à Lei Geral de Proteção de Dados (LGPD). Antes do treino, quatro colunas do ONS (\texttt{geracao\_pe\_mw}, \texttt{capacidade\_pe\_mw}, \texttt{fator\_capacidade} e \texttt{usinas\_ativas}) foram excluídas porque entram diretamente na fórmula do alvo e causariam vazamento perfeito.
+
+\subsection{Preparação e validação}
+Como se trata de uma série temporal, qualquer embaralhamento aleatório permitiria usar informações de horas futuras para prever o passado. Por isso, adotou-se uma divisão cronológica rígida: os primeiros 80\% dos registros (14.035 horas, de janeiro de 2024 a agosto de 2025) ficaram para treino e seleção, e os 20\% finais (3.509 horas, de agosto a dezembro de 2025) foram reservados para o teste cego.
+
+A partir das variáveis originais, foram construídos 20 atributos causais: componentes cíclicos de hora e mês (seno e cosseno), indicador binário de período diurno, razão entre irradiância medida e céu claro ($\texttt{ALLSKY\_SFC\_SW\_DWN} / \texttt{CLRSKY\_SFC\_SW\_DWN}$) e defasagens de 1 hora ($t-1$) da potência, irradiância e temperatura. O pré-processamento --- imputação por mediana via \texttt{SimpleImputer} e padronização via \texttt{StandardScaler} no modelo linear --- foi montado dentro de um \texttt{Pipeline} do \texttt{scikit-learn} \cite{pedregosa2011sklearn}, ajustado apenas sobre os dados de treino de cada dobra. A validação cruzada usou \texttt{TimeSeriesSplit} com 5 janelas expansivas e semente fixa (\texttt{seed=42}).
+
+\subsection{Modelos e protocolo estatístico}
+Quatro abordagens foram avaliadas exatamente sobre os mesmos 5 blocos temporais:
+\begin{enumerate}
+  \item \textbf{Persistência (baseline):} repete o valor observado na hora anterior ($\hat{y}_t = y_{t-1}$), servindo como referência mínima de inércia;
+  \item \textbf{Ridge Regression:} regressão linear com penalização $L_2$ \cite{hoerl1970ridge} para controlar a colinearidade entre medidas de irradiância e defasagens ($\alpha \in \{0{,}1; 1{,}0; 10{,}0; 100{,}0\}$);
+  \item \textbf{Random Forest Regressor:} conjunto de árvores por \textit{bagging} \cite{breiman2001random} voltado a capturar relações não lineares entre irradiância e queda térmica de rendimento ($\texttt{n\_estimators} \in \{100, 200\}$, $\texttt{max\_depth} \in \{8, 16, \text{None}\}$);
+  \item \textbf{HistGradientBoostingRegressor:} árvores impulsionadas por gradiente baseado em histogramas \cite{friedman2001greedy} ($\texttt{learning\_rate} \in \{0{,}03; 0{,}1\}$, $\texttt{max\_depth} \in \{5, 10\}$).
+\end{enumerate}
+
+O ajuste de hiperparâmetros ocorreu por \texttt{GridSearchCV} com \texttt{TimeSeriesSplit(n\_splits=3)} interno, minimizando o Erro Absoluto Médio (MAE, em \si{kW}). A escolha dessa métrica se deve ao fato de ela expressar o erro na mesma escala física da potência exigida pela bomba, sem amplificar distorções de picos isolados. Para verificar se as diferenças entre os $k = 4$ modelos nos $N = 5$ blocos eram estatisticamente significativas, aplicou-se o teste de Friedman seguido pelo pós-teste de Nemenyi ($\alpha = 0{,}05$) \cite{demsar2006statistical}, acompanhados do tamanho de efeito $d$ de Cohen e de intervalos de confiança de 95\% sobre o erro de generalização \cite{nadeau2003inference}.
+
+\section{Resultados}
+A Figura~\ref{fig:eda-perfil} mostra a curva horária média da geração fotovoltaica no Vale do São Francisco. Entre 08h e 15h, a potência média supera o patamar nominal de \SI{1,47}{kW} da motobomba de \SI{2}{cv}, concentrando a janela útil para irrigação.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.88\linewidth]{../reports/figures/eda_perfil_horario_geracao.png}
+  \caption{Perfil horário médio e faixa interquartil (P25--P75) da potência gerada pelo arranjo de \SI{4,4}{kWp} frente ao limiar nominal de \SI{1,47}{kW}.}
+  \label{fig:eda-perfil}
+\end{figure}
+
+A Tabela~\ref{tab:comparacao-modelos} resume os resultados na validação cruzada e no conjunto de teste. O teste de Friedman apontou diferença global significativa entre os modelos ($\chi^2 = 13{,}5600$; $p = 0{,}0036$), com Distância Crítica de Nemenyi $CD = 2{,}0976$ ($\alpha = 0{,}05$). O \textbf{Random Forest} ($\texttt{n\_estimators}=200$, $\texttt{max\_depth}=\text{None}$) obteve o melhor ranque médio ($1{,}4$) e reduziu o MAE da validação cruzada em 56,32\% em relação à persistência ($p = 0{,}0079$ no pós-teste de Nemenyi; $d = 4{,}28$). O \textbf{HistGradientBoosting} ficou logo atrás (queda de 55,68\%; $p = 0{,}0173$), enquanto o \textbf{Ridge} não alcançou diferença significativa frente ao baseline ($p = 0{,}6111$).
+
+\input{../reports/tables/e4_comparacao_modelos.tex}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{../reports/figures/e4_nemenyi_ranks_cd.png}
+  \caption{Ranques médios de Friedman e Distância Crítica de Nemenyi ($\alpha = 0{,}05$, $CD = 2{,}0976$) sobre os 5 blocos temporais.}
+  \label{fig:nemenyi}
+\end{figure}
+
+Para testar a regra de acionamento na prática (Tabela~\ref{tab:regra-operacional}), descontou-se de cada previsão o quantil de 5\% dos resíduos fora da amostra (\SI{-0,3377}{kW} no Random Forest), formando o limite inferior de 95\%. Com esse filtro, o Random Forest eleva as horas seguras de bombeamento de 286 horas no baseline (27,00\% das janelas úteis) para 775 horas (72,24\% de cobertura), atingindo 98,06\% de precisão operacional.
+
+\input{../reports/tables/e4_regra_decisao_operacional.tex}
+
+\section{Discussão}
+Avaliar apenas o MAE global de 24 horas (\SI{0,0902}{kW}) mascara o comportamento real do sistema, já que quase metade das horas do dia é noturna e tem geração nula. Quando separamos os erros por regime de operação (Tabela~\ref{tab:erros-estratificados} e Figura~\ref{fig:erros-regime}), o MAE do Random Forest na janela efetiva de irrigação (07h--17h) passa para \SI{0,1712}{kW}, variando de \SI{0,1684}{kW} sob céu limpo para \SI{0,1861}{kW} em horas nubladas ou de transição ($\text{razão de céu limpo} < 0{,}70$). Mesmo nessas condições, a margem de segurança limitou os falsos positivos --- horas em que o modelo liberou a partida, mas a potência real ficou abaixo de \SI{1,47}{kW} --- a apenas 15 ocorrências em 3.509 horas de teste.
+
+\input{../reports/tables/e5_erros_estratificados_regime.tex}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{../reports/figures/e5_erros_por_regime_horario.png}
+  \caption{Erro Absoluto Médio estratificado por regime climático/operacional e distribuição horária dos erros no conjunto de teste.}
+  \label{fig:erros-regime}
+\end{figure}
+
+A análise de importância por permutação (Tabela~\ref{tab:importancia-atributos}) confirma que o modelo se apoia nas variáveis físicas esperadas: a irradiância global horizontal (\texttt{ALLSKY\_SFC\_SW\_DWN}, $\Delta\text{MAE} = +0{,}51278\text{ kW}$) e a potência da hora anterior (\texttt{potencia\_kw\_lag1}, $\Delta\text{MAE} = +0{,}45184\text{ kW}$) respondem pela maior parte do ganho preditivo, seguidas pela irradiância de céu claro e pela hora do dia.
+
+\input{../reports/tables/e5_importancia_atributos.tex}
+
+Duas limitações precisam ser consideradas antes da implantação definitiva. Primeiro, o alvo histórico usa o fator de capacidade agregado das usinas solares de Pernambuco (ONS), o que suaviza quedas bruscas provocadas por nuvens isoladas sobre a propriedade. Segundo, o corte de \SI{1,47}{kW} reflete apenas a potência mecânica nominal do motor de \SI{2}{cv}; na operação real, perdas no inversor e o pico de partida exigem aferição elétrica local com alicate amperímetro.
+
+\section{Conclusão}
+Os resultados mostram que modelos baseados em árvores superam tanto a persistência quanto a regressão linear na previsão horária de potência solar para irrigação de banana Pacovan no Vale do São Francisco. O \textbf{Random Forest Regressor} atingiu MAE de \SI{0,0988}{kW} na validação cruzada (\SI{0,1712}{kW} no horário diurno de rega) e permitiu aproveitar 72,24\% das janelas energéticas disponíveis com apenas 15 horas de risco de subtensão ao longo de quase cinco meses de teste.
+
+Recomenda-se utilizar o Random Forest combinado ao limite inferior de confiança de 95\% como ferramenta de apoio ao operador, evitando partidas da motobomba em horários de alta instabilidade. Como continuidade do projeto, pretende-se coletar leituras reais de corrente e tensão diretamente no inversor da propriedade para recalibrar o limiar elétrico de acionamento e testar o modelo sob microvariações locais de nebulosidade.
+
+\section*{Disponibilidade}
+Os scripts, configurações, tabelas, figuras e instruções de execução estão disponíveis no repositório do projeto na pasta \texttt{grupos/grupo-08-solar-irrigacao-banana} (tag \texttt{v1.0-entrega}):
+\begin{center}
+  \url{https://github.com/andremfDiscenteUnivasf/ml_projeto_av2_facape}
+\end{center}
+Para reproduzir o pipeline completo (\texttt{seed=42}) em ambiente isolado via Docker:
+\begin{verbatim}
+docker build -t grupo-08 . && docker run --rm grupo-08
+\end{verbatim}
+
+\bibliographystyle{plain}
+\bibliography{referencias}
+
+\end{document}

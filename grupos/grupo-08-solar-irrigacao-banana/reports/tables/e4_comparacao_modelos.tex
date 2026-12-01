@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering
+\caption{Desempenho comparativo na validação cruzada temporal (5 folds) e no conjunto de teste hold-out (3.509 horas).}
+\label{tab:comparacao-modelos}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Modelo & MAE CV (kW) & IC 95\% (kW) & MAE Teste (kW) & $R^2$ Teste \\
+\midrule
+Persistência (baseline) & 0,2261 $\pm$ 0,0405 & $\pm$ 0,0355 & 0,1863 & 0,8558 \\
+Ridge Regression & 0,1343 $\pm$ 0,0161 & $\pm$ 0,0141 & 0,1621 & 0,9311 \\
+\textbf{Random Forest} & \textbf{0,0988 $\pm$ 0,0112} & $\pm$ 0,0098 & \textbf{0,0902} & \textbf{0,9686} \\
+HistGradientBoosting & 0,1002 $\pm$ 0,0120 & $\pm$ 0,0105 & 0,0918 & 0,9677 \\
+\bottomrule
+\end{tabular}
+\end{table}
