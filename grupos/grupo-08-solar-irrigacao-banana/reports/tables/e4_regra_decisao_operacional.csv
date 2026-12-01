@@ -1,0 +1,5 @@
+modelo,ajuste_quantil_5pct_kw,horas_acionamento_seguro,verdadeiros_positivos,falsos_positivos_risco_desarme,falsos_negativos_janela_perdida,precisao_operacional,cobertura_janelas_uteis
+persistence_baseline,-0.7836,286,284,2,768,0.993,0.27
+ridge,-0.4474,752,722,30,330,0.9601,0.6863
+random_forest,-0.3377,775,760,15,292,0.9806,0.7224
+hist_gradient_boosting,-0.329,790,773,17,279,0.9785,0.7348
