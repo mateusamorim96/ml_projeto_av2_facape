@@ -1,0 +1,9 @@
+grupo: grupo-03-dengue-pernambuco
+pasta: grupos\grupo-03-dengue-pernambuco
+entrega: E4
+
+AVISO (2):
+  - Dockerfile sem digest em FROM (python:3.11-slim); recomendado para reprodutibilidade
+  - placeholder em grupo-03-dengue-pernambuco\docs\protocolo-modelagem.md: todo
+
+RESULTADO: APROVADO
