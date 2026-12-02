@@ -119,3 +119,7 @@ Regras, hashes, compatibilidade, ausência do alvo, duplicatas aparentes e risco
 Foram congelados desenvolvimento anterior a 2024, com desfechos encerrados antes desse corte, e teste temporal a partir de 01/01/2024. A E3 entrega preparação executável por YAML, cinco visualizações com conclusões e notebook executado, sem treinar classificadores ou calcular desempenho no teste.
 
 O desenvolvimento tem 82.609 registros e 116 positivos. A baixa prevalência reforça a escolha de Average Precision, recall e precisão. As decisões sobre dados ausentes, datas implausíveis e grupos canônicos estão em [decisoes-tecnicas.md](decisoes-tecnicas.md).
+
+## Atualização de modelagem na E4
+
+A E4 comparou baseline e três famílias em 50 folds externos compartilhados, com busca aninhada de três folds internos. Foram registradas 200 avaliações no desenvolvimento. A comparação é preliminar: não há alegação de superioridade estatística, limiar clínico ou desempenho no teste de 2024. Protocolo e resultados estão no README e em [protocolo-modelagem.md](protocolo-modelagem.md).

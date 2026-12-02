@@ -204,3 +204,7 @@ O agrupamento canônico usa os 118 campos comuns aos anos e encontra 57 excessos
 Na E3, idade codificada inválida vira desconhecida; sexo ignorado e gestação ignorada são tratados como ausentes; gestação 6 permanece “não se aplica”. Intervalos de sintomas fora de 0–60 dias ficam desconhecidos, sem excluir o episódio. A imputação e a escala são ajustadas somente no treino correspondente, dentro do Pipeline.
 
 As cinco visualizações usam apenas desenvolvimento, com notificação e encerramento anteriores ao corte. Regras, estatísticas e decisões: [decisoes-tecnicas.md](decisoes-tecnicas.md). Os processados continuam fora do Git, no diretório externo configurado na execução.
+
+## Atualização de modelagem na E4
+
+A modelagem da E4 conserva o alvo, os cinco atributos e as partições da E3. O carregador verifica o hash do desenvolvimento e dos folds; não abre o CSV de teste reservado. Imputação, escala e categorias são aprendidas novamente em cada treino interno/externo. Nenhum microdado ou escore individual foi acrescentado ao Git. Resultados agregados e configurações estão em [protocolo-modelagem.md](protocolo-modelagem.md) e no README.

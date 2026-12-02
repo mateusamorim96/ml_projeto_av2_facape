@@ -1,6 +1,6 @@
 # Decisões técnicas — G03
 
-Entrega E3 · Preparação e EDA · Configuração em `configs/base.yaml`.
+Entrega E4 · Preparação, EDA e modelagem · Configuração em `configs/base.yaml`.
 
 ## 1. População, origem e disponibilidade do desfecho
 
@@ -100,7 +100,7 @@ Evidências: [preparação](../reports/preparacao-e3.json), [testes](../reports/
 
 ## 7. Próximas etapas e riscos residuais
 
-A E4 implementará baseline constante e três famílias distintas, com referência linear interpretável e busca aninhada, mantendo os folds compartilhados. As grades e a regra de seleção serão registradas antes da avaliação final. Não há modelos, hiperparâmetros vencedores ou p-valores nesta entrega.
+A E4 implementou baseline constante, regressão logística, árvore e Naive Bayes gaussiano nos folds compartilhados, com três folds internos para ajuste de hiperparâmetros. O [protocolo da E4](protocolo-modelagem.md) registra grades, preparação, seleção e rastreabilidade. Não foram calculados p-valores nem desempenho no teste.
 
 A E5 deverá reportar média, desvio, efeito, IC e comparação pareada com tratamento explícito da dependência dos folds. O template recomenda Friedman e pós-teste para três ou mais modelos; a interpretação precisa respeitar o desenho da avaliação.
 
@@ -113,3 +113,18 @@ Persistem poucos positivos, seleção pelo preenchimento do alvo e pelas datas, 
 - Regras do professor em `docs/requisitos-entrega.md`, `docs/estrutura-projeto.md` e `docs/templates/tabela-teste-estatistico.md` na raiz.
 
 Os hashes dos fontes são calculados em UTF-8 com finais de linha normalizados em LF, para permitir conferência entre Windows e Linux. Os hashes dos dados brutos continuam binários, sem normalização. O notebook é salvo em LF antes de calcular seu hash.
+
+## 8. Resultados preliminares da E4
+
+| Modelo | AP de treino (média) | AP de validação (média ± desvio) |
+| --- | --- | --- |
+| Árvore de decisão | 0.005761 | 0.003310 ± 0.001276 |
+| Regressão logística | 0.003268 | 0.002797 ± 0.001002 |
+| Naive Bayes gaussiano | 0.002667 | 0.002256 ± 0.000493 |
+| Baseline constante | 0.001404 | 0.001404 ± 0.000024 |
+
+A comparação contém 200 avaliações externas, 50 por modelo. As grades foram fixadas antes da execução completa. O desvio é descritivo de folds dependentes, sem constituir IC ou prova de superioridade. A preparação é reajustada exclusivamente por treino interno/externo e compartilhada apenas dentro da mesma partição; os classificadores são novos em cada ajuste.
+
+A AP permanece baixa em termos absolutos. Diagnósticos de recall, precisão, F2 e carga de alertas usam 0,5 sem escolha operacional. Class_weight e diferenças de calibração impedem interpretar diretamente os escores como risco clínico. Não há modelo final ajustado no desenvolvimento completo nem avaliação do teste de 2024.
+
+Evidências: [modelagem](../reports/modelagem-e4.json), [tabela comparativa](../reports/tables/comparacao-modelos-e4.csv), [nove testes E4](../reports/testes-modelagem-e4.json) e [oito testes de preparação](../reports/testes-preparacao-e4.json). O log científico contém parâmetros efetivos e o commit usado no treino; os resultados são gerados por script. A E5 tratará incerteza, comparação estatística e relevância prática.
