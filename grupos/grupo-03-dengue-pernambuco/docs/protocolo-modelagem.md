@@ -73,4 +73,4 @@ Os testes da E4 verificam separação de grupos, preparação exclusiva de cada 
 
 A perturbação de rótulos de validação em um teste de software não altera a base científica, não é usada para treinar os modelos do experimento e não gera linhas no log científico.
 
-Não haverá ajuste final de um modelo em todo o desenvolvimento nesta etapa: a E4 entrega a comparação aninhada. O ajuste final e a avaliação externa ocorrerão somente após congelar as decisões das próximas etapas.
+Não haverá ajuste final de um modelo usando o desenvolvimento completo nesta etapa: a E4 entrega a comparação aninhada. O ajuste final e a avaliação externa ocorrerão somente após congelar as decisões das próximas etapas.
