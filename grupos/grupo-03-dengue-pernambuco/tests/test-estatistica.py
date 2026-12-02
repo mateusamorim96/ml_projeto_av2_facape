@@ -1,0 +1,36 @@
+"""Verifica pareamento, multiplicidade e integridade com resultados reais."""
+import sys
+from pathlib import Path
+import unittest
+import numpy as np
+import pandas as pd
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.evaluation.statistics import ROOT, validate, holm
+
+
+class StatisticsTests(unittest.TestCase):
+    def setUp(self):
+        self.frame = pd.read_csv(ROOT/'reports/tables/metricas-folds-e4.csv')
+
+    def test_pairing_is_order_independent(self):
+        pd.testing.assert_frame_equal(validate(self.frame), validate(self.frame.sample(frac=1, random_state=42)))
+
+    def test_missing_fold_rejected(self):
+        with self.assertRaises(ValueError):
+            validate(self.frame.iloc[1:])
+
+    def test_duplicate_rejected(self):
+        with self.assertRaises(ValueError):
+            validate(pd.concat([self.frame, self.frame.iloc[:1]]))
+
+    def test_mismatched_sizes_rejected(self):
+        self.frame.loc[0, 'n_treino'] += 1
+        with self.assertRaises(ValueError):
+            validate(self.frame)
+
+    def test_holm_known_values(self):
+        np.testing.assert_allclose(holm([0.04, 0.001, 0.03]), [0.06, 0.003, 0.06])
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

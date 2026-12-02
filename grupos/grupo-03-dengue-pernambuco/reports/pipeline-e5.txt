@@ -1,0 +1,2 @@
+Matplotlib created a temporary cache directory at C:\Users\win10\AppData\Local\Temp\matplotlib-6kcap2ce because the default path (C:\Users\win10\.matplotlib) is not a writable directory; it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
+[estatistica] Friedman p=3.21267e-23; seis pares; tres figuras; teste reservado fechado

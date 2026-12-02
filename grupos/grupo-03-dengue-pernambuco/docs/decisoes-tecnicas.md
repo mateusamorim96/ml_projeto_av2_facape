@@ -1,6 +1,6 @@
 # Decisões técnicas — G03
 
-Entrega E4 · Preparação, EDA e modelagem · Configuração em `configs/base.yaml`.
+Entrega E5 · Preparação, EDA e modelagem · Configuração em `configs/base.yaml`.
 
 ## 1. População, origem e disponibilidade do desfecho
 
@@ -102,7 +102,7 @@ Evidências: [preparação](../reports/preparacao-e3.json), [testes](../reports/
 
 A E4 implementou baseline constante, regressão logística, árvore e Naive Bayes gaussiano nos folds compartilhados, com três folds internos para ajuste de hiperparâmetros. O [protocolo da E4](protocolo-modelagem.md) registra grades, preparação, seleção e rastreabilidade. Não foram calculados p-valores nem desempenho no teste.
 
-A E5 deverá reportar média, desvio, efeito, IC e comparação pareada com tratamento explícito da dependência dos folds. O template recomenda Friedman e pós-teste para três ou mais modelos; a interpretação precisa respeitar o desenho da avaliação.
+A E5 reporta média, desvio, efeito, IC e comparação pareada com tratamento explícito da dependência dos folds na seção 9. O template recomenda Friedman e pós-teste para três ou mais modelos; a interpretação precisa respeitar o desenho da avaliação.
 
 Persistem poucos positivos, seleção pelo preenchimento do alvo e pelas datas, ausência de identificador individual, mudanças entre anos e incerteza sobre disponibilidade real dos dados gerais. Hospitalização registrada continua dependente do acesso aos serviços. O projeto permanece retrospectivo e acadêmico.
 
@@ -127,4 +127,57 @@ A comparação contém 200 avaliações externas, 50 por modelo. As grades foram
 
 A AP permanece baixa em termos absolutos. Diagnósticos de recall, precisão, F2 e carga de alertas usam 0,5 sem escolha operacional. Class_weight e diferenças de calibração impedem interpretar diretamente os escores como risco clínico. Não há modelo final ajustado no desenvolvimento completo nem avaliação do teste de 2024.
 
-Evidências: [modelagem](../reports/modelagem-e4.json), [tabela comparativa](../reports/tables/comparacao-modelos-e4.csv), [nove testes E4](../reports/testes-modelagem-e4.json) e [oito testes de preparação](../reports/testes-preparacao-e4.json). O log científico contém parâmetros efetivos e o commit usado no treino; os resultados são gerados por script. A E5 tratará incerteza, comparação estatística e relevância prática.
+Evidências: [modelagem](../reports/modelagem-e4.json), [tabela comparativa](../reports/tables/comparacao-modelos-e4.csv), [nove testes E4](../reports/testes-modelagem-e4.json) e [oito testes de preparação](../reports/testes-preparacao-e4.json). O log científico contém parâmetros efetivos e o commit usado no treino; os resultados são gerados por script. A seção 9 registra a incerteza, a comparação estatística e a relevância prática da E5.
+
+
+## 9. Comparação estatística — E5
+
+### Protocolo e tabela de decisão
+
+Reutilizamos a única rodada E4: quatro modelos, cinco folds externos por dez repetições (50 pares por modelo), com os mesmos grupos e índices congelados, semente 42. Cada treino externo inclui busca em três folds internos; transformações são ajustadas no treino correspondente. AP continua a métrica principal. Nenhum ajuste ou avaliação usa o teste temporal de 2024. Esta E5 analisa agregados, sem novos ajustes de classificadores.
+
+| Situação | Método e decisão |
+| --- | --- |
+| Quatro modelos nos mesmos folds | Friedman global, seguido de Wilcoxon bilateral nos seis pares e Holm; segue o roteiro do curso, mas é exploratório devido à dependência dos folds. |
+| Sobreposição dos treinos da CV | Sensibilidade com t pareado de variância corrigida de Nadeau–Bengio, bilateral, 49 graus de liberdade e Holm nos seis pares. |
+| Magnitude e incerteza | Diferença média de AP (efeito principal, escala 0–1), dz descritivo e ICs simultâneos aproximados de 95% com Bonferroni nos seis pares. |
+| Vários datasets independentes | Não disponíveis; não interpretar folds como datasets independentes. |
+| McNemar no teste | Não aplicável: teste temporal permanece fechado. |
+
+A variância corrigida é `(1/50 + média(n_validação/n_treino)) × variância_amostral(diferenças)`, com razão aproximadamente 0,25. Os ICs usam t com quantil `1 − 0,05/(2×6)`. A correção é uma aproximação para sobreposição dos treinos; não resolve dependência entre episódios da mesma pessoa, mudança temporal ou seleção da coorte. Não fizemos bootstrap ingênuo dos 50 folds. Os ICs Bonferroni e p-valores Holm usam ajustes diferentes e podem levar a decisões diferentes perto do limite.
+
+### Resultados e relevância prática
+
+| Modelo | AP média ± desvio amostral |
+| --- | --- |
+| Árvore | 0.003310 ± 0.001276 |
+| Logística | 0.002797 ± 0.001002 |
+| Naive Bayes | 0.002256 ± 0.000493 |
+| Baseline | 0.001404 ± 0.000024 |
+
+Friedman: estatística 107,832; p = 3,213e-23; Kendall W = 0,71888 (concordância descritiva dos ranks). Os seis Wilcoxon após Holm têm p < 0,05, mas esses p-valores não incorporam a dependência entre folds. Não são a base isolada para afirmar superioridade.
+
+Árvore menos logística: ΔAP = 0,000512904 (0,05129 ponto percentual), dz = 0,3655; Wilcoxon–Holm p = 0,002249, enquanto t corrigido–Holm p = 0,485133. IC simultâneo corrigido: [−0,001492041; 0,002517850]. Assim, a maior média da árvore não estabelece superioridade ou equivalência. O par foi destacado por ocupar as duas maiores médias observadas; todos os seis pares foram mantidos para evitar omissão seletiva.
+
+A magnitude absoluta é pequena, a AP continua baixa e não foi definido um ganho mínimo clinicamente relevante. No limiar diagnóstico 0,5, a árvore apresenta recall médio de 50,71%, precisão de 0,2225% e cerca de 32,26% de alertas. A diferença não justifica implantação ou benefício clínico: seriam necessários validação temporal, definição de custos e limiar, calibração e avaliação prospectiva. Não há campeão operacional selecionado.
+
+### Artefatos e reprodução
+
+Na pasta do grupo, no ambiente de requirements.txt:
+
+```text
+python -B -m src.pipeline --config configs/base.yaml --etapa estatistica
+python -B tests/test-estatistica.py
+```
+
+A etapa estatística lê somente `reports/tables/metricas-folds-e4.csv`, exige uma única rodada completa e pareada e registra seu SHA-256. Não abre cache ou microdados. O pipeline completo também executa a E5 após preparação e modelagem; a etapa isolada permite reproduzir a análise dos agregados publicados sem acessar dados externos.
+
+- [Relatório com p-valores, efeitos e ICs](../reports/estatistica-e5.json).
+- [Seis comparações pareadas](../reports/tables/comparacoes-pareadas-e5.csv).
+- [Médias e desvios](../reports/tables/comparacao-modelos-e5.csv).
+- [Ranks médios](../reports/tables/ranks-e5.csv).
+- [Comparação com barras de desvio](../reports/figures/e5-01-comparacao-ap.png).
+- [Matrizes de confusão](../reports/figures/e5-02-matrizes.png): contagens médias por fold; não somar repetições como pacientes independentes; limiar 0,5 sem otimização. Cores normalizadas por classe.
+- [Diferenças e ICs simultâneos](../reports/figures/e5-03-diferencas.png).
+
+Referência da correção: [exemplo oficial do scikit-learn sobre comparação estatística](https://scikit-learn.org/stable/auto_examples/model_selection/plot_grid_search_stats.html). O exemplo mostra a correção de variância; aqui usamos testes bilaterais, multiplicidade e ICs simultâneos. A escolha foi registrada após os resultados E4, como análise exploratória, sem alegação de pré-registro.

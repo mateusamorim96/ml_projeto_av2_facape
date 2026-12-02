@@ -1,6 +1,6 @@
 # G03 — Triagem de risco de hospitalização por dengue em Pernambuco
 
-Projeto AV2 de Machine Learning · FACAPE 2026.2 · **Entrega atual: E4 — Modelagem**.
+Projeto AV2 de Machine Learning · FACAPE 2026.2 · **Entrega atual: E5 — Comparação estatística**.
 
 ## Integrantes
 
@@ -189,3 +189,29 @@ Próxima etapa: E5 — comparação estatística, intervalos de confiança, aná
 A equipe é responsável pela revisão final, pelas decisões e pela defesa do conteúdo.
 
 Os hashes dos fontes são calculados em UTF-8 com finais de linha normalizados em LF, para permitir conferência entre Windows e Linux. Os hashes dos dados brutos continuam binários, sem normalização. O notebook é salvo em LF antes de calcular seu hash.
+
+
+## Comparação estatística — E5
+
+A comparação mantém os mesmos 50 folds externos da E4 (5 × 10). Friedman apresentou p = 3,213e-23; o pós-teste usa Wilcoxon bilateral com Holm nos seis pares. Como os folds são dependentes, também reportamos t pareado com variância corrigida e ICs simultâneos aproximados.
+
+A árvore tem a maior média, mas árvore − logística apresenta ΔAP = 0,000512904, IC simultâneo 95% [−0,001492041; 0,002517850] e p corrigido–Holm = 0,485133. Não há evidência suficiente de superioridade nem demonstração de equivalência ou utilidade clínica. A AP permanece baixa e a carga de alertas é elevada no limiar diagnóstico.
+
+[Protocolo, tabela de decisão e discussão](docs/decisoes-tecnicas.md#9-comparação-estatística--e5), [resultados completos](reports/estatistica-e5.json) e [comparações pareadas](reports/tables/comparacoes-pareadas-e5.csv).
+
+Reprodução na pasta do grupo, com o ambiente de requirements.txt:
+
+```text
+python -B -m src.pipeline --config configs/base.yaml --etapa estatistica
+python -B tests/test-estatistica.py
+```
+
+Essa etapa usa apenas agregados publicados da E4; o teste temporal continua reservado. Três figuras geradas por script:
+
+![AP média e desvio](reports/figures/e5-01-comparacao-ap.png)
+![Matrizes médias por fold](reports/figures/e5-02-matrizes.png)
+![Diferenças e ICs simultâneos](reports/figures/e5-03-diferencas.png)
+
+Uso de IA na E5: Codex (OpenAI) apoiou implementação, análise e documentação; verificação por execução sobre os agregados reais da E4, testes de pareamento e multiplicidade e validador oficial.
+
+Verificação E5: cinco testes estatísticos, nove de modelagem e oito de preparação aprovados. Evidências em `reports/testes-estatistica-e5.txt`, `reports/testes-modelagem-e5.json` e `reports/testes-preparacao-e5.json`. O validador E5 retornou APROVADO (`reports/validacao-e5.txt`), com o aviso já existente sobre digest do Docker.

@@ -1,0 +1,9 @@
+{
+  "tests_run": 9,
+  "success": true,
+  "failure_count": 0,
+  "error_count": 0,
+  "test_script_sha256_lf": "84206313d0e5f3f61cf4c976f788ff8d1ca680358e0aea3c97c04386cbd011af",
+  "log": "test_cached_inner_preprocessing_uses_only_its_training_rows (__main__.ModelingTests.test_cached_inner_preprocessing_uses_only_its_training_rows) ... ok\ntest_checkpoint_rejects_different_validation_indices (__main__.ModelingTests.test_checkpoint_rejects_different_validation_indices) ... ok\ntest_grid_change_invalidates_experiment_signature (__main__.ModelingTests.test_grid_change_invalidates_experiment_signature) ... ok\ntest_inner_folds_are_group_disjoint_and_cover_outer_train (__main__.ModelingTests.test_inner_folds_are_group_disjoint_and_cover_outer_train) ... ok\ntest_log_is_append_only_and_resume_is_idempotent (__main__.ModelingTests.test_log_is_append_only_and_resume_is_idempotent) ... ok\ntest_modeling_loader_does_not_open_holdout_or_whole_cohort (__main__.ModelingTests.test_modeling_loader_does_not_open_holdout_or_whole_cohort) ... ok\ntest_models_are_distinct_and_start_unfitted (__main__.ModelingTests.test_models_are_distinct_and_start_unfitted) ... ok\ntest_outer_validation_labels_cannot_select_hyperparameters (__main__.ModelingTests.test_outer_validation_labels_cannot_select_hyperparameters) ... ok\ntest_prior_baseline_matches_empirical_prevalence (__main__.ModelingTests.test_prior_baseline_matches_empirical_prevalence) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 7.051s\n\nOK\n",
+  "scope": "registros reais; perturbacao restrita a teste de software; sem escrita no log cientifico"
+}

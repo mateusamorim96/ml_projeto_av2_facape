@@ -23,10 +23,10 @@ RAIZ = Path(__file__).resolve().parent.parent
 
 def carregar_config(path):
     cfg = yaml.safe_load(Path(path).read_text("utf-8"))
-    if cfg["project"]["grupo"] != "G03" or cfg["escopo"]["entrega"] not in ["E3", "E4"]:
-        raise ValueError("Configuracao nao corresponde ao G03 (E3/E4)")
+    if cfg["project"]["grupo"] != "G03" or cfg["escopo"]["entrega"] not in ["E3", "E4", "E5"]:
+        raise ValueError("Configuracao nao corresponde ao G03 (E3/E4/E5)")
     if cfg["escopo"]["avaliacao_teste"]:
-        raise ValueError("Teste reservado nao pode ser avaliado nas etapas E3/E4")
+        raise ValueError("Teste reservado nao pode ser avaliado nas etapas E3/E4/E5")
     if cfg["escopo"]["entrega"] == "E3" and cfg["escopo"]["treinamento_modelos"]:
         raise ValueError("E3 nao habilita modelagem")
     return cfg
@@ -125,7 +125,7 @@ def run_preparation(cfg, group=RAIZ, raw_dir=None, processed_dir=None,
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="configs/base.yaml")
-    parser.add_argument("--etapa", choices=["preparacao", "modelagem"], default=None)
+    parser.add_argument("--etapa", choices=["preparacao", "modelagem", "estatistica"], default=None)
     parser.add_argument("--raw-dir", type=Path)
     parser.add_argument("--processed-dir", type=Path)
     parser.add_argument("--output-root", type=Path)
@@ -144,6 +144,9 @@ def main(argv=None):
         from src.evaluation.modeling import run_modeling
         run_modeling(cfg, RAIZ, processed_dir=args.processed_dir,
                      output_root=args.output_root, new_experiment=args.novo_experimento)
+    if args.etapa == "estatistica" or (args.etapa is None and cfg["escopo"]["entrega"] == "E5"):
+        from src.evaluation.statistics import run_statistics
+        run_statistics(Path(args.output_root or RAIZ))
     return 0
 
 
