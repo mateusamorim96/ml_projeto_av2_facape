@@ -1,4 +1,4 @@
-"""Pipeline E3: dados -> particoes -> preparacao -> EDA, sem modelos."""
+"""Pipeline G03: preparacao/EDA e modelagem aninhada, sem abrir o teste."""
 from pathlib import Path
 from datetime import datetime, timezone
 import argparse
@@ -23,10 +23,12 @@ RAIZ = Path(__file__).resolve().parent.parent
 
 def carregar_config(path):
     cfg = yaml.safe_load(Path(path).read_text("utf-8"))
-    if cfg["project"]["grupo"] != "G03" or cfg["escopo"]["entrega"] != "E3":
-        raise ValueError("Configuracao nao corresponde a E3 do G03")
-    if cfg["escopo"]["treinamento_modelos"] or cfg["escopo"]["avaliacao_teste"]:
-        raise ValueError("A E3 nao treina modelos nem avalia desempenho no teste")
+    if cfg["project"]["grupo"] != "G03" or cfg["escopo"]["entrega"] not in ["E3", "E4"]:
+        raise ValueError("Configuracao nao corresponde ao G03 (E3/E4)")
+    if cfg["escopo"]["avaliacao_teste"]:
+        raise ValueError("Teste reservado nao pode ser avaliado nas etapas E3/E4")
+    if cfg["escopo"]["entrega"] == "E3" and cfg["escopo"]["treinamento_modelos"]:
+        raise ValueError("E3 nao habilita modelagem")
     return cfg
 
 
@@ -123,19 +125,25 @@ def run_preparation(cfg, group=RAIZ, raw_dir=None, processed_dir=None,
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="configs/base.yaml")
-    parser.add_argument("--etapa", choices=["preparacao"], default="preparacao")
+    parser.add_argument("--etapa", choices=["preparacao", "modelagem"], default=None)
     parser.add_argument("--raw-dir", type=Path)
     parser.add_argument("--processed-dir", type=Path)
     parser.add_argument("--output-root", type=Path)
     parser.add_argument("--refresh-cache", action="store_true")
+    parser.add_argument("--novo-experimento", action="store_true", help="refaz os ajustes em nova rodada; preserva o log anterior")
     args = parser.parse_args(argv)
     config_path = Path(args.config)
     if not config_path.is_absolute():
         config_path = RAIZ/config_path
     cfg = carregar_config(config_path)
-    run_preparation(cfg, raw_dir=args.raw_dir, processed_dir=args.processed_dir,
-                    output_root=args.output_root, refresh=args.refresh_cache,
-                    config_path=config_path)
+    if args.etapa in [None, "preparacao"]:
+        run_preparation(cfg, raw_dir=args.raw_dir, processed_dir=args.processed_dir,
+                        output_root=args.output_root, refresh=args.refresh_cache,
+                        config_path=config_path)
+    if args.etapa == "modelagem" or (args.etapa is None and cfg["escopo"]["treinamento_modelos"]):
+        from src.evaluation.modeling import run_modeling
+        run_modeling(cfg, RAIZ, processed_dir=args.processed_dir,
+                     output_root=args.output_root, new_experiment=args.novo_experimento)
     return 0
 
 
