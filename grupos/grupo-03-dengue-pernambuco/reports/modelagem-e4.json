@@ -1,0 +1,162 @@
+{
+  "experiment_id": "99dfc6e8fbc747c0b8242b9c32585e95",
+  "signature": "696514b229251904f84c20e736c6900685ba9f20f08c97d644903ecbc19e7783",
+  "report_commit": "d069287e9334c25b24ffa5e231ab926afbc3010d",
+  "source_hashes": {
+    "src/evaluation/modeling.py": "4cdefd3bbefbdbab14645af35f5d54d440c7ddfa3804541474cc41a5f036e75b",
+    "src/evaluation/splits.py": "cf0f20ed9492341bf4640d5772c5dbd01b7b1da690305f0a2426afba45be9ccb",
+    "src/features/build.py": "4c2a9a04a80dcbed852dc10709cce4671c7210fbf19db0180fcd06882f92d234",
+    "src/models/build.py": "24d6a992cb5c4ccab6baf382d9c6c8fd1d55bee57c69f2f9cc6a99cd4b25617e"
+  },
+  "source_hash_convention": "UTF-8 com finais de linha LF",
+  "config_modelagem": {
+    "n_jobs": 2,
+    "limiar_diagnostico": 0.5,
+    "inner_seed_offset": 1000,
+    "modelos": {
+      "baseline": {
+        "familia": "referencia_constante",
+        "parametros": {
+          "strategy": "prior"
+        },
+        "grade": {}
+      },
+      "logistica": {
+        "familia": "linear",
+        "parametros": {
+          "solver": "liblinear",
+          "class_weight": "balanced",
+          "max_iter": 2000,
+          "tol": 0.0001,
+          "n_jobs": 1
+        },
+        "grade": {
+          "model__C": [
+            0.1,
+            1.0
+          ]
+        }
+      },
+      "arvore": {
+        "familia": "arvore",
+        "parametros": {
+          "class_weight": "balanced",
+          "min_samples_leaf": 200
+        },
+        "grade": {
+          "model__max_depth": [
+            3,
+            5
+          ]
+        }
+      },
+      "naive_bayes": {
+        "familia": "probabilistica",
+        "parametros": {},
+        "grade": {
+          "model__var_smoothing": [
+            1e-09,
+            0.001
+          ]
+        }
+      }
+    }
+  },
+  "validacao": {
+    "esquema": "repeated-stratified-group-k-fold",
+    "n_splits": 5,
+    "n_repeats": 10,
+    "cv_interna": 3,
+    "metrica_principal": "average_precision",
+    "metrica_secundaria": "recall",
+    "finalidade": "comparacao_interna_no_periodo_de_desenvolvimento"
+  },
+  "python": "3.12.1",
+  "packages": {
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.5.2",
+    "joblib": "1.4.2",
+    "threadpoolctl": "3.8.0"
+  },
+  "development_sha256": "a1bca74db201aa29d1b3b3d52e5c7690b20a0ac86a4afb3d3de21f1a474126d0",
+  "development_n": 82609,
+  "development_positive": 116,
+  "partition_hash": "c354289efd16813238baa9a48d227a4d6cb141d129e6fa075df191d24303ad9e",
+  "folds_hash": "266592453ff16a040e45a0f5bd1a9ea353e3bdc61784100548b39d044a32f770",
+  "outer_folds": 50,
+  "inner_folds": 3,
+  "evaluations": 200,
+  "checkpoint_reused": 0,
+  "wall_seconds_this_invocation": 158.18800000000192,
+  "champion_by_mean_cv_only": "arvore",
+  "reserved_test_file_opened_by_modeling": false,
+  "test_model_evaluated": false,
+  "shared_preprocessing_scope": "exclusivo do treino de cada fold; nunca ajustado na validacao",
+  "grid_search_implementation": "ParameterGrid, media de AP em tres folds internos, empate pela ordem da grade",
+  "threshold_selected": false,
+  "diagnostic_threshold": 0.5,
+  "independent_datasets": false,
+  "statistical_superiority_claimed": false,
+  "log_sha256_lf": "0166830797d7d8cf5d7d66cbb34932b2ce7d6c8e84ec15db7f4b2ca0cfb23d50",
+  "summary": [
+    {
+      "modelo": "arvore",
+      "folds": 50,
+      "ap_treino_media": 0.0057614311,
+      "ap_validacao_media": 0.0033095587,
+      "ap_validacao_desvio": 0.0012756635,
+      "recall_diagnostico_media": 0.5071014493,
+      "precision_diagnostico_media": 0.0022246475,
+      "alert_rate_diagnostico_media": 0.3226204906,
+      "tempo_ajuste_total_s": 14.685,
+      "familia": "arvore",
+      "diferenca_ap_vs_baseline": 0.0019053541,
+      "razao_ap_vs_baseline": 2.3568920651
+    },
+    {
+      "modelo": "logistica",
+      "folds": 50,
+      "ap_treino_media": 0.0032681454,
+      "ap_validacao_media": 0.0027966545,
+      "ap_validacao_desvio": 0.0010019014,
+      "recall_diagnostico_media": 0.6105072464,
+      "precision_diagnostico_media": 0.0020044801,
+      "alert_rate_diagnostico_media": 0.4272287926,
+      "tempo_ajuste_total_s": 47.749,
+      "familia": "linear",
+      "diferenca_ap_vs_baseline": 0.0013924499,
+      "razao_ap_vs_baseline": 1.9916289274
+    },
+    {
+      "modelo": "naive_bayes",
+      "folds": 50,
+      "ap_treino_media": 0.0026674853,
+      "ap_validacao_media": 0.0022564012,
+      "ap_validacao_desvio": 0.0004925423,
+      "recall_diagnostico_media": 0.5396014493,
+      "precision_diagnostico_media": 0.0018989333,
+      "alert_rate_diagnostico_media": 0.4158942847,
+      "tempo_ajuste_total_s": 11.942,
+      "familia": "probabilistica",
+      "diferenca_ap_vs_baseline": 0.0008521966,
+      "razao_ap_vs_baseline": 1.6068891794
+    },
+    {
+      "modelo": "baseline",
+      "folds": 50,
+      "ap_treino_media": 0.0014042053,
+      "ap_validacao_media": 0.0014042046,
+      "ap_validacao_desvio": 2.4409e-05,
+      "recall_diagnostico_media": 0.0,
+      "precision_diagnostico_media": 0.0,
+      "alert_rate_diagnostico_media": 0.0,
+      "tempo_ajuste_total_s": 1.278,
+      "familia": "referencia_constante",
+      "diferenca_ap_vs_baseline": 0.0,
+      "razao_ap_vs_baseline": 1.0
+    }
+  ],
+  "checkpoint_location": "diretorio processado externo/modelagem/assinatura",
+  "final_model_refit": false
+}

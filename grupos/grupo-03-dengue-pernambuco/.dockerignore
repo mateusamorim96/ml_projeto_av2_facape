@@ -1,0 +1,14 @@
+.git
+outputs
+source-provenance.json
+.gitignore
+.venv
+__pycache__
+*.pyc
+data/raw
+data/processed
+notebooks/.ipynb_checkpoints
+reports/figures
+article/*.aux
+article/*.log
+article/*.pdf

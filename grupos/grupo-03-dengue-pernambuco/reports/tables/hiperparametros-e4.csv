@@ -1,0 +1,8 @@
+modelo,best_params,folds
+arvore,"{""model__max_depth"": 3}",14
+arvore,"{""model__max_depth"": 5}",36
+baseline,{},50
+logistica,"{""model__C"": 0.1}",30
+logistica,"{""model__C"": 1.0}",20
+naive_bayes,"{""model__var_smoothing"": 0.001}",49
+naive_bayes,"{""model__var_smoothing"": 1e-09}",1

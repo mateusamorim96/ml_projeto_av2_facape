@@ -1,0 +1,41 @@
+{
+  "started_at": "2026-12-03T12:35:16.639588+00:00",
+  "stages": [
+    {
+      "name": "pipeline",
+      "exit_code": 0,
+      "seconds": 352.81475955900004
+    },
+    {
+      "name": "preparacao",
+      "exit_code": 0,
+      "seconds": 9.35173071600002
+    },
+    {
+      "name": "modelagem",
+      "exit_code": 0,
+      "seconds": 7.643058086999986
+    },
+    {
+      "name": "estatistica",
+      "exit_code": 0,
+      "seconds": 1.9342270199999803
+    },
+    {
+      "name": "sensibilidade",
+      "exit_code": 0,
+      "seconds": 11.425389050000035
+    },
+    {
+      "name": "reprodutibilidade",
+      "exit_code": 0,
+      "seconds": 1.8044766750000463
+    }
+  ],
+  "comparison": {
+    "tasks": 200,
+    "max_ap_difference_6_decimals": 0.0
+  },
+  "exit_code": 0,
+  "finished_at": "2026-12-03T12:41:42.240651+00:00"
+}

@@ -1,0 +1,106 @@
+{
+  "catalog_url": "https://dadosabertos.saude.gov.br/dataset/arboviroses-dengue",
+  "license_id": "cc-by",
+  "license_title": "Creative Commons Atribuição",
+  "license_url": "http://www.opendefinition.org/licenses/cc-by",
+  "resources": [
+    {
+      "resource_id": "8aa088b5-dd94-47d2-9ab5-7c158ce16fc9",
+      "name": "dengbr19.csv.zip",
+      "url": "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINAN/Dengue/csv/DENGBR19.csv.zip",
+      "bytes": 75137086,
+      "sha256": "204a68f2bbcd591ec2043de63c7bbbe69a7c06408ce2c13464b6abc4fbb2148c",
+      "accessed_at": "2026-12-01T21:43:10.022828+00:00",
+      "resource_last_modified": "2026-11-28T05:31:54.925299",
+      "headers": {
+        "Content-Length": "75137086",
+        "Last-Modified": "Sat, 28 Nov 2026 08:30:30 GMT",
+        "ETag": "\"ae799197049e6c6e8db27d1e54d66a45-9\""
+      }
+    },
+    {
+      "resource_id": "9d7ff036-0e01-4e4e-8a5b-dda94c88c021",
+      "name": "dengbr20.csv.zip",
+      "url": "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINAN/Dengue/csv/DENGBR20.csv.zip",
+      "bytes": 44632325,
+      "sha256": "2ed5ba9fd7fe6617fb18eaf17a72f95bc67403dfb6bf50ca46c8ceb2ca356851",
+      "accessed_at": "2026-12-01T21:43:10.357120+00:00",
+      "resource_last_modified": "2026-11-28T05:31:56.149480",
+      "headers": {
+        "Content-Length": "44632325",
+        "Last-Modified": "Sat, 28 Nov 2026 08:30:31 GMT",
+        "ETag": "\"a7cef894736eaee007939f23d142e498-6\""
+      }
+    },
+    {
+      "resource_id": "8e80832d-f49f-4e55-aecf-b6a8c5c1adc5",
+      "name": "dengbr21.csv.zip",
+      "url": "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINAN/Dengue/csv/DENGBR21.csv.zip",
+      "bytes": 29616632,
+      "sha256": "d7c8a5b3358fd59125b9d51fa838b164aa937f2dce7600ad78dbd76629f3369c",
+      "accessed_at": "2026-12-01T21:43:07.371128+00:00",
+      "resource_last_modified": "2026-11-28T05:31:57.558741",
+      "headers": {
+        "Content-Length": "29616632",
+        "Last-Modified": "Sat, 28 Nov 2026 08:30:32 GMT",
+        "ETag": "\"3dfded687baf4dcb9e94d32a73411cb1-4\""
+      }
+    },
+    {
+      "resource_id": "215e9595-2ea9-4f44-9bcb-f11ac4a68ad6",
+      "name": "dengbr22.csv.zip",
+      "url": "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINAN/Dengue/csv/DENGBR22.csv.zip",
+      "bytes": 41866445,
+      "sha256": "31966b27b5aed1e5ce724dd7b9cacbef536f9fd0e49b3a2b2cfa7305bbdb33b5",
+      "accessed_at": "2026-12-01T21:40:23.684472+00:00",
+      "resource_last_modified": "2026-11-28T05:31:59.039108",
+      "headers": {
+        "Content-Length": "41866445",
+        "Last-Modified": "Sat, 28 Nov 2026 08:30:33 GMT",
+        "ETag": "\"7d30c0556287021a9308f83cebffe772-5\""
+      }
+    },
+    {
+      "resource_id": "748149fb-d056-4473-ab08-7cdcf68c029c",
+      "name": "dengbr23.csv.zip",
+      "url": "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINAN/Dengue/csv/DENGBR23.csv.zip",
+      "bytes": 39499188,
+      "sha256": "9a376a7be58b3c0e84bfac82474515f407fd7f135eae19660515428e6ccc0b9c",
+      "accessed_at": "2026-12-01T21:40:27.271849+00:00",
+      "resource_last_modified": "2026-11-28T05:32:00.700621",
+      "headers": {
+        "Content-Length": "39499188",
+        "Last-Modified": "Sat, 28 Nov 2026 08:30:34 GMT",
+        "ETag": "\"c474f427b101daac9065948195624e08-5\""
+      }
+    },
+    {
+      "resource_id": "4cf2f7b8-9920-41b5-817a-1ffc13e0690c",
+      "name": "dengbr24.csv.zip",
+      "url": "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINAN/Dengue/csv/DENGBR24.csv.zip",
+      "bytes": 187264443,
+      "sha256": "1b6b7bf7f6b1fdab4ed2314edc2f57919c33b8103988383f22b7d4776c4a931a",
+      "accessed_at": "2026-12-01T21:40:38.698195+00:00",
+      "resource_last_modified": "2026-11-28T05:32:02.198663",
+      "headers": {
+        "Content-Length": "187264443",
+        "Last-Modified": "Sat, 28 Nov 2026 08:30:35 GMT",
+        "ETag": "\"8ed84214796bcb07084f738fc59e089b-23\""
+      }
+    },
+    {
+      "resource_id": "ccc60f03-2834-49a3-98f7-7ee76f50a316",
+      "name": "dic_dados_dengue.pdf",
+      "url": "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINAN/Dengue/dic_dados_dengue.pdf",
+      "bytes": 387274,
+      "sha256": "d15122f38b32c4b3caf58cca7e717065b24c888771ecad8e7a3ed02e0efd16a1",
+      "accessed_at": "2026-12-01T21:40:15.508422+00:00",
+      "resource_last_modified": "2024-03-22T18:45:26.828489",
+      "headers": {
+        "Content-Length": "387274",
+        "Last-Modified": "Mon, 14 Jul 2025 18:54:27 GMT",
+        "ETag": "\"1499575f5e17110855578b7fbc7a8a15\""
+      }
+    }
+  ]
+}
