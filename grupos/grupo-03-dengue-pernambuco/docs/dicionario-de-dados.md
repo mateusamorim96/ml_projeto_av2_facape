@@ -194,3 +194,16 @@ O cache foi mantido fora do repositório porque o validador do professor examina
 ## Situação da E2
 
 Fonte, licença, volume, dicionário, alvo, ausência, hashes, compatibilidade e privacidade estão documentados com dados reais. EDA e preparação de atributos permanecem para a E3. A baixa prevalência e a seleção temporal são limitações do estudo, não resultados de desempenho.
+
+
+## Reformulação temporal após a auditoria E2
+
+Esta decisão substitui a intenção inicial de triagem prospectiva da E1 e qualquer expressão anterior de disponibilidade presumida na origem. Ativa-se a contingência 4 da proposta: a fonte não contém histórico de versões por episódio que comprove o preenchimento dos atributos antes da hospitalização. Não é possível corrigir essa ausência de evidência inventando timestamps, removendo apenas campos clínicos ou tratando uma advertência como validação.
+
+**Pergunta ativa:** discriminar retrospectivamente hospitalização registrada com data posterior à notificação, na coorte elegível, a partir de atributos gerais da base consolidada. **Decisão ativa:** avaliar se há fundamento para propor coleta e validação prospectivas; não usar os escores para priorizar atendimento. A ação pertence à equipe do projeto, sem implantação com usuários reais, conforme o escopo do professor.
+
+Idade, sexo, gestação e intervalo desde sintomas são atributos retrospectivos, potencialmente sujeitos a correções tardias. Mês da notificação é derivado da data registrada e também não certifica um snapshot histórico. Hospitalização, internação, encerramento, evolução, classificação final e exames posteriores permanecem fora de X. Datas do desfecho servem exclusivamente à elegibilidade e auditoria. O corte temporal avalia transferência entre períodos de notificação no snapshot consolidado, não simulação de previsão em tempo real.
+
+**Critério de aceite:** todas as conclusões e figuras devem dizer avaliação retrospectiva; nenhum ganho de AP comprova antecipação clínica, redução de internações ou benefício assistencial. Uma aplicação de triagem exigiria nova base com coleta na origem, protocolo congelado e validação própria. Nenhuma avaliação do teste reservado é autorizada por esta reformulação.
+
+A unidade permanece episódio de notificação. Sem identificador individual, não se promete separação por pessoa. Cópias canônicas serão agrupadas; uma sensibilidade com uma linha por grupo canônico deve quantificar a influência das coincidências na preparação (E3), no desempenho (E4) e na interpretação estatística (E5), sem declarar essas linhas pacientes duplicados.
