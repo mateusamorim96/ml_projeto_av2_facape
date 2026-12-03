@@ -1,0 +1,10 @@
+coluna,tipo,faixa_ou_categorias,pct_nulos
+ano,numérico,2023.00 a 2025.00,0.0
+idade,numérico,14.00 a 29.00,0.0
+sexo,categórico,"Homem, Mulher",0.0
+cor_raca,categórico,"Amarela, Branca, Indigena, Parda, Preta",0.0
+regiao,categórico,"Centro-Oeste, Nordeste, Norte, Sudeste, Sul",0.0
+zona,categórico,"Rural, Urbana",0.0
+renda_pc_sm,numérico,0.00 a 57.48,0.08
+peso,numérico,7.72 a 12521.57,0.0
+motivo,categórico,"acesso_financeiro, afazeres_cuidado, desinteresse, gravidez, outros, trabalho",0.0
