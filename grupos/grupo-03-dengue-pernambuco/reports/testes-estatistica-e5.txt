@@ -1,11 +1,16 @@
-Matplotlib created a temporary cache directory at C:\Users\win10\AppData\Local\Temp\matplotlib-3ml58f_1 because the default path (C:\Users\win10\.matplotlib) is not a writable directory; it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
+Matplotlib created a temporary cache directory at C:\Users\win10\AppData\Local\Temp\matplotlib-ivpwd_mf because the default path (C:\Users\win10\.matplotlib) is not a writable directory; it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
 test_duplicate_rejected (__main__.StatisticsTests.test_duplicate_rejected) ... ok
 test_holm_known_values (__main__.StatisticsTests.test_holm_known_values) ... ok
+test_manual_metric_edit_rejected_against_log (__main__.StatisticsTests.test_manual_metric_edit_rejected_against_log) ... ok
 test_mismatched_sizes_rejected (__main__.StatisticsTests.test_mismatched_sizes_rejected) ... ok
+test_missing_experiment_identity_rejected (__main__.StatisticsTests.test_missing_experiment_identity_rejected) ... ok
 test_missing_fold_rejected (__main__.StatisticsTests.test_missing_fold_rejected) ... ok
+test_negative_confusion_counts_rejected (__main__.StatisticsTests.test_negative_confusion_counts_rejected) ... ok
 test_pairing_is_order_independent (__main__.StatisticsTests.test_pairing_is_order_independent) ... ok
+test_published_metrics_match_scientific_log (__main__.StatisticsTests.test_published_metrics_match_scientific_log) ... ok
+test_wrong_positive_counts_rejected (__main__.StatisticsTests.test_wrong_positive_counts_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 5 tests in 0.341s
+Ran 10 tests in 14.395s
 
 OK

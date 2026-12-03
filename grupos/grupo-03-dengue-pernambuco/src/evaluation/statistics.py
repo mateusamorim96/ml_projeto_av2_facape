@@ -1,7 +1,6 @@
 """E5: comparacao exploratoria pareada, somente com agregados da E4."""
 from pathlib import Path
 from itertools import combinations
-import hashlib
 import json
 import numpy as np
 import pandas as pd
@@ -9,6 +8,7 @@ from scipy import stats
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+from src.data.prepare import text_sha256
 
 ROOT = Path(__file__).resolve().parents[2]
 MODELS = ['baseline', 'logistica', 'arvore', 'naive_bayes']
@@ -32,6 +32,8 @@ def validate(frame):
         if set(zip(rows.repeticao, rows.fold)) != expected:
             raise ValueError('Folds incompletos ou diferentes')
     numeric = ['ap_validacao', 'n_treino', 'n_validacao', 'tn', 'fp', 'fn', 'tp']
+    if frame[['modelo', 'repeticao', 'fold', 'experiment_id', 'positivos_validacao']].isna().any().any():
+        raise ValueError('Identidade ou contagens ausentes')
     if not np.isfinite(frame[numeric].to_numpy()).all():
         raise ValueError('Valores nao finitos')
     if not frame.ap_validacao.between(0, 1).all() or (frame[['n_treino', 'n_validacao']] <= 0).any().any():
@@ -39,15 +41,47 @@ def validate(frame):
     for _, rows in frame.groupby(['repeticao', 'fold']):
         if rows[['n_treino', 'n_validacao', 'positivos_validacao']].nunique().max() != 1:
             raise ValueError('Particoes nao pareadas')
+    counts = frame[['tn', 'fp', 'fn', 'tp', 'n_treino', 'n_validacao', 'positivos_validacao']]
+    if (counts < 0).any().any() or not (counts == np.floor(counts)).all().all():
+        raise ValueError('Contagens devem ser inteiros nao negativos')
+    if not (frame.tp + frame.fn == frame.positivos_validacao).all() or not ((frame.positivos_validacao > 0) & (frame.positivos_validacao < frame.n_validacao)).all():
+        raise ValueError('Positivos inconsistentes ou classe ausente')
     if not (frame.tn + frame.fp + frame.fn + frame.tp == frame.n_validacao).all():
         raise ValueError('Matriz inconsistente')
     return frame.pivot(index=['repeticao', 'fold'], columns='modelo', values='ap_validacao')[MODELS]
 
 
+def verify_run_log(frame, group):
+    """Impede analisar tabela editada que diverge do log cientifico."""
+    log = pd.read_csv(group/'experiments/runs.csv')
+    identity = str(frame.experiment_id.iloc[0])
+    records = {}
+    for _, row in log.iterrows():
+        info = json.loads(row.observacao)
+        if info.get('experiment_id') != identity:
+            continue
+        key = (row.modelo, info['repeticao'], info['fold'])
+        if key in records:
+            raise ValueError('Log contem tarefa duplicada')
+        records[key] = row
+    if len(records) != len(frame):
+        raise ValueError('Log nao cobre a rodada completa')
+    for row in frame.itertuples():
+        original = records.get((row.modelo, row.repeticao, row.fold))
+        if original is None or not np.isclose(row.ap_validacao, original.valor_validacao, rtol=1e-12, atol=1e-15) or not np.isclose(row.ap_treino, original.valor_treino, rtol=1e-12, atol=1e-15):
+            raise ValueError('Tabela de AP diverge do log cientifico')
+        if json.loads(row.effective_model_params) != json.loads(original.hiperparametros):
+            raise ValueError('Parametros divergem do log cientifico')
+
+
 def run_statistics(group=ROOT):
     source = group/'reports/tables/metricas-folds-e4.csv'
     frame = pd.read_csv(source)
+    evidence = json.loads((group/'reports/modelagem-e4.json').read_text('utf-8'))
+    if set(frame.experiment_id) != {evidence['experiment_id']}:
+        raise ValueError('Rodada difere da evidencia E4')
     scores = validate(frame)
+    verify_run_log(frame, group)
     tables, figures = group/'reports/tables', group/'reports/figures'
     figures.mkdir(parents=True, exist_ok=True)
     summary = scores.agg(['mean', 'std']).T.rename(columns={'mean': 'ap_media', 'std': 'ap_desvio'})
@@ -79,23 +113,29 @@ def run_statistics(group=ROOT):
     ax.set(ylabel='Average Precision', title='CV 5 × 10: média ± desvio (não é IC)')
     fig.tight_layout(); fig.savefig(figures/'e5-01-comparacao-ap.png', dpi=160); plt.close(fig)
     # Average counts per validation fold; never pool repeats as independent patients.
-    fig, axes = plt.subplots(1, 4, figsize=(14, 4))
+    fig, axes = plt.subplots(1, 4, figsize=(15, 4), layout='constrained')
     for ax, model in zip(axes, MODELS):
         means = frame.loc[frame.modelo == model, ['tn', 'fp', 'fn', 'tp']].mean()
         matrix = means.to_numpy().reshape(2, 2)
-        ax.imshow(matrix / matrix.sum(axis=1, keepdims=True), vmin=0, vmax=1, cmap='Blues')
+        heatmap = ax.imshow(matrix / matrix.sum(axis=1, keepdims=True), vmin=0, vmax=1, cmap='Blues')
         for (i, j), v in np.ndenumerate(matrix):
             ax.text(j, i, f'{v:.2f}', ha='center', va='center')
         ax.set(title=model, xlabel='Predito (limiar 0,5)', ylabel='Real', xticks=[0, 1], yticks=[0, 1])
     fig.suptitle('Matrizes: contagens médias por fold; cores normalizadas por classe')
-    fig.tight_layout(); fig.savefig(figures/'e5-02-matrizes.png', dpi=160); plt.close(fig)
+    fig.colorbar(heatmap, ax=list(axes), label='Proporção na classe real (0–1)', shrink=0.7)
+    fig.savefig(figures/'e5-02-matrizes.png', dpi=160); plt.close(fig)
     fig, ax = plt.subplots(figsize=(9, 5))
     ax.errorbar(pairs.delta_ap, np.arange(6), xerr=[pairs.delta_ap-pairs.ic_simultaneo_inferior, pairs.ic_simultaneo_superior-pairs.delta_ap], fmt='o', capsize=4)
     ax.axvline(0, color='grey', linestyle='--')
     ax.set(yticks=np.arange(6), yticklabels=pairs.modelo_a+' − '+pairs.modelo_b,
            xlabel='Diferença de AP', title='ICs simultâneos 95%: correção de variância + Bonferroni')
     fig.tight_layout(); fig.savefig(figures/'e5-03-diferencas.png', dpi=160); plt.close(fig)
-    result = dict(source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+    result = dict(source_sha256_lf=text_sha256(source),
+                  analysis_source_sha256_lf=text_sha256(Path(__file__)),
+                  primary_method='t pareado bilateral com variancia corrigida Nadeau-Bengio e Holm; aproximado',
+                  exploratory_methods='Friedman e Wilcoxon-Holm nao corrigem dependencia; sem uso confirmatorio',
+                  model_selected=False,
+                  scientific_log_verified=True,
                   experiment_id=str(frame.experiment_id.iloc[0]), n_folds=50,
                   friedman_statistic=float(friedman.statistic), friedman_p=float(friedman.pvalue),
                   kendall_w=float(friedman.statistic/(50*3)), validation_training_ratio=ratio,
@@ -103,7 +143,7 @@ def run_statistics(group=ROOT):
                   intervals='simultaneos 95%, Bonferroni seis pares, variancia Nadeau-Bengio, df=49',
                   comparisons=pairs.to_dict(orient='records'))
     (group/'reports/estatistica-e5.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
-    print(f'[estatistica] Friedman p={friedman.pvalue:.6g}; seis pares; tres figuras; teste reservado fechado')
+    print('[estatistica] seis pares: t corrigido + Holm e ICs simultaneos aproximados; nenhum vencedor selecionado; teste reservado fechado')
     return result
 
 

@@ -1,5 +1,10 @@
 {
-  "source_sha256": "99a8514a71daa11133f6904dbe504ef72bcdd4e2981a69735ab0b0b26b8c4da0",
+  "source_sha256_lf": "99a8514a71daa11133f6904dbe504ef72bcdd4e2981a69735ab0b0b26b8c4da0",
+  "analysis_source_sha256_lf": "c0c925f9e4fa7174e6265ffc3fb3923b40d584ece898c372cf17a18c7f6e9660",
+  "primary_method": "t pareado bilateral com variancia corrigida Nadeau-Bengio e Holm; aproximado",
+  "exploratory_methods": "Friedman e Wilcoxon-Holm nao corrigem dependencia; sem uso confirmatorio",
+  "model_selected": false,
+  "scientific_log_verified": true,
   "experiment_id": "99dfc6e8fbc747c0b8242b9c32585e95",
   "n_folds": 50,
   "friedman_statistic": 107.832,

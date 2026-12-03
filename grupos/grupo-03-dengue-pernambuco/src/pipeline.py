@@ -2,6 +2,7 @@
 from pathlib import Path
 from datetime import datetime, timezone
 import argparse
+import copy
 import hashlib
 import importlib.metadata
 import json
@@ -142,7 +143,11 @@ def main(argv=None):
                         config_path=config_path)
     if args.etapa == "modelagem" or (args.etapa is None and cfg["escopo"]["treinamento_modelos"]):
         from src.evaluation.modeling import run_modeling
-        run_modeling(cfg, RAIZ, processed_dir=args.processed_dir,
+        # E5 reutiliza o contrato cientifico E4 sem mudar fontes/assinatura.
+        modeling_cfg = copy.deepcopy(cfg)
+        if modeling_cfg["escopo"]["entrega"] == "E5":
+            modeling_cfg["escopo"]["entrega"] = "E4"
+        run_modeling(modeling_cfg, RAIZ, processed_dir=args.processed_dir,
                      output_root=args.output_root, new_experiment=args.novo_experimento)
     if args.etapa == "estatistica" or (args.etapa is None and cfg["escopo"]["entrega"] == "E5"):
         from src.evaluation.statistics import run_statistics

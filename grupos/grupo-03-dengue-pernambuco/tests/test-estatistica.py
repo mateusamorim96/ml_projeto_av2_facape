@@ -5,7 +5,7 @@ import unittest
 import numpy as np
 import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.evaluation.statistics import ROOT, validate, holm
+from src.evaluation.statistics import ROOT, validate, holm, verify_run_log
 
 
 class StatisticsTests(unittest.TestCase):
@@ -27,6 +27,31 @@ class StatisticsTests(unittest.TestCase):
         self.frame.loc[0, 'n_treino'] += 1
         with self.assertRaises(ValueError):
             validate(self.frame)
+
+    def test_missing_experiment_identity_rejected(self):
+        self.frame.loc[0, "experiment_id"] = None
+        with self.assertRaises(ValueError):
+            validate(self.frame)
+
+    def test_wrong_positive_counts_rejected(self):
+        self.frame.loc[0, "fn"] += 1
+        self.frame.loc[0, "tn"] -= 1
+        with self.assertRaises(ValueError):
+            validate(self.frame)
+
+    def test_negative_confusion_counts_rejected(self):
+        self.frame.loc[0, "tp"] = -1
+        self.frame.loc[0, "fn"] += 1
+        with self.assertRaises(ValueError):
+            validate(self.frame)
+
+    def test_manual_metric_edit_rejected_against_log(self):
+        self.frame.loc[0, "ap_validacao"] += 0.001
+        with self.assertRaises(ValueError):
+            verify_run_log(self.frame, ROOT)
+
+    def test_published_metrics_match_scientific_log(self):
+        verify_run_log(self.frame, ROOT)
 
     def test_holm_known_values(self):
         np.testing.assert_allclose(holm([0.04, 0.001, 0.03]), [0.06, 0.003, 0.06])

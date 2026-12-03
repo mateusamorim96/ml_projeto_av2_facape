@@ -111,7 +111,7 @@ Após instalar `requirements.txt` e preparar o cache externo com os comandos aci
 & $pyG03 -B tests/test-preparacao.py --processed-dir $processadosG03 --json reports/testes-preparacao-e4.json
 ~~~
 
-O comando sem `--etapa` executa preparação e modelagem. Para executar somente a preparação e a EDA, usar `--etapa preparacao`. O cache deve estar fora do repositório, como na E3. A configuração E4 habilita o treino e proíbe avaliação de teste.
+O comando sem `--etapa` executa preparação, modelagem e, na configuração E5, estatística. Para executar somente a preparação e a EDA, usar `--etapa preparacao`. O cache deve estar fora do repositório, como na E3. As configurações E4/E5 habilitam o treino e proíbem avaliação de teste.
 
 Checkpoints externos permitem retomar tarefas interrompidas sem duplicar linhas no log. A assinatura vincula fontes, dados, folds e configuração. Para repetir todos os ajustes como nova rodada, acrescentar `--novo-experimento`; isso preserva o histórico e acrescenta outra rodada ao CSV. Uma retomada não é uma reprodução independente. A rodada registrada levou aproximadamente 2.6 minutos de modelagem nesta máquina; o tempo depende do ambiente e do cache.
 
@@ -193,7 +193,7 @@ Os hashes dos fontes são calculados em UTF-8 com finais de linha normalizados e
 
 ## Comparação estatística — E5
 
-A comparação mantém os mesmos 50 folds externos da E4 (5 × 10). Friedman apresentou p = 3,213e-23; o pós-teste usa Wilcoxon bilateral com Holm nos seis pares. Como os folds são dependentes, também reportamos t pareado com variância corrigida e ICs simultâneos aproximados.
+A comparação mantém os mesmos 50 folds externos da E4 (5 × 10). A análise principal usa t pareado bilateral com variância corrigida de Nadeau–Bengio, Holm nos seis pares e ICs simultâneos aproximados. Friedman e Wilcoxon são análises exploratórias exigidas pelo roteiro: não corrigem a dependência dos folds e não sustentam sozinhos uma declaração de superioridade.
 
 A árvore tem a maior média, mas árvore − logística apresenta ΔAP = 0,000512904, IC simultâneo 95% [−0,001492041; 0,002517850] e p corrigido–Holm = 0,485133. Não há evidência suficiente de superioridade nem demonstração de equivalência ou utilidade clínica. A AP permanece baixa e a carga de alertas é elevada no limiar diagnóstico.
 
@@ -206,7 +206,7 @@ python -B -m src.pipeline --config configs/base.yaml --etapa estatistica
 python -B tests/test-estatistica.py
 ```
 
-Essa etapa usa apenas agregados publicados da E4; o teste temporal continua reservado. Três figuras geradas por script:
+Essa etapa confere os agregados publicados da E4 contra o log científico; o teste temporal continua reservado. Três figuras geradas por script:
 
 ![AP média e desvio](reports/figures/e5-01-comparacao-ap.png)
 ![Matrizes médias por fold](reports/figures/e5-02-matrizes.png)
@@ -214,4 +214,6 @@ Essa etapa usa apenas agregados publicados da E4; o teste temporal continua rese
 
 Uso de IA na E5: Codex (OpenAI) apoiou implementação, análise e documentação; verificação por execução sobre os agregados reais da E4, testes de pareamento e multiplicidade e validador oficial.
 
-Verificação E5: cinco testes estatísticos, nove de modelagem e oito de preparação aprovados. Evidências em `reports/testes-estatistica-e5.txt`, `reports/testes-modelagem-e5.json` e `reports/testes-preparacao-e5.json`. O validador E5 retornou APROVADO (`reports/validacao-e5.txt`), com o aviso já existente sobre digest do Docker.
+Verificação E5: dez testes estatísticos, nove de modelagem e oito de preparação aprovados. Evidências em `reports/testes-estatistica-e5.txt`, `reports/testes-modelagem-e5.json` e `reports/testes-preparacao-e5.json`. O validador E5 retornou APROVADO (`reports/validacao-e5.txt`), com o aviso já existente sobre digest do Docker.
+
+[Revisão de anti-padrões por entrega](docs/revisao-antipadroes.md): achados, correções, evidências e requisitos ainda futuros.

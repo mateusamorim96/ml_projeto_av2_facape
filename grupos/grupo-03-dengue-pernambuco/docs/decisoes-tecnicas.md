@@ -139,7 +139,7 @@ Reutilizamos a única rodada E4: quatro modelos, cinco folds externos por dez re
 | Situação | Método e decisão |
 | --- | --- |
 | Quatro modelos nos mesmos folds | Friedman global, seguido de Wilcoxon bilateral nos seis pares e Holm; segue o roteiro do curso, mas é exploratório devido à dependência dos folds. |
-| Sobreposição dos treinos da CV | Sensibilidade com t pareado de variância corrigida de Nadeau–Bengio, bilateral, 49 graus de liberdade e Holm nos seis pares. |
+| Sobreposição dos treinos da CV | Análise principal com t pareado de variância corrigida de Nadeau–Bengio, bilateral, 49 graus de liberdade e Holm nos seis pares. |
 | Magnitude e incerteza | Diferença média de AP (efeito principal, escala 0–1), dz descritivo e ICs simultâneos aproximados de 95% com Bonferroni nos seis pares. |
 | Vários datasets independentes | Não disponíveis; não interpretar folds como datasets independentes. |
 | McNemar no teste | Não aplicável: teste temporal permanece fechado. |
@@ -170,7 +170,7 @@ python -B -m src.pipeline --config configs/base.yaml --etapa estatistica
 python -B tests/test-estatistica.py
 ```
 
-A etapa estatística lê somente `reports/tables/metricas-folds-e4.csv`, exige uma única rodada completa e pareada e registra seu SHA-256. Não abre cache ou microdados. O pipeline completo também executa a E5 após preparação e modelagem; a etapa isolada permite reproduzir a análise dos agregados publicados sem acessar dados externos.
+A etapa estatística lê `reports/tables/metricas-folds-e4.csv`, confere a identidade em `reports/modelagem-e4.json` e compara AP de treino/validação e parâmetros de cada tarefa com `experiments/runs.csv`. Exige uma única rodada completa e pareada e registra hashes SHA-256 com LF dos agregados e do código de análise. Não abre cache ou microdados. O pipeline completo também executa a E5 após preparação e modelagem; a etapa isolada permite reproduzir a análise dos agregados publicados sem acessar dados externos.
 
 - [Relatório com p-valores, efeitos e ICs](../reports/estatistica-e5.json).
 - [Seis comparações pareadas](../reports/tables/comparacoes-pareadas-e5.csv).
@@ -181,3 +181,5 @@ A etapa estatística lê somente `reports/tables/metricas-folds-e4.csv`, exige u
 - [Diferenças e ICs simultâneos](../reports/figures/e5-03-diferencas.png).
 
 Referência da correção: [exemplo oficial do scikit-learn sobre comparação estatística](https://scikit-learn.org/stable/auto_examples/model_selection/plot_grid_search_stats.html). O exemplo mostra a correção de variância; aqui usamos testes bilaterais, multiplicidade e ICs simultâneos. A escolha foi registrada após os resultados E4, como análise exploratória, sem alegação de pré-registro.
+
+A revisão posterior da E5 tornou o t corrigido a análise principal. Os resultados numéricos não mudaram; Friedman/Wilcoxon continuam exploratórios. Isso não remove a dependência do desenho nem transforma a aproximação em prova confirmatória. Não foi aberto o teste para tentar obter significância.
