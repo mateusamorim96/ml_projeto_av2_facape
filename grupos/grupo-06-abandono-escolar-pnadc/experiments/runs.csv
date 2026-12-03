@@ -1,0 +1,97 @@
+timestamp,modelo,familia,hiperparametros,seed,metrica,valor_treino,valor_validacao,desvio,commit,observacao
+2026-11-30T15:10:55+00:00,baseline_majoritaria,trivial,{},42,f1_macro,0.09404,0.09411,,fcd1fd1,cv-externa fold=0 rep=0
+2026-11-30T15:10:55+00:00,baseline_majoritaria,trivial,{},42,f1_macro,0.09335,0.09498,,fcd1fd1,cv-externa fold=1 rep=0
+2026-11-30T15:10:55+00:00,baseline_majoritaria,trivial,{},42,f1_macro,0.0937,0.09294,,fcd1fd1,cv-externa fold=2 rep=0
+2026-11-30T15:10:55+00:00,baseline_majoritaria,trivial,{},42,f1_macro,0.0949,0.09347,,fcd1fd1,cv-externa fold=3 rep=0
+2026-11-30T15:10:55+00:00,baseline_majoritaria,trivial,{},42,f1_macro,0.09301,0.09434,,fcd1fd1,cv-externa fold=4 rep=0
+2026-11-30T15:10:55+00:00,baseline_majoritaria,trivial,{},42,f1_macro,0.09315,0.09375,,fcd1fd1,cv-externa fold=5 rep=1
+2026-11-30T15:10:55+00:00,baseline_majoritaria,trivial,{},42,f1_macro,0.09493,0.09377,,fcd1fd1,cv-externa fold=6 rep=1
+2026-11-30T15:10:55+00:00,baseline_majoritaria,trivial,{},42,f1_macro,0.09315,0.0949,,fcd1fd1,cv-externa fold=7 rep=1
+2026-11-30T15:10:55+00:00,baseline_majoritaria,trivial,{},42,f1_macro,0.09425,0.09339,,fcd1fd1,cv-externa fold=8 rep=1
+2026-11-30T15:10:55+00:00,baseline_majoritaria,trivial,{},42,f1_macro,0.09435,0.09403,,fcd1fd1,cv-externa fold=9 rep=1
+2026-11-30T15:10:55+00:00,baseline_majoritaria,trivial,{},42,f1_macro,0.09531,0.0952,,fcd1fd1,cv-externa fold=10 rep=2
+2026-11-30T15:10:55+00:00,baseline_majoritaria,trivial,{},42,f1_macro,0.09384,0.0929,,fcd1fd1,cv-externa fold=11 rep=2
+2026-11-30T15:10:55+00:00,baseline_majoritaria,trivial,{},42,f1_macro,0.09666,0.09477,,fcd1fd1,cv-externa fold=12 rep=2
+2026-11-30T15:10:55+00:00,baseline_majoritaria,trivial,{},42,f1_macro,0.09442,0.09327,,fcd1fd1,cv-externa fold=13 rep=2
+2026-11-30T15:10:55+00:00,baseline_majoritaria,trivial,{},42,f1_macro,0.09387,0.09369,,fcd1fd1,cv-externa fold=14 rep=2
+2026-11-30T15:10:55+00:00,baseline_estratificada,trivial,{},42,f1_macro,0.16545,0.1682,,fcd1fd1,cv-externa fold=0 rep=0
+2026-11-30T15:10:55+00:00,baseline_estratificada,trivial,{},42,f1_macro,0.17279,0.16392,,fcd1fd1,cv-externa fold=1 rep=0
+2026-11-30T15:10:55+00:00,baseline_estratificada,trivial,{},42,f1_macro,0.17026,0.17405,,fcd1fd1,cv-externa fold=2 rep=0
+2026-11-30T15:10:55+00:00,baseline_estratificada,trivial,{},42,f1_macro,0.16171,0.16352,,fcd1fd1,cv-externa fold=3 rep=0
+2026-11-30T15:10:55+00:00,baseline_estratificada,trivial,{},42,f1_macro,0.16108,0.16969,,fcd1fd1,cv-externa fold=4 rep=0
+2026-11-30T15:10:55+00:00,baseline_estratificada,trivial,{},42,f1_macro,0.16039,0.16652,,fcd1fd1,cv-externa fold=5 rep=1
+2026-11-30T15:10:55+00:00,baseline_estratificada,trivial,{},42,f1_macro,0.16984,0.17418,,fcd1fd1,cv-externa fold=6 rep=1
+2026-11-30T15:10:55+00:00,baseline_estratificada,trivial,{},42,f1_macro,0.16171,0.16515,,fcd1fd1,cv-externa fold=7 rep=1
+2026-11-30T15:10:55+00:00,baseline_estratificada,trivial,{},42,f1_macro,0.16783,0.16459,,fcd1fd1,cv-externa fold=8 rep=1
+2026-11-30T15:10:55+00:00,baseline_estratificada,trivial,{},42,f1_macro,0.16961,0.16048,,fcd1fd1,cv-externa fold=9 rep=1
+2026-11-30T15:10:55+00:00,baseline_estratificada,trivial,{},42,f1_macro,0.16247,0.16159,,fcd1fd1,cv-externa fold=10 rep=2
+2026-11-30T15:10:55+00:00,baseline_estratificada,trivial,{},42,f1_macro,0.16306,0.16571,,fcd1fd1,cv-externa fold=11 rep=2
+2026-11-30T15:10:55+00:00,baseline_estratificada,trivial,{},42,f1_macro,0.16579,0.17079,,fcd1fd1,cv-externa fold=12 rep=2
+2026-11-30T15:10:55+00:00,baseline_estratificada,trivial,{},42,f1_macro,0.16349,0.16126,,fcd1fd1,cv-externa fold=13 rep=2
+2026-11-30T15:10:55+00:00,baseline_estratificada,trivial,{},42,f1_macro,0.16978,0.16315,,fcd1fd1,cv-externa fold=14 rep=2
+2026-11-30T15:10:55+00:00,regressao_logistica,linear,"{""C"": 1.0}",42,f1_macro,0.27157,0.26721,,fcd1fd1,cv-externa fold=0 rep=0
+2026-11-30T15:10:55+00:00,regressao_logistica,linear,"{""C"": 0.1}",42,f1_macro,0.26433,0.26155,,fcd1fd1,cv-externa fold=1 rep=0
+2026-11-30T15:10:55+00:00,regressao_logistica,linear,"{""C"": 0.1}",42,f1_macro,0.27593,0.26526,,fcd1fd1,cv-externa fold=2 rep=0
+2026-11-30T15:10:55+00:00,regressao_logistica,linear,"{""C"": 1.0}",42,f1_macro,0.27676,0.26981,,fcd1fd1,cv-externa fold=3 rep=0
+2026-11-30T15:10:55+00:00,regressao_logistica,linear,"{""C"": 0.1}",42,f1_macro,0.27281,0.27013,,fcd1fd1,cv-externa fold=4 rep=0
+2026-11-30T15:10:55+00:00,regressao_logistica,linear,"{""C"": 1.0}",42,f1_macro,0.26125,0.27153,,fcd1fd1,cv-externa fold=5 rep=1
+2026-11-30T15:10:55+00:00,regressao_logistica,linear,"{""C"": 10.0}",42,f1_macro,0.26777,0.26675,,fcd1fd1,cv-externa fold=6 rep=1
+2026-11-30T15:10:55+00:00,regressao_logistica,linear,"{""C"": 0.01}",42,f1_macro,0.26729,0.26039,,fcd1fd1,cv-externa fold=7 rep=1
+2026-11-30T15:10:55+00:00,regressao_logistica,linear,"{""C"": 0.1}",42,f1_macro,0.2729,0.27088,,fcd1fd1,cv-externa fold=8 rep=1
+2026-11-30T15:10:55+00:00,regressao_logistica,linear,"{""C"": 1.0}",42,f1_macro,0.26239,0.26624,,fcd1fd1,cv-externa fold=9 rep=1
+2026-11-30T15:10:55+00:00,regressao_logistica,linear,"{""C"": 0.01}",42,f1_macro,0.27287,0.26683,,fcd1fd1,cv-externa fold=10 rep=2
+2026-11-30T15:10:55+00:00,regressao_logistica,linear,"{""C"": 10.0}",42,f1_macro,0.27048,0.26396,,fcd1fd1,cv-externa fold=11 rep=2
+2026-11-30T15:10:55+00:00,regressao_logistica,linear,"{""C"": 1.0}",42,f1_macro,0.26541,0.27219,,fcd1fd1,cv-externa fold=12 rep=2
+2026-11-30T15:10:55+00:00,regressao_logistica,linear,"{""C"": 0.01}",42,f1_macro,0.25842,0.25795,,fcd1fd1,cv-externa fold=13 rep=2
+2026-11-30T15:10:55+00:00,regressao_logistica,linear,"{""C"": 0.01}",42,f1_macro,0.25808,0.26912,,fcd1fd1,cv-externa fold=14 rep=2
+2026-11-30T15:10:55+00:00,knn,distancia,"{""n_neighbors"": 25}",42,f1_macro,0.28941,0.24097,,fcd1fd1,cv-externa fold=0 rep=0
+2026-11-30T15:10:55+00:00,knn,distancia,"{""n_neighbors"": 25}",42,f1_macro,0.29584,0.23361,,fcd1fd1,cv-externa fold=1 rep=0
+2026-11-30T15:10:55+00:00,knn,distancia,"{""n_neighbors"": 25}",42,f1_macro,0.30351,0.23325,,fcd1fd1,cv-externa fold=2 rep=0
+2026-11-30T15:10:55+00:00,knn,distancia,"{""n_neighbors"": 25}",42,f1_macro,0.29801,0.23942,,fcd1fd1,cv-externa fold=3 rep=0
+2026-11-30T15:10:55+00:00,knn,distancia,"{""n_neighbors"": 25}",42,f1_macro,0.29452,0.23601,,fcd1fd1,cv-externa fold=4 rep=0
+2026-11-30T15:10:55+00:00,knn,distancia,"{""n_neighbors"": 25}",42,f1_macro,0.29265,0.24131,,fcd1fd1,cv-externa fold=5 rep=1
+2026-11-30T15:10:55+00:00,knn,distancia,"{""n_neighbors"": 25}",42,f1_macro,0.30005,0.22859,,fcd1fd1,cv-externa fold=6 rep=1
+2026-11-30T15:10:55+00:00,knn,distancia,"{""n_neighbors"": 25}",42,f1_macro,0.30297,0.23554,,fcd1fd1,cv-externa fold=7 rep=1
+2026-11-30T15:10:55+00:00,knn,distancia,"{""n_neighbors"": 25}",42,f1_macro,0.29978,0.23871,,fcd1fd1,cv-externa fold=8 rep=1
+2026-11-30T15:10:55+00:00,knn,distancia,"{""n_neighbors"": 25}",42,f1_macro,0.28279,0.24031,,fcd1fd1,cv-externa fold=9 rep=1
+2026-11-30T15:10:55+00:00,knn,distancia,"{""n_neighbors"": 25}",42,f1_macro,0.29113,0.23885,,fcd1fd1,cv-externa fold=10 rep=2
+2026-11-30T15:10:55+00:00,knn,distancia,"{""n_neighbors"": 25}",42,f1_macro,0.2916,0.23303,,fcd1fd1,cv-externa fold=11 rep=2
+2026-11-30T15:10:55+00:00,knn,distancia,"{""n_neighbors"": 25}",42,f1_macro,0.29201,0.23789,,fcd1fd1,cv-externa fold=12 rep=2
+2026-11-30T15:10:55+00:00,knn,distancia,"{""n_neighbors"": 25}",42,f1_macro,0.30295,0.24457,,fcd1fd1,cv-externa fold=13 rep=2
+2026-11-30T15:10:55+00:00,knn,distancia,"{""n_neighbors"": 25}",42,f1_macro,0.29242,0.22578,,fcd1fd1,cv-externa fold=14 rep=2
+2026-11-30T15:10:55+00:00,random_forest,ensemble-bagging,"{""max_depth"": 16, ""min_samples_leaf"": 5}",42,f1_macro,0.46706,0.26293,,fcd1fd1,cv-externa fold=0 rep=0
+2026-11-30T15:10:55+00:00,random_forest,ensemble-bagging,"{""max_depth"": 16, ""min_samples_leaf"": 5}",42,f1_macro,0.4686,0.25771,,fcd1fd1,cv-externa fold=1 rep=0
+2026-11-30T15:10:55+00:00,random_forest,ensemble-bagging,"{""max_depth"": 16, ""min_samples_leaf"": 25}",42,f1_macro,0.32409,0.26391,,fcd1fd1,cv-externa fold=2 rep=0
+2026-11-30T15:10:55+00:00,random_forest,ensemble-bagging,"{""max_depth"": 8, ""min_samples_leaf"": 5}",42,f1_macro,0.30248,0.26476,,fcd1fd1,cv-externa fold=3 rep=0
+2026-11-30T15:10:55+00:00,random_forest,ensemble-bagging,"{""max_depth"": 8, ""min_samples_leaf"": 5}",42,f1_macro,0.28377,0.25523,,fcd1fd1,cv-externa fold=4 rep=0
+2026-11-30T15:10:55+00:00,random_forest,ensemble-bagging,"{""max_depth"": 16, ""min_samples_leaf"": 5}",42,f1_macro,0.45298,0.25982,,fcd1fd1,cv-externa fold=5 rep=1
+2026-11-30T15:10:55+00:00,random_forest,ensemble-bagging,"{""max_depth"": 16, ""min_samples_leaf"": 25}",42,f1_macro,0.32097,0.26306,,fcd1fd1,cv-externa fold=6 rep=1
+2026-11-30T15:10:55+00:00,random_forest,ensemble-bagging,"{""max_depth"": 16, ""min_samples_leaf"": 5}",42,f1_macro,0.46184,0.25695,,fcd1fd1,cv-externa fold=7 rep=1
+2026-11-30T15:10:55+00:00,random_forest,ensemble-bagging,"{""max_depth"": 16, ""min_samples_leaf"": 25}",42,f1_macro,0.3169,0.26483,,fcd1fd1,cv-externa fold=8 rep=1
+2026-11-30T15:10:55+00:00,random_forest,ensemble-bagging,"{""max_depth"": 16, ""min_samples_leaf"": 25}",42,f1_macro,0.31523,0.259,,fcd1fd1,cv-externa fold=9 rep=1
+2026-11-30T15:10:55+00:00,random_forest,ensemble-bagging,"{""max_depth"": 16, ""min_samples_leaf"": 5}",42,f1_macro,0.45664,0.26407,,fcd1fd1,cv-externa fold=10 rep=2
+2026-11-30T15:10:55+00:00,random_forest,ensemble-bagging,"{""max_depth"": 16, ""min_samples_leaf"": 5}",42,f1_macro,0.45482,0.25896,,fcd1fd1,cv-externa fold=11 rep=2
+2026-11-30T15:10:55+00:00,random_forest,ensemble-bagging,"{""max_depth"": 16, ""min_samples_leaf"": 25}",42,f1_macro,0.30959,0.26405,,fcd1fd1,cv-externa fold=12 rep=2
+2026-11-30T15:10:55+00:00,random_forest,ensemble-bagging,"{""max_depth"": 16, ""min_samples_leaf"": 5}",42,f1_macro,0.4595,0.25983,,fcd1fd1,cv-externa fold=13 rep=2
+2026-11-30T15:10:55+00:00,random_forest,ensemble-bagging,"{""max_depth"": 8, ""min_samples_leaf"": 5}",42,f1_macro,0.28755,0.26414,,fcd1fd1,cv-externa fold=14 rep=2
+2026-11-30T15:10:55+00:00,hist_gradient_boosting,ensemble-boosting,"{""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",42,f1_macro,0.34203,0.26254,,fcd1fd1,cv-externa fold=0 rep=0
+2026-11-30T15:10:55+00:00,hist_gradient_boosting,ensemble-boosting,"{""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",42,f1_macro,0.34289,0.26308,,fcd1fd1,cv-externa fold=1 rep=0
+2026-11-30T15:10:55+00:00,hist_gradient_boosting,ensemble-boosting,"{""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",42,f1_macro,0.34108,0.27796,,fcd1fd1,cv-externa fold=2 rep=0
+2026-11-30T15:10:55+00:00,hist_gradient_boosting,ensemble-boosting,"{""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",42,f1_macro,0.3461,0.27333,,fcd1fd1,cv-externa fold=3 rep=0
+2026-11-30T15:10:55+00:00,hist_gradient_boosting,ensemble-boosting,"{""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",42,f1_macro,0.34287,0.27203,,fcd1fd1,cv-externa fold=4 rep=0
+2026-11-30T15:10:55+00:00,hist_gradient_boosting,ensemble-boosting,"{""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",42,f1_macro,0.33409,0.26724,,fcd1fd1,cv-externa fold=5 rep=1
+2026-11-30T15:10:55+00:00,hist_gradient_boosting,ensemble-boosting,"{""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",42,f1_macro,0.34511,0.26714,,fcd1fd1,cv-externa fold=6 rep=1
+2026-11-30T15:10:55+00:00,hist_gradient_boosting,ensemble-boosting,"{""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",42,f1_macro,0.34004,0.26441,,fcd1fd1,cv-externa fold=7 rep=1
+2026-11-30T15:10:55+00:00,hist_gradient_boosting,ensemble-boosting,"{""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",42,f1_macro,0.33734,0.27164,,fcd1fd1,cv-externa fold=8 rep=1
+2026-11-30T15:10:55+00:00,hist_gradient_boosting,ensemble-boosting,"{""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",42,f1_macro,0.36622,0.26979,,fcd1fd1,cv-externa fold=9 rep=1
+2026-11-30T15:10:55+00:00,hist_gradient_boosting,ensemble-boosting,"{""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",42,f1_macro,0.33801,0.27051,,fcd1fd1,cv-externa fold=10 rep=2
+2026-11-30T15:10:55+00:00,hist_gradient_boosting,ensemble-boosting,"{""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",42,f1_macro,0.32867,0.26261,,fcd1fd1,cv-externa fold=11 rep=2
+2026-11-30T15:10:55+00:00,hist_gradient_boosting,ensemble-boosting,"{""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",42,f1_macro,0.37863,0.27014,,fcd1fd1,cv-externa fold=12 rep=2
+2026-11-30T15:10:55+00:00,hist_gradient_boosting,ensemble-boosting,"{""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",42,f1_macro,0.32009,0.26042,,fcd1fd1,cv-externa fold=13 rep=2
+2026-11-30T15:10:55+00:00,hist_gradient_boosting,ensemble-boosting,"{""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",42,f1_macro,0.33591,0.27169,,fcd1fd1,cv-externa fold=14 rep=2
+2026-11-30T15:10:55+00:00,baseline_majoritaria,trivial,{},42,f1_macro,0.09397,0.09397,0.00074,fcd1fd1,resumo cv 15 folds; teste=0.09530
+2026-11-30T15:10:55+00:00,baseline_estratificada,trivial,{},42,f1_macro,0.16773,0.16619,0.00436,fcd1fd1,resumo cv 15 folds; teste=0.16635
+2026-11-30T15:10:55+00:00,regressao_logistica,linear,"{""C"": 0.01}",42,f1_macro,0.26853,0.26665,0.00424,fcd1fd1,resumo cv 15 folds; teste=0.26865
+2026-11-30T15:10:55+00:00,knn,distancia,"{""n_neighbors"": 25}",42,f1_macro,0.29731,0.23652,0.00502,fcd1fd1,resumo cv 15 folds; teste=0.23256
+2026-11-30T15:10:55+00:00,random_forest,ensemble-bagging,"{""max_depth"": 16, ""min_samples_leaf"": 5}",42,f1_macro,0.45011,0.26128,0.00321,fcd1fd1,resumo cv 15 folds; teste=0.26246
+2026-11-30T15:10:55+00:00,hist_gradient_boosting,ensemble-boosting,"{""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",42,f1_macro,0.32725,0.2683,0.00491,fcd1fd1,resumo cv 15 folds; teste=0.27254

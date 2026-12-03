@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\caption{F1-macro (métrica primária) por modelo: validação cruzada aninhada 5$\times$3 agrupada por domicílio (IC 95\% com correção de Nadeau--Bengio) e conjunto de teste tocado uma única vez (IC por bootstrap com 10000 reamostragens). Ganho relativo ao baseline majoritário na CV.}
+\label{tab:modelos}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llp{3.2cm}p{2.6cm}cccc}
+\toprule
+\textbf{Modelo} & \textbf{Família} & \textbf{Grade testada} & \textbf{Escolhido} & \textbf{F1 CV (média $\pm$ dp)} & \textbf{IC 95\% CV} & \textbf{F1 teste [IC 95\%]} & \textbf{Ganho vs. majoritária} \\
+\midrule
+Hist. Gradient Boosting & ensemble-boosting & learning rate=[0.05, 0.1]; max leaf nodes=[15, 31] & learning rate=0.05; max leaf nodes=15 & 0,268 $\pm$ 0,005 & [0,262; 0,274] & 0,273 [0,264; 0,281] & 186\% \\
+Regressão logística & linear & C=[0.01, 0.1, 1.0, 10.0] & C=0.01 & 0,267 $\pm$ 0,004 & [0,262; 0,272] & 0,269 [0,260; 0,277] & 184\% \\
+Random Forest & ensemble-bagging & max depth=[8, 16]; min samples leaf=[5, 25] & max depth=16; min samples leaf=5 & 0,261 $\pm$ 0,003 & [0,257; 0,265] & 0,262 [0,254; 0,271] & 178\% \\
+k-NN & distancia & n neighbors=[25, 75, 150] & n neighbors=25 & 0,237 $\pm$ 0,005 & [0,230; 0,243] & 0,233 [0,224; 0,241] & 152\% \\
+Baseline (sorteio estratificado) & trivial & -- & -- & 0,166 $\pm$ 0,004 & [0,161; 0,171] & 0,166 [0,160; 0,173] & 77\% \\
+Baseline (classe majoritária) & trivial & -- & -- & 0,094 $\pm$ 0,001 & [0,093; 0,095] & 0,095 [0,094; 0,097] & 0\% \\
+\bottomrule
+\end{tabular}}
+\end{table}

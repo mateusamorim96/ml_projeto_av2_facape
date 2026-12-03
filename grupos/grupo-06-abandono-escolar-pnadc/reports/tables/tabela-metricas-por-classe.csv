@@ -1,0 +1,7 @@
+Motivo,Precisão,Recall,F1,Suporte (teste)
+Precisava trabalhar,"0,584","0,513","0,546",4689
+Sem interesse,"0,332","0,154","0,211",2996
+Gravidez,"0,256","0,654","0,368",1130
+Afazeres/cuidado,"0,139","0,385","0,204",524
+Acesso/financeiro,"0,104","0,255","0,147",471
+Outros,"0,251","0,093","0,136",1902

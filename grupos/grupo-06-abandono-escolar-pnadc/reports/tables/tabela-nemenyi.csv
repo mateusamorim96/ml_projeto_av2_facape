@@ -1,0 +1,16 @@
+modelo_a,modelo_b,dif_rank,p_nemenyi
+baseline_majoritaria,baseline_estratificada,1.0,0.687443442146223
+baseline_majoritaria,regressao_logistica,4.2,1.1743940153685628e-08
+baseline_majoritaria,knn,2.0,0.03997949451289018
+baseline_majoritaria,random_forest,3.1333333333333333,6.60024351313293e-05
+baseline_majoritaria,hist_gradient_boosting,4.666666666666667,1.2619250089329626e-10
+baseline_estratificada,regressao_logistica,3.2,4.1320900792340964e-05
+baseline_estratificada,knn,1.0,0.687443442146223
+baseline_estratificada,random_forest,2.1333333333333333,0.02211055223598324
+baseline_estratificada,hist_gradient_boosting,3.666666666666667,1.1911343742454505e-06
+regressao_logistica,knn,-2.2,0.016163618777570332
+regressao_logistica,random_forest,-1.0666666666666667,0.6241251794828451
+regressao_logistica,hist_gradient_boosting,0.4666666666666668,0.983858408735029
+knn,random_forest,1.1333333333333333,0.5591056968582043
+knn,hist_gradient_boosting,2.666666666666667,0.0013291459723335786
+random_forest,hist_gradient_boosting,1.5333333333333334,0.21739024376279092

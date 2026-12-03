@@ -1,0 +1,43 @@
+# Regras locais do grupo G06 (complementam o .gitignore da raiz)
+
+# dados e artefatos gerados
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# arquivos grandes (> 20 MB nunca vão para o Git)
+*.zip
+
+# modelos serializados
+*.pkl
+*.joblib
+*.onnx
+*.pt
+*.h5
+
+# experimentos locais
+mlruns/
+notebooks/.ipynb_checkpoints/
+.pytest_cache/
+__pycache__/
+.venv/
+
+# LaTeX (auxiliares; o PDF final pode ser versionado)
+article/*.aux
+article/*.bbl
+article/*.blg
+article/*.log
+article/*.out
+article/*.toc
+article/*.fls
+article/*.fdb_latexmk
+slides/*.aux
+slides/*.log
+slides/*.nav
+slides/*.out
+slides/*.snm
+slides/*.toc
+slides/*.vrb
+slides/*.fls
+slides/*.fdb_latexmk

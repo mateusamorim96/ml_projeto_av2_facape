@@ -1,0 +1,30 @@
+# Comando único: `docker compose run --rm pipeline`
+# Artigo e slides em PDF (após o pipeline): `docker compose run --rm documentos`
+services:
+  pipeline:
+    build:
+      context: .
+      args:
+        GIT_COMMIT: ${GIT_COMMIT:-sem-git}
+    image: grupo-06:local
+    environment:
+      SEED: "42"
+      PYTHONHASHSEED: "42"
+      MPLBACKEND: "Agg"
+    volumes:
+      # data/ fica fora da imagem: o download grava em data/raw (não versionado)
+      - ./data:/app/data
+      - ./reports:/app/reports
+      - ./experiments:/app/experiments
+      - ./README.md:/app/README.md
+    command: ["python", "-m", "src.pipeline", "--config", "configs/base.yaml"]
+
+  documentos:
+    build:
+      context: .
+      dockerfile: docker/latex.dockerfile
+    image: grupo-06-latex:local
+    working_dir: /doc
+    volumes:
+      - ./:/doc
+    command: ["make", "documentos"]

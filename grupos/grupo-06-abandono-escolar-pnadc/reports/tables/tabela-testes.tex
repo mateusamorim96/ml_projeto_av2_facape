@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+\centering
+\caption{Comparações pareadas do campeão da CV contra os demais (15 folds idênticos). H0: mediana das diferenças de F1-macro igual a zero. Holm corrige as 15 comparações; t-NB = t pareado corrigido de Nadeau--Bengio. Teste global de Friedman: $\chi^2$ = 71,7, p $<$ 0,001. Decisão: rejeita H0 só se Wilcoxon-Holm \emph{e} t-NB-Holm < 0,05.}
+\label{tab:testes}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Comparação} & \textbf{Dif. F1 [IC 95\%]} & \textbf{p Wilcoxon (Holm)} & \textbf{p t-NB (Holm)} & \textbf{Cliff $\delta$} & \textbf{Decisão} \\
+\midrule
+Hist. Gradient Boosting vs. Baseline (classe majoritária) & 0,174 [0,168; 0,180] & $<$ 0,001 & $<$ 0,001 & 1,00 (grande) & rejeita H0 \\
+Hist. Gradient Boosting vs. Baseline (sorteio estratificado) & 0,102 [0,095; 0,109] & $<$ 0,001 & $<$ 0,001 & 1,00 (grande) & rejeita H0 \\
+Hist. Gradient Boosting vs. Regressão logística & 0,002 [-0,003; 0,007] & 0,188 & 0,491 & 0,23 (pequeno) & não rejeita H0 \\
+Hist. Gradient Boosting vs. k-NN & 0,032 [0,022; 0,041] & $<$ 0,001 & $<$ 0,001 & 1,00 (grande) & rejeita H0 \\
+Hist. Gradient Boosting vs. Random Forest & 0,007 [0,002; 0,012] & $<$ 0,001 & 0,044 & 0,72 (grande) & rejeita H0 \\
+\bottomrule
+\end{tabular}}
+\end{table}
