@@ -1,4 +1,6 @@
-Matplotlib created a temporary cache directory at C:\Users\win10\AppData\Local\Temp\matplotlib-ivpwd_mf because the default path (C:\Users\win10\.matplotlib) is not a writable directory; it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
+Matplotlib created a temporary cache directory at C:\Users\win10\AppData\Local\Temp\matplotlib-v3z1mbvt because the default path (C:\Users\win10\.matplotlib) is not a writable directory; it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
+test_deduplicated_metrics_match_own_log (__main__.StatisticsTests.test_deduplicated_metrics_match_own_log) ... ok
+test_deduplicated_round_cannot_use_primary_log (__main__.StatisticsTests.test_deduplicated_round_cannot_use_primary_log) ... ok
 test_duplicate_rejected (__main__.StatisticsTests.test_duplicate_rejected) ... ok
 test_holm_known_values (__main__.StatisticsTests.test_holm_known_values) ... ok
 test_manual_metric_edit_rejected_against_log (__main__.StatisticsTests.test_manual_metric_edit_rejected_against_log) ... ok
@@ -11,6 +13,6 @@ test_published_metrics_match_scientific_log (__main__.StatisticsTests.test_publi
 test_wrong_positive_counts_rejected (__main__.StatisticsTests.test_wrong_positive_counts_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 10 tests in 14.395s
+Ran 12 tests in 14.734s
 
 OK

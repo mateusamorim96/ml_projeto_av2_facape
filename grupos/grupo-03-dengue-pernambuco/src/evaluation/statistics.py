@@ -51,9 +51,9 @@ def validate(frame):
     return frame.pivot(index=['repeticao', 'fold'], columns='modelo', values='ap_validacao')[MODELS]
 
 
-def verify_run_log(frame, group):
+def verify_run_log(frame, group, log_name="experiments/runs.csv"):
     """Impede analisar tabela editada que diverge do log cientifico."""
-    log = pd.read_csv(group/'experiments/runs.csv')
+    log = pd.read_csv(group/log_name)
     identity = str(frame.experiment_id.iloc[0])
     records = {}
     for _, row in log.iterrows():
@@ -74,18 +74,21 @@ def verify_run_log(frame, group):
             raise ValueError('Parametros divergem do log cientifico')
 
 
-def run_statistics(group=ROOT):
-    source = group/'reports/tables/metricas-folds-e4.csv'
+def run_statistics(group=ROOT, deduplicacao=False):
+    suffix = '-deduplicacao' if deduplicacao else ''
+    source = group/('reports/tables/metricas-deduplicacao-e4.csv' if deduplicacao else 'reports/tables/metricas-folds-e4.csv')
+    evidence_name = 'reports/deduplicacao-e4.json' if deduplicacao else 'reports/modelagem-e4.json'
+    log_name = 'experiments/runs-deduplicacao.csv' if deduplicacao else 'experiments/runs.csv'
     frame = pd.read_csv(source)
-    evidence = json.loads((group/'reports/modelagem-e4.json').read_text('utf-8'))
+    evidence = json.loads((group/evidence_name).read_text('utf-8'))
     if set(frame.experiment_id) != {evidence['experiment_id']}:
         raise ValueError('Rodada difere da evidencia E4')
     scores = validate(frame)
-    verify_run_log(frame, group)
+    verify_run_log(frame, group, log_name)
     tables, figures = group/'reports/tables', group/'reports/figures'
     figures.mkdir(parents=True, exist_ok=True)
     summary = scores.agg(['mean', 'std']).T.rename(columns={'mean': 'ap_media', 'std': 'ap_desvio'})
-    summary.to_csv(tables/'comparacao-modelos-e5.csv')
+    summary.to_csv(tables/f'comparacao-modelos-e5{suffix}.csv')
     friedman = stats.friedmanchisquare(*(scores[m] for m in MODELS))
     ratio = float((frame.n_validacao / frame.n_treino).mean())
     rows = []
@@ -105,13 +108,13 @@ def run_statistics(group=ROOT):
     pairs = pd.DataFrame(rows)
     pairs['wilcoxon_p_holm'] = holm(pairs.wilcoxon_p)
     pairs['t_corrigido_p_holm'] = holm(pairs.t_corrigido_p)
-    pairs.to_csv(tables/'comparacoes-pareadas-e5.csv', index=False)
+    pairs.to_csv(tables/f'comparacoes-pareadas-e5{suffix}.csv', index=False)
     ranks = scores.rank(axis=1, ascending=False).mean()
-    ranks.to_csv(tables/'ranks-e5.csv', header=['rank_medio'])
+    ranks.to_csv(tables/f'ranks-e5{suffix}.csv', header=['rank_medio'])
     fig, ax = plt.subplots(figsize=(8, 4))
     ax.bar(summary.index, summary.ap_media, yerr=summary.ap_desvio, capsize=5)
     ax.set(ylabel='Average Precision', title='CV 5 × 10: média ± desvio (não é IC)')
-    fig.tight_layout(); fig.savefig(figures/'e5-01-comparacao-ap.png', dpi=160); plt.close(fig)
+    fig.tight_layout(); fig.savefig(figures/f'e5-01-comparacao-ap{suffix}.png', dpi=160); plt.close(fig)
     # Average counts per validation fold; never pool repeats as independent patients.
     fig, axes = plt.subplots(1, 4, figsize=(15, 4), layout='constrained')
     for ax, model in zip(axes, MODELS):
@@ -123,18 +126,19 @@ def run_statistics(group=ROOT):
         ax.set(title=model, xlabel='Predito (limiar 0,5)', ylabel='Real', xticks=[0, 1], yticks=[0, 1])
     fig.suptitle('Matrizes: contagens médias por fold; cores normalizadas por classe')
     fig.colorbar(heatmap, ax=list(axes), label='Proporção na classe real (0–1)', shrink=0.7)
-    fig.savefig(figures/'e5-02-matrizes.png', dpi=160); plt.close(fig)
+    fig.savefig(figures/f'e5-02-matrizes{suffix}.png', dpi=160); plt.close(fig)
     fig, ax = plt.subplots(figsize=(9, 5))
     ax.errorbar(pairs.delta_ap, np.arange(6), xerr=[pairs.delta_ap-pairs.ic_simultaneo_inferior, pairs.ic_simultaneo_superior-pairs.delta_ap], fmt='o', capsize=4)
     ax.axvline(0, color='grey', linestyle='--')
     ax.set(yticks=np.arange(6), yticklabels=pairs.modelo_a+' − '+pairs.modelo_b,
            xlabel='Diferença de AP', title='ICs simultâneos 95%: correção de variância + Bonferroni')
-    fig.tight_layout(); fig.savefig(figures/'e5-03-diferencas.png', dpi=160); plt.close(fig)
+    fig.tight_layout(); fig.savefig(figures/f'e5-03-diferencas{suffix}.png', dpi=160); plt.close(fig)
     result = dict(source_sha256_lf=text_sha256(source),
                   analysis_source_sha256_lf=text_sha256(Path(__file__)),
                   primary_method='t pareado bilateral com variancia corrigida Nadeau-Bengio e Holm; aproximado',
                   exploratory_methods='Friedman e Wilcoxon-Holm nao corrigem dependencia; sem uso confirmatorio',
                   model_selected=False,
+                  analysis_profile='uma linha por grupo canonico' if deduplicacao else 'coorte original',
                   scientific_log_verified=True,
                   experiment_id=str(frame.experiment_id.iloc[0]), n_folds=50,
                   friedman_statistic=float(friedman.statistic), friedman_p=float(friedman.pvalue),
@@ -142,10 +146,14 @@ def run_statistics(group=ROOT):
                   scope='exploratorio; folds dependentes; um dataset; teste temporal fechado',
                   intervals='simultaneos 95%, Bonferroni seis pares, variancia Nadeau-Bengio, df=49',
                   comparisons=pairs.to_dict(orient='records'))
-    (group/'reports/estatistica-e5.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
+    (group/f'reports/estatistica-e5{suffix}.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
     print('[estatistica] seis pares: t corrigido + Holm e ICs simultaneos aproximados; nenhum vencedor selecionado; teste reservado fechado')
     return result
 
 
 if __name__ == '__main__':
-    run_statistics()
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--deduplicacao', action='store_true')
+    args = parser.parse_args()
+    run_statistics(deduplicacao=args.deduplicacao)

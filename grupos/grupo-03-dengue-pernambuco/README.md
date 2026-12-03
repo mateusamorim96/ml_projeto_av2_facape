@@ -1,4 +1,4 @@
-# G03 — Triagem de risco de hospitalização por dengue em Pernambuco
+# G03 — Classificação retrospectiva de hospitalização registrada por dengue em Pernambuco
 
 Projeto AV2 de Machine Learning · FACAPE 2026.2 · **Entrega atual: E5 — Comparação estatística**.
 
@@ -20,7 +20,7 @@ A [proposta](docs/proposta.md) apresenta a pergunta, a decisão e os riscos. A [
 
 ## Decisão
 
-> “Se o modelo indicar risco de hospitalização acima de um limiar previamente definido na validação, a equipe de saúde poderá priorizar o caso para avaliação clínica e acompanhamento, conforme os protocolos vigentes.”
+> “Se a análise retrospectiva identificar desempenho sustentado acima das referências, a equipe do projeto proporá validação prospectiva com dados capturados na notificação; sem essa validação, não recomendará priorização clínica.”
 
 Falsos positivos podem aumentar a carga de acompanhamento; falsos negativos podem deixar de sinalizar casos posteriormente hospitalizados. O limiar será escolhido no desenvolvimento. Existem modelos avaliados retrospectivamente na E4; ainda não existe limiar clínico validado.
 
@@ -214,6 +214,85 @@ Essa etapa confere os agregados publicados da E4 contra o log científico; o tes
 
 Uso de IA na E5: Codex (OpenAI) apoiou implementação, análise e documentação; verificação por execução sobre os agregados reais da E4, testes de pareamento e multiplicidade e validador oficial.
 
-Verificação E5: dez testes estatísticos, nove de modelagem e oito de preparação aprovados. Evidências em `reports/testes-estatistica-e5.txt`, `reports/testes-modelagem-e5.json` e `reports/testes-preparacao-e5.json`. O validador E5 retornou APROVADO (`reports/validacao-e5.txt`), com o aviso já existente sobre digest do Docker.
+Verificação E5: doze testes estatísticos, nove de modelagem e oito de preparação aprovados. Evidências em `reports/testes-estatistica-e5.txt`, `reports/testes-modelagem-e5.json` e `reports/testes-preparacao-e5.json`. O validador E5 retornou APROVADO (`reports/validacao-e5.txt`), com o aviso já existente sobre digest do Docker.
 
 [Revisão de anti-padrões por entrega](docs/revisao-antipadroes.md): achados, correções, evidências e requisitos ainda futuros.
+
+
+## Reformulação temporal após a auditoria E2
+
+Esta decisão substitui a intenção inicial de triagem prospectiva da E1 e qualquer expressão anterior de disponibilidade presumida na origem. Ativa-se a contingência 4 da proposta: a fonte não contém histórico de versões por episódio que comprove o preenchimento dos atributos antes da hospitalização. Não é possível corrigir essa ausência de evidência inventando timestamps, removendo apenas campos clínicos ou tratando uma advertência como validação.
+
+**Pergunta ativa:** discriminar retrospectivamente hospitalização registrada com data posterior à notificação, na coorte elegível, a partir de atributos gerais da base consolidada. **Decisão ativa:** avaliar se há fundamento para propor coleta e validação prospectivas; não usar os escores para priorizar atendimento. A ação pertence à equipe do projeto, sem implantação com usuários reais, conforme o escopo do professor.
+
+Idade, sexo, gestação e intervalo desde sintomas são atributos retrospectivos, potencialmente sujeitos a correções tardias. Mês da notificação é derivado da data registrada e também não certifica um snapshot histórico. Hospitalização, internação, encerramento, evolução, classificação final e exames posteriores permanecem fora de X. Datas do desfecho servem exclusivamente à elegibilidade e auditoria. O corte temporal avalia transferência entre períodos de notificação no snapshot consolidado, não simulação de previsão em tempo real.
+
+**Critério de aceite:** todas as conclusões e figuras devem dizer avaliação retrospectiva; nenhum ganho de AP comprova antecipação clínica, redução de internações ou benefício assistencial. Uma aplicação de triagem exigiria nova base com coleta na origem, protocolo congelado e validação própria. Nenhuma avaliação do teste reservado é autorizada por esta reformulação.
+
+A unidade permanece episódio de notificação. Sem identificador individual, não se promete separação por pessoa. Cópias canônicas serão agrupadas; uma sensibilidade com uma linha por grupo canônico deve quantificar a influência das coincidências na preparação (E3), no desempenho (E4) e na interpretação estatística (E5), sem declarar essas linhas pacientes duplicados.
+
+
+## Sensibilidade à coincidência canônica — E3
+
+Foi executada preparação com uma linha por grupo canônico no desenvolvimento, preservando a atribuição dos grupos nos mesmos 50 folds. São 82.609 linhas originais e 82.553 representantes (56 excessos retirados), com os mesmos 116 positivos. Em cada treino externo, as medianas de idade e dias desde sintomas tiveram diferença máxima zero. Isso verifica a estabilidade dessas duas estatísticas, não a igualdade do encoding, dos classificadores ou da identidade das pessoas.
+
+Reprodução na pasta do grupo:
+
+```text
+python -B -m src.evaluation.sensitivity --processed-dir CAMINHO_DO_CACHE_PROCESSADO
+python -B tests/test-sensibilidade.py --processed-dir CAMINHO_DO_CACHE_PROCESSADO
+```
+
+O caminho é o mesmo cache externo documentado na reprodução E3. Evidências: `reports/sensibilidade-preparacao-e3.json`, `reports/tables/sensibilidade-preparacao-e3.csv` e `reports/testes-sensibilidade-e3.txt` (três testes aprovados). Apenas desenvolvimento; o teste reservado não é aberto. A sensibilidade de preparação E3 não avalia classificadores. Uma linha por coincidência não equivale a uma linha por paciente e não permite prometer ausência de pessoas repetidas.
+
+
+## Protocolo adicional de sensibilidade — E4
+
+A comparação principal não foi apagada nem usada para escolher uma política de deduplicação mais favorável. O cenário adicional mantém uma linha por `grupo_registro` no desenvolvimento e preserva a atribuição dos grupos aos mesmos 50 folds externos. Cada modelo é reajustado, incluindo preparação e busca em três folds internos, com as mesmas grades, sementes e métrica AP. A análise é exploratória e foi acrescentada após a rodada principal, para cumprir a verificação prevista na E2.
+
+Reprodução, na pasta do grupo e no mesmo ambiente de requirements.txt:
+
+```text
+python -B -m src.evaluation.dedup_modeling --processed-dir CAMINHO_DO_CACHE_PROCESSADO
+```
+
+São publicados um log científico separado (`experiments/runs-deduplicacao.csv`), métricas por fold (`reports/tables/metricas-deduplicacao-e4.csv`), comparação com a rodada original (`reports/tables/comparacao-deduplicacao-e4.csv`) e relatório (`reports/deduplicacao-e4.json`). Checkpoints individuais ficam no cache externo. A retomada confere escores, índices e assinaturas e não acrescenta tarefas duplicadas. Nenhuma avaliação do teste reservado ou afirmação de superioridade é autorizada por esta sensibilidade. A E5 deve repetir a interpretação estatística nos dois cenários, sem escolher o cenário pelo p-valor.
+
+
+### Resultado da sensibilidade E4
+
+Foram concluídas 200 avaliações adicionais reais: 50 por modelo, em 82.553 representantes canônicos e com os mesmos 116 positivos do desenvolvimento. A maior mudança absoluta da AP média entre os quatro modelos foi 0.000017179. Os resultados completos estão em [comparacao-deduplicacao-e4.csv](reports/tables/comparacao-deduplicacao-e4.csv), no README, e em `reports/deduplicacao-e4.json`. Essa mudança descreve sensibilidade à ponderação das coincidências observadas, não prova ausência de pessoas repetidas. A análise estatística dos dois cenários pertence à E5.
+
+
+## Sensibilidade estatística à deduplicação — E5
+
+A análise principal permanece a rodada original. O cenário adicional retira 56 excessos de coincidências canônicas, mantém os 116 positivos e os grupos nos mesmos 50 folds externos; as 200 avaliações são reais, com transformação e busca interna refeitas na E4. Não houve escolha da política de deduplicação pelo p-valor. Ambos os cenários ficam publicados, com logs e identificadores separados.
+
+A análise estatística repete Friedman, pós-testes Wilcoxon–Holm exploratórios e t pareado corrigido–Holm bilateral, com efeitos e ICs simultâneos aproximados de 95% para seis pares. A razão validação/treino é recalculada no cenário deduplicado. A dependência dos folds não desaparece; os resultados permanecem aproximados e relativos a um único dataset retrospectivo.
+
+Para árvore menos logística, após deduplicação: ΔAP = 0.000527143, IC simultâneo aproximado [-0.001459617; 0.002513904], p corrigido–Holm = 0.469139. No cenário original, p = 0.485133. A deduplicação não muda a conclusão de ausência de evidência suficiente de superioridade entre esses dois modelos; não demonstra equivalência, ausência de pessoas repetidas ou benefício clínico.
+
+Reprodução na pasta do grupo:
+
+```text
+python -B -m src.evaluation.statistics
+python -B -m src.evaluation.statistics --deduplicacao
+python -B tests/test-estatistica.py
+```
+
+As duas primeiras etapas conferem AP e parâmetros de cada tarefa com seu próprio log científico. O teste adicional rejeita a mistura de métricas deduplicadas com o log da rodada principal.
+
+Evidências do cenário adicional:
+
+- `reports/estatistica-e5-deduplicacao.json`.
+- `reports/tables/comparacao-modelos-e5-deduplicacao.csv`.
+- `reports/tables/comparacoes-pareadas-e5-deduplicacao.csv`.
+- `reports/figures/e5-01-comparacao-ap-deduplicacao.png`.
+- `reports/figures/e5-02-matrizes-deduplicacao.png`.
+- `reports/figures/e5-03-diferencas-deduplicacao.png`.
+
+Essa sensibilidade atende à verificação prevista na auditoria E2. O limite de identificação de pessoas e a ausência de snapshots na origem não podem ser eliminados por código. Por isso a pergunta e a decisão foram reformuladas para avaliação retrospectiva e planejamento de validação prospectiva, conforme a contingência da proposta; não há promessa de triagem ou priorização clínica.
+
+A sensibilidade tem três testes próprios adicionais em `reports/testes-sensibilidade-e5.txt`. A retomada E5 reutiliza os 200 checkpoints da rodada deduplicada E4 e verifica que não altera o log científico; não é uma reprodução independente do treinamento.
+
+[Correções metodológicas por entrega e parâmetros adotados](docs/correcoes-metodologicas.md).

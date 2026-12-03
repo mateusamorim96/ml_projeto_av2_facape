@@ -53,6 +53,17 @@ class StatisticsTests(unittest.TestCase):
     def test_published_metrics_match_scientific_log(self):
         verify_run_log(self.frame, ROOT)
 
+    def test_deduplicated_metrics_match_own_log(self):
+        unique = pd.read_csv(ROOT/'reports/tables/metricas-deduplicacao-e4.csv')
+        validate(unique)
+        verify_run_log(unique, ROOT, 'experiments/runs-deduplicacao.csv')
+        self.assertTrue((unique.n_treino + unique.n_validacao == 82553).all())
+
+    def test_deduplicated_round_cannot_use_primary_log(self):
+        unique = pd.read_csv(ROOT/'reports/tables/metricas-deduplicacao-e4.csv')
+        with self.assertRaises(ValueError):
+            verify_run_log(unique, ROOT)
+
     def test_holm_known_values(self):
         np.testing.assert_allclose(holm([0.04, 0.001, 0.03]), [0.06, 0.003, 0.06])
 

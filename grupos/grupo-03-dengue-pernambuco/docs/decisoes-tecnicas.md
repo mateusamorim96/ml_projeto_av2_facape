@@ -183,3 +183,47 @@ A etapa estatística lê `reports/tables/metricas-folds-e4.csv`, confere a ident
 Referência da correção: [exemplo oficial do scikit-learn sobre comparação estatística](https://scikit-learn.org/stable/auto_examples/model_selection/plot_grid_search_stats.html). O exemplo mostra a correção de variância; aqui usamos testes bilaterais, multiplicidade e ICs simultâneos. A escolha foi registrada após os resultados E4, como análise exploratória, sem alegação de pré-registro.
 
 A revisão posterior da E5 tornou o t corrigido a análise principal. Os resultados numéricos não mudaram; Friedman/Wilcoxon continuam exploratórios. Isso não remove a dependência do desenho nem transforma a aproximação em prova confirmatória. Não foi aberto o teste para tentar obter significância.
+
+
+## Sensibilidade à coincidência canônica — E3
+
+Foi executada preparação com uma linha por grupo canônico no desenvolvimento, preservando a atribuição dos grupos nos mesmos 50 folds. São 82.609 linhas originais e 82.553 representantes (56 excessos retirados), com os mesmos 116 positivos. Em cada treino externo, as medianas de idade e dias desde sintomas tiveram diferença máxima zero. Isso verifica a estabilidade dessas duas estatísticas, não a igualdade do encoding, dos classificadores ou da identidade das pessoas.
+
+Reprodução na pasta do grupo:
+
+```text
+python -B -m src.evaluation.sensitivity --processed-dir CAMINHO_DO_CACHE_PROCESSADO
+python -B tests/test-sensibilidade.py --processed-dir CAMINHO_DO_CACHE_PROCESSADO
+```
+
+O caminho é o mesmo cache externo documentado na reprodução E3. Evidências: `reports/sensibilidade-preparacao-e3.json`, `reports/tables/sensibilidade-preparacao-e3.csv` e `reports/testes-sensibilidade-e3.txt` (três testes aprovados). Apenas desenvolvimento; o teste reservado não é aberto. A sensibilidade de preparação E3 não avalia classificadores. Uma linha por coincidência não equivale a uma linha por paciente e não permite prometer ausência de pessoas repetidas.
+
+
+## Sensibilidade estatística à deduplicação — E5
+
+A análise principal permanece a rodada original. O cenário adicional retira 56 excessos de coincidências canônicas, mantém os 116 positivos e os grupos nos mesmos 50 folds externos; as 200 avaliações são reais, com transformação e busca interna refeitas na E4. Não houve escolha da política de deduplicação pelo p-valor. Ambos os cenários ficam publicados, com logs e identificadores separados.
+
+A análise estatística repete Friedman, pós-testes Wilcoxon–Holm exploratórios e t pareado corrigido–Holm bilateral, com efeitos e ICs simultâneos aproximados de 95% para seis pares. A razão validação/treino é recalculada no cenário deduplicado. A dependência dos folds não desaparece; os resultados permanecem aproximados e relativos a um único dataset retrospectivo.
+
+Para árvore menos logística, após deduplicação: ΔAP = 0.000527143, IC simultâneo aproximado [-0.001459617; 0.002513904], p corrigido–Holm = 0.469139. No cenário original, p = 0.485133. A deduplicação não muda a conclusão de ausência de evidência suficiente de superioridade entre esses dois modelos; não demonstra equivalência, ausência de pessoas repetidas ou benefício clínico.
+
+Reprodução na pasta do grupo:
+
+```text
+python -B -m src.evaluation.statistics
+python -B -m src.evaluation.statistics --deduplicacao
+python -B tests/test-estatistica.py
+```
+
+As duas primeiras etapas conferem AP e parâmetros de cada tarefa com seu próprio log científico. O teste adicional rejeita a mistura de métricas deduplicadas com o log da rodada principal.
+
+Evidências do cenário adicional:
+
+- `reports/estatistica-e5-deduplicacao.json`.
+- `reports/tables/comparacao-modelos-e5-deduplicacao.csv`.
+- `reports/tables/comparacoes-pareadas-e5-deduplicacao.csv`.
+- `reports/figures/e5-01-comparacao-ap-deduplicacao.png`.
+- `reports/figures/e5-02-matrizes-deduplicacao.png`.
+- `reports/figures/e5-03-diferencas-deduplicacao.png`.
+
+Essa sensibilidade atende à verificação prevista na auditoria E2. O limite de identificação de pessoas e a ausência de snapshots na origem não podem ser eliminados por código. Por isso a pergunta e a decisão foram reformuladas para avaliação retrospectiva e planejamento de validação prospectiva, conforme a contingência da proposta; não há promessa de triagem ou priorização clínica.

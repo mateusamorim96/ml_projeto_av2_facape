@@ -6,10 +6,10 @@ Revisão de 02/12/2026. Escopo: pasta do grupo nas branches E1, E2, E3, E4 e E5,
 
 | Branch | Resultado dentro do escopo da entrega |
 | --- | --- |
-| `grupo-03/entrega-e1` | Proposta específica, AP justificada, decisão condicional e sem promessa de impacto. Nenhum anti-padrão confirmado que exija alteração. |
-| `grupo-03/entrega-e2` | Dados oficiais, licença e hashes; tabelas regeneradas coincidem com as publicadas. Nenhum anti-padrão confirmado que exija alteração. |
-| `grupo-03/entrega-e3` | Split antes do ajuste, notebook executado com cinco gráficos e sem erros; imputação no treino. Nenhum anti-padrão confirmado que exija alteração. |
-| `grupo-03/entrega-e4` | Baseline e três famílias, seleção interna por AP, teste isolado e comparação explicitamente preliminar. As 200 métricas conferem com runs.csv. Não há escolha de modelo operacional. Nenhum anti-padrão confirmado que exija alteração. |
+| `grupo-03/entrega-e1` | Proposta específica, AP justificada, decisão condicional e sem promessa de impacto. A revisão inicial não identificou anti-padrão direto; ver a atualização metodológica abaixo. |
+| `grupo-03/entrega-e2` | Dados oficiais, licença e hashes; tabelas regeneradas coincidem com as publicadas. A revisão inicial não identificou anti-padrão direto; ver a atualização metodológica abaixo. |
+| `grupo-03/entrega-e3` | Split antes do ajuste, notebook executado com cinco gráficos e sem erros; imputação no treino. A revisão inicial não identificou anti-padrão direto; ver a atualização metodológica abaixo. |
+| `grupo-03/entrega-e4` | Baseline e três famílias, seleção interna por AP, teste isolado e comparação explicitamente preliminar. As 200 métricas conferem com runs.csv. Não há escolha de modelo operacional. A revisão inicial não identificou anti-padrão direto; ver a atualização metodológica abaixo. |
 | `grupo-03/entrega-e5` | Corrigidos orquestração incompatível com E5, destaque indevido de testes que ignoram a dependência, ausência de escala de cores e verificações insuficientes de integridade da tabela de entrada. |
 
 As correções foram feitas na E5, onde os problemas foram introduzidos. As E1–E4 não receberam mudanças artificiais. O snapshot anterior à correção de cada branch, incluindo hash do commit revisado, está em `reports/revisao-branches-antipadroes.json`.
@@ -72,3 +72,8 @@ Não identificado esse padrão: há diversos commits com mensagens `[G03] tipo: 
 - Dez testes estatísticos, nove de modelagem e oito de preparação.
 
 Uso de IA: Codex apoiou revisão, correções e verificações. As conclusões acima se limitam ao código e aos artefatos disponíveis, sem certificação de ausência de defeitos ou de utilidade clínica.
+
+
+## Atualização metodológica após revisão dos compromissos da proposta
+
+A revisão inicial acima e seu JSON são históricos; não certificam ausência de riscos. A verificação posterior encontrou uma sensibilidade à deduplicação prevista na E2 e ainda não executada, além de uma disponibilidade temporal insuficiente para sustentar a formulação de triagem. Foram corrigidas de forma independente nas branches correspondentes, sem merge: E2 reformula a pergunta/decisão; E3 quantifica a preparação com representantes canônicos; E4 refaz 200 avaliações aninhadas; E5 compara os dois cenários com os mesmos métodos, efeitos e ICs. As implementações necessárias foram incluídas em cada entrega posterior sem importar resultados futuros para entregas anteriores. As evidências e os limites encontram-se no README e em decisoes-tecnicas.md.
