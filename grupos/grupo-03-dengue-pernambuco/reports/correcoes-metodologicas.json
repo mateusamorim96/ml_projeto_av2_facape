@@ -1,0 +1,19 @@
+{
+  "branch_commits": {
+    "E1": "cf073a21cb58aa695e5a492edc7cda119f120295",
+    "E2": "ccb90308aa10ee7d05b4ddf9621a4114f9c04a92",
+    "E3": "bce80fbb5bdfa35eb9c1a0f706bb7a00522cd82c",
+    "E4": "12e97a7770ce67471df2a5310bda7eefc33e686d"
+  },
+  "branch_strategy": "correcoes independentes; sem merges entre entregas",
+  "E2": "reformulacao retrospectiva pela contingencia 4 da proposta",
+  "E3": "preparacao em 82553 representantes; 56 excessos retirados; 116 positivos; medianas estaveis nos 50 folds",
+  "E4": "200 novas avaliacoes aninhadas; grades e grupos externos preservados; log separado",
+  "E5": "analise dos dois cenarios; Holm e ICs simultaneos; nenhuma selecao por p-valor",
+  "test_performance_evaluated": false,
+  "unresolved_data_limits": [
+    "sem identificador de pessoa",
+    "sem historico de preenchimento dos atributos"
+  ],
+  "consequence": "avaliacao retrospectiva; sem validacao ou recomendacao de triagem clinica"
+}

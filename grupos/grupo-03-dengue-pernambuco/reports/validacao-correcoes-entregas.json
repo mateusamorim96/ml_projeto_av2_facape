@@ -1,0 +1,32 @@
+[
+  {
+    "branch": "grupo-03/entrega-e1",
+    "commit": "cf073a21cb58aa695e5a492edc7cda119f120295",
+    "exit_code": 0,
+    "output": "grupo: grupo-03-dengue-pernambuco\npasta: grupos\\grupo-03-dengue-pernambuco\nentrega: E1\n\nAVISO (4):\n  - Dockerfile sem digest em FROM (python:3.11-slim); recomendado para reprodutibilidade\n  - placeholder em grupo-03-dengue-pernambuco\\configs\\base.yaml: preencher\n  - placeholder em grupo-03-dengue-pernambuco\\docs\\decisoes-tecnicas.md: preencher\n  - placeholder em grupo-03-dengue-pernambuco\\docs\\dicionario-de-dados.md: preencher\n\nRESULTADO: APROVADO\n"
+  },
+  {
+    "branch": "grupo-03/entrega-e2",
+    "commit": "ccb90308aa10ee7d05b4ddf9621a4114f9c04a92",
+    "exit_code": 0,
+    "output": "grupo: grupo-03-dengue-pernambuco\npasta: grupos\\grupo-03-dengue-pernambuco\nentrega: E2\n\nAVISO (3):\n  - Dockerfile sem digest em FROM (python:3.11-slim); recomendado para reprodutibilidade\n  - placeholder em grupo-03-dengue-pernambuco\\configs\\base.yaml: preencher\n  - placeholder em grupo-03-dengue-pernambuco\\docs\\decisoes-tecnicas.md: preencher\n\nRESULTADO: APROVADO\n"
+  },
+  {
+    "branch": "grupo-03/entrega-e3",
+    "commit": "bce80fbb5bdfa35eb9c1a0f706bb7a00522cd82c",
+    "exit_code": 0,
+    "output": "grupo: grupo-03-dengue-pernambuco\npasta: grupos\\grupo-03-dengue-pernambuco\nentrega: E3\n\nAVISO (1):\n  - Dockerfile sem digest em FROM (python:3.11-slim); recomendado para reprodutibilidade\n\nRESULTADO: APROVADO\n"
+  },
+  {
+    "branch": "grupo-03/entrega-e4",
+    "commit": "12e97a7770ce67471df2a5310bda7eefc33e686d",
+    "exit_code": 0,
+    "output": "grupo: grupo-03-dengue-pernambuco\npasta: grupos\\grupo-03-dengue-pernambuco\nentrega: E4\n\nAVISO (1):\n  - Dockerfile sem digest em FROM (python:3.11-slim); recomendado para reprodutibilidade\n\nRESULTADO: APROVADO\n"
+  },
+  {
+    "branch": "grupo-03/entrega-e5",
+    "snapshot": "working tree antes do commit",
+    "exit_code": 0,
+    "output": "grupo: grupo-03-dengue-pernambuco\npasta: grupos\\grupo-03-dengue-pernambuco\nentrega: E5\n\nAVISO (1):\n  - Dockerfile sem digest em FROM (python:3.11-slim); recomendado para reprodutibilidade\n\nRESULTADO: APROVADO\n"
+  }
+]

@@ -1,0 +1,4 @@
+modo: namespace
+raiz: C:\Users\win10\Documents\machine-learning\dengue\ml_projeto_av2_facape
+
+RESULTADO: APROVADO

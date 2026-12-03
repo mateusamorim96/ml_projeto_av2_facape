@@ -1,0 +1,9 @@
+{
+  "tests_run": 8,
+  "success": true,
+  "failure_count": 0,
+  "error_count": 0,
+  "test_script_sha256": "afdc5abe47159351e5cc5b613abb108326d0553d7fd2990b3a305ec1ed8b75a0",
+  "log": "test_cohort_reproduces_e2 (__main__.PreparationTests.test_cohort_reproduces_e2) ... ok\ntest_configured_cutoff_controls_split_and_eda (__main__.PreparationTests.test_configured_cutoff_controls_split_and_eda) ... ok\ntest_frozen_partition_rejects_silent_change (__main__.PreparationTests.test_frozen_partition_rejects_silent_change) ... ok\ntest_imputation_learns_fold_training_only (__main__.PreparationTests.test_imputation_learns_fold_training_only) ... ok\ntest_shared_folds_keep_duplicates_together_and_cover_development (__main__.PreparationTests.test_shared_folds_keep_duplicates_together_and_cover_development) ... ok\ntest_source_hash_is_stable_across_line_endings (__main__.PreparationTests.test_source_hash_is_stable_across_line_endings) ... ok\ntest_target_and_outcome_fields_cannot_enter_x (__main__.PreparationTests.test_target_and_outcome_fields_cannot_enter_x) ... ok\ntest_temporal_boundary_and_label_availability (__main__.PreparationTests.test_temporal_boundary_and_label_availability) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 8.198s\n\nOK\n",
+  "source": "coorte oficial com hashes verificados; nenhum modelo treinado"
+}
