@@ -128,3 +128,17 @@ A comparação contém 200 avaliações externas, 50 por modelo. As grades foram
 A AP permanece baixa em termos absolutos. Diagnósticos de recall, precisão, F2 e carga de alertas usam 0,5 sem escolha operacional. Class_weight e diferenças de calibração impedem interpretar diretamente os escores como risco clínico. Não há modelo final ajustado no desenvolvimento completo nem avaliação do teste de 2024.
 
 Evidências: [modelagem](../reports/modelagem-e4.json), [tabela comparativa](../reports/tables/comparacao-modelos-e4.csv), [nove testes E4](../reports/testes-modelagem-e4.json) e [oito testes de preparação](../reports/testes-preparacao-e4.json). O log científico contém parâmetros efetivos e o commit usado no treino; os resultados são gerados por script. A E5 tratará incerteza, comparação estatística e relevância prática.
+
+
+## Sensibilidade à coincidência canônica — E3
+
+Foi executada preparação com uma linha por grupo canônico no desenvolvimento, preservando a atribuição dos grupos nos mesmos 50 folds. São 82.609 linhas originais e 82.553 representantes (56 excessos retirados), com os mesmos 116 positivos. Em cada treino externo, as medianas de idade e dias desde sintomas tiveram diferença máxima zero. Isso verifica a estabilidade dessas duas estatísticas, não a igualdade do encoding, dos classificadores ou da identidade das pessoas.
+
+Reprodução na pasta do grupo:
+
+```text
+python -B -m src.evaluation.sensitivity --processed-dir CAMINHO_DO_CACHE_PROCESSADO
+python -B tests/test-sensibilidade.py --processed-dir CAMINHO_DO_CACHE_PROCESSADO
+```
+
+O caminho é o mesmo cache externo documentado na reprodução E3. Evidências: `reports/sensibilidade-preparacao-e3.json`, `reports/tables/sensibilidade-preparacao-e3.csv` e `reports/testes-sensibilidade-e3.txt` (três testes aprovados). Apenas desenvolvimento; o teste reservado não é aberto. A sensibilidade de preparação E3 não avalia classificadores. Uma linha por coincidência não equivale a uma linha por paciente e não permite prometer ausência de pessoas repetidas.

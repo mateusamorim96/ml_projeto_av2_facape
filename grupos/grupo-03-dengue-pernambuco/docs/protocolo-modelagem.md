@@ -74,3 +74,16 @@ Os testes da E4 verificam separação de grupos, preparação exclusiva de cada 
 A perturbação de rótulos de validação em um teste de software não altera a base científica, não é usada para treinar os modelos do experimento e não gera linhas no log científico.
 
 Não haverá ajuste final de um modelo usando o desenvolvimento completo nesta etapa: a E4 entrega a comparação aninhada. O ajuste final e a avaliação externa ocorrerão somente após congelar as decisões das próximas etapas.
+
+
+## Protocolo adicional de sensibilidade — E4
+
+A comparação principal não foi apagada nem usada para escolher uma política de deduplicação mais favorável. O cenário adicional mantém uma linha por `grupo_registro` no desenvolvimento e preserva a atribuição dos grupos aos mesmos 50 folds externos. Cada modelo é reajustado, incluindo preparação e busca em três folds internos, com as mesmas grades, sementes e métrica AP. A análise é exploratória e foi acrescentada após a rodada principal, para cumprir a verificação prevista na E2.
+
+Reprodução, na pasta do grupo e no mesmo ambiente de requirements.txt:
+
+```text
+python -B -m src.evaluation.dedup_modeling --processed-dir CAMINHO_DO_CACHE_PROCESSADO
+```
+
+São publicados um log científico separado (`experiments/runs-deduplicacao.csv`), métricas por fold (`reports/tables/metricas-deduplicacao-e4.csv`), comparação com a rodada original (`reports/tables/comparacao-deduplicacao-e4.csv`) e relatório (`reports/deduplicacao-e4.json`). Checkpoints individuais ficam no cache externo. A retomada confere escores, índices e assinaturas e não acrescenta tarefas duplicadas. Nenhuma avaliação do teste reservado ou afirmação de superioridade é autorizada por esta sensibilidade. A E5 deve repetir a interpretação estatística nos dois cenários, sem escolher o cenário pelo p-valor.

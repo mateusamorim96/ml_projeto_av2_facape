@@ -1,5 +1,5 @@
 # Proposta do Projeto — G03
-Entrega E1 · Triagem de risco de hospitalização por dengue em Pernambuco
+Entrega E1 · Classificação retrospectiva de hospitalização registrada por dengue em Pernambuco
 
 ## 1. ODS e meta
 
@@ -10,7 +10,7 @@ Entrega E1 · Triagem de risco de hospitalização por dengue em Pernambuco
 
 ## 2. Problema
 
-Casos notificados de dengue podem apresentar trajetórias diferentes, e a hospitalização é um desfecho registrado na investigação epidemiológica. O projeto pretende estudar se características disponíveis no momento inicial de notificação ajudam a ordenar os casos por risco de hospitalização subsequente.
+Casos notificados de dengue podem apresentar trajetórias diferentes, e a hospitalização é um desfecho registrado na investigação epidemiológica. O projeto estuda a discriminação retrospectiva do desfecho em uma base consolidada; não pressupõe que a ficha final reproduza o que era conhecido no atendimento inicial.
 
 O público beneficiário são pessoas notificadas residentes em Pernambuco e equipes responsáveis pela avaliação e pelo acompanhamento. O estudo é retrospectivo: as bases do SINAN reúnem notificação e investigação, com possibilidade de atualização após o atendimento [3,4]. Não se presume acesso em tempo real nem integração com unidades de saúde.
 
@@ -20,16 +20,16 @@ A referência assistencial permanece a avaliação profissional conforme os prot
 
 ## 3. Pergunta de ML
 
-Entre as notificações de dengue de residentes em Pernambuco elegíveis para avaliação anterior à internação, modelos com atributos disponíveis na notificação inicial conseguem discriminar hospitalização subsequente no episódio melhor que um baseline sem informação individual e uma regressão logística, segundo Average Precision em dados reservados?
+Na coorte selecionada de notificações de dengue de residentes em Pernambuco, atributos gerais da base consolidada discriminam hospitalização registrada com data posterior à notificação melhor que referências constante e linear, segundo Average Precision em validação interna e, ao final, no período temporal reservado?
 
 A hipótese de ganho será refutada se não houver melhoria sustentada sobre essas referências, considerando incerteza e utilidade no limiar escolhido. Não se escolherá uma nova métrica para favorecer resultados observados.
 
 ## 4. Decisão
 
-> “Se o modelo indicar risco de hospitalização acima de um limiar previamente definido na validação, a equipe de saúde poderá priorizar o caso para avaliação clínica e acompanhamento, conforme os protocolos vigentes.”
+> “Se a análise retrospectiva identificar desempenho sustentado acima das referências, a equipe do projeto proporá validação prospectiva com dados capturados na notificação; sem essa validação, não recomendará priorização clínica.”
 
-- **Quem decide:** equipe assistencial responsável pela avaliação e pelo acompanhamento, mantendo a decisão clínica com profissionais habilitados.
-- **Quando decide:** no momento de avaliação inicial representado pela notificação, antes de uma eventual internação. A proposta não fixa um prazo de espera clínica nem substitui regras de atendimento urgente.
+- **Quem decide:** equipe do projeto; profissionais de saúde continuam responsáveis pelas decisões assistenciais, fora deste experimento.
+- **Quando decide:** após a avaliação retrospectiva e o exame da incerteza; qualquer estudo prospectivo dependerá de novo protocolo e de atributos capturados na origem.
 - **Limiar:** selecionado exclusivamente no desenvolvimento, por análise de recall, precisão e carga de alertas. Critérios e regra serão congelados antes do teste. Não há limiar clinicamente validado nesta entrega.
 - **Falso positivo:** priorizar um caso que não apresenta hospitalização registrada pode consumir tempo e capacidade de acompanhamento. Não significa que a avaliação tenha sido clinicamente desnecessária.
 - **Falso negativo:** deixar de sinalizar um caso que será hospitalizado pode reduzir a oportunidade de acompanhamento prioritário. A ausência de alerta nunca autoriza negar atendimento.
@@ -40,7 +40,7 @@ A hipótese de ganho será refutada se não houver melhoria sustentada sobre ess
 - **Aprendizado:** supervisionado, classificação binária.
 - **Unidade:** episódio de notificação, não município nem pessoa identificada. Duplicatas e possíveis notificações repetidas serão auditadas para evitar contaminação entre partições.
 - **População:** notificações de dengue de residentes em Pernambuco, segundo código oficial de UF de residência. A inclusão não dependerá da classificação final da doença, informação posterior à notificação. As regras de elegibilidade e o período serão documentados antes da modelagem.
-- **Alvo:** 1 para hospitalização informada como “sim”; 0 para “não”, conforme o dicionário da versão selecionada. Branco, ignorado ou código inválido não viram 0. O mapeamento será confirmado na E2. Para o positivo representar um evento futuro, a data de internação deverá ser posterior à data de notificação. Internações anteriores, no mesmo dia sem horário suficiente para ordenar eventos, ou com data ausente/inconsistente serão excluídas da coorte prospectiva e quantificadas. Isso restringe a generalização e será discutido.
+- **Alvo:** 1 para hospitalização informada como “sim”; 0 para “não”, conforme o dicionário da versão selecionada. Branco, ignorado ou código inválido não viram 0. O mapeamento será confirmado na E2. Para o positivo representar um evento futuro, a data de internação deverá ser posterior à data de notificação. Internações anteriores, no mesmo dia sem horário suficiente para ordenar eventos, ou com data ausente/inconsistente serão excluídas da coorte retrospectiva com ordenação de datas e quantificadas. Isso restringe a generalização e será discutido.
 - **Horizonte:** hospitalização subsequente registrada no mesmo episódio até seu encerramento. Não se promete prever em 24 horas ou sete dias sem acompanhamento que sustente esse horizonte. Usar base anual consolidada e auditar maturidade dos registros, encerramento e censura antes de definir a coorte final.
 - **Atributos candidatos:** idade ou faixa etária, sexo, informações de calendário e características clínicas prévias cuja disponibilidade no momento de previsão possa ser sustentada. Sintomas e comorbidades não serão admitidos automaticamente por constarem na ficha consolidada. Se não houver comprovação temporal suficiente, serão excluídos da análise principal.
 - **Exclusões:** alvo, data/local de internação, evolução, óbito, classificação final, encerramento, exames posteriores e manifestações de gravidade registradas após a origem de previsão; identificadores individuais e endereços detalhados. Datas posteriores poderão ser usadas somente para construir/auditar o desfecho, nunca como preditores.
@@ -123,3 +123,16 @@ O desenvolvimento tem 82.609 registros e 116 positivos. A baixa prevalência ref
 ## Atualização de modelagem na E4
 
 A E4 comparou baseline e três famílias em 50 folds externos compartilhados, com busca aninhada de três folds internos. Foram registradas 200 avaliações no desenvolvimento. A comparação é preliminar: não há alegação de superioridade estatística, limiar clínico ou desempenho no teste de 2024. Protocolo e resultados estão no README e em [protocolo-modelagem.md](protocolo-modelagem.md).
+
+
+## Reformulação temporal após a auditoria E2
+
+Esta decisão substitui a intenção inicial de triagem prospectiva da E1 e qualquer expressão anterior de disponibilidade presumida na origem. Ativa-se a contingência 4 da proposta: a fonte não contém histórico de versões por episódio que comprove o preenchimento dos atributos antes da hospitalização. Não é possível corrigir essa ausência de evidência inventando timestamps, removendo apenas campos clínicos ou tratando uma advertência como validação.
+
+**Pergunta ativa:** discriminar retrospectivamente hospitalização registrada com data posterior à notificação, na coorte elegível, a partir de atributos gerais da base consolidada. **Decisão ativa:** avaliar se há fundamento para propor coleta e validação prospectivas; não usar os escores para priorizar atendimento. A ação pertence à equipe do projeto, sem implantação com usuários reais, conforme o escopo do professor.
+
+Idade, sexo, gestação e intervalo desde sintomas são atributos retrospectivos, potencialmente sujeitos a correções tardias. Mês da notificação é derivado da data registrada e também não certifica um snapshot histórico. Hospitalização, internação, encerramento, evolução, classificação final e exames posteriores permanecem fora de X. Datas do desfecho servem exclusivamente à elegibilidade e auditoria. O corte temporal avalia transferência entre períodos de notificação no snapshot consolidado, não simulação de previsão em tempo real.
+
+**Critério de aceite:** todas as conclusões e figuras devem dizer avaliação retrospectiva; nenhum ganho de AP comprova antecipação clínica, redução de internações ou benefício assistencial. Uma aplicação de triagem exigiria nova base com coleta na origem, protocolo congelado e validação própria. Nenhuma avaliação do teste reservado é autorizada por esta reformulação.
+
+A unidade permanece episódio de notificação. Sem identificador individual, não se promete separação por pessoa. Cópias canônicas serão agrupadas; uma sensibilidade com uma linha por grupo canônico deve quantificar a influência das coincidências na preparação (E3), no desempenho (E4) e na interpretação estatística (E5), sem declarar essas linhas pacientes duplicados.
