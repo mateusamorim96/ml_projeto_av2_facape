@@ -1,0 +1,59 @@
+{
+  "experiment_id": "deduplicacao-d211954ee14d09db855b",
+  "primary_experiment_id": "99dfc6e8fbc747c0b8242b9c32585e95",
+  "signature": "d211954ee14d09db855b5c250920b16ab3da5f58ae741765798ed9558a7681d5",
+  "source_hashes": {
+    "src/evaluation/modeling.py": "4cdefd3bbefbdbab14645af35f5d54d440c7ddfa3804541474cc41a5f036e75b",
+    "src/evaluation/splits.py": "cf0f20ed9492341bf4640d5772c5dbd01b7b1da690305f0a2426afba45be9ccb",
+    "src/features/build.py": "4c2a9a04a80dcbed852dc10709cce4671c7210fbf19db0180fcd06882f92d234",
+    "src/models/build.py": "24d6a992cb5c4ccab6baf382d9c6c8fd1d55bee57c69f2f9cc6a99cd4b25617e",
+    "dedup_modeling": "00ca5bdf60713ff74088e296242f0ebe96f1b97f982d7d7662196b267aa105ec",
+    "sensitivity": "180c10957eb7e52742e12beee3ce02522c24b7ead4c9775b7629699ab07870bd"
+  },
+  "source_commit": "383dbeeecc3eaa59f4252bebc570b90bec6c0f0f",
+  "original_n": 82609,
+  "unique_n": 82553,
+  "removed_n": 56,
+  "original_positive": 116,
+  "unique_positive": 116,
+  "folds": 50,
+  "evaluations": 200,
+  "checkpoint_reused": 0,
+  "wall_seconds": 198.20299999999997,
+  "fold_groups_preserved": true,
+  "inner_search_refitted": true,
+  "reserved_test_opened": false,
+  "model_selected": false,
+  "original_experiment_replaced": false,
+  "limitation": "coincidencias nao sao pessoas; comparar mudanca de ponderacao, sem provar ausencia de repeticoes individuais",
+  "summary": [
+    {
+      "modelo": "arvore",
+      "ap_media_deduplicada": 0.003326737426785322,
+      "ap_desvio_deduplicado": 0.0012646146183594178,
+      "ap_media_original": 0.003309558656024154,
+      "delta_ap_deduplicacao_menos_original": 1.717877076116807e-05
+    },
+    {
+      "modelo": "baseline",
+      "ap_media_deduplicada": 0.0014051576063253317,
+      "ap_desvio_deduplicado": 2.445521534466163e-05,
+      "ap_media_original": 0.00140420459001751,
+      "delta_ap_deduplicacao_menos_original": 9.530163078217812e-07
+    },
+    {
+      "modelo": "logistica",
+      "ap_media_deduplicada": 0.0027995940983548194,
+      "ap_desvio_deduplicado": 0.001003497127946742,
+      "ap_media_original": 0.002796654481504862,
+      "delta_ap_deduplicacao_menos_original": 2.939616849957378e-06
+    },
+    {
+      "modelo": "naive_bayes",
+      "ap_media_deduplicada": 0.0022579832513511767,
+      "ap_desvio_deduplicado": 0.0004934505876820643,
+      "ap_media_original": 0.0022564011613133237,
+      "delta_ap_deduplicacao_menos_original": 1.5820900378530137e-06
+    }
+  ]
+}

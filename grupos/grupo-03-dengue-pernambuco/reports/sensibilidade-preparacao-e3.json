@@ -1,0 +1,15 @@
+{
+  "scope": "somente desenvolvimento; nenhuma metrica de desempenho ou acesso ao teste",
+  "source_sha256_lf": "180c10957eb7e52742e12beee3ce02522c24b7ead4c9775b7629699ab07870bd",
+  "folds_hash": "266592453ff16a040e45a0f5bd1a9ea353e3bdc61784100548b39d044a32f770",
+  "original_n": 82609,
+  "unique_n": 82553,
+  "removed_n": 56,
+  "original_positive": 116,
+  "unique_positive": 116,
+  "folds": 50,
+  "group_assignment_unchanged": true,
+  "median_age_max_absolute_change": 0.0,
+  "median_days_max_absolute_change": 0.0,
+  "limitation": "coincidencias canonicas nao identificam pessoas; deduplicacao nao resolve repeticoes nao observaveis"
+}
