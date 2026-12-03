@@ -1,298 +1,254 @@
 # G03 — Classificação retrospectiva de hospitalização registrada por dengue em Pernambuco
 
-Projeto AV2 de Machine Learning · FACAPE 2026.2 · **Entrega atual: E5 — Comparação estatística**.
+> Projeto AV2 de Machine Learning · FACAPE 2026.2  
+> Pasta: `grupos/grupo-03-dengue-pernambuco` · **Entrega atual: E6 — Repositório completo, Docker funcional e README executivo**
 
 ## Integrantes
 
-| Nome | Matrícula | Papel |
+| Nome | Matrícula | Papel principal |
 | --- | --- | --- |
-| Victor Brito | 25982 | Distribuição de responsabilidades a definir pela equipe |
-| Henrique Lima | 25796 | Distribuição de responsabilidades a definir pela equipe |
-| Ian Gabriel | Ainda não informada | Distribuição de responsabilidades a definir pela equipe |
+| Victor Brito | 25982 | Aquisição/auditoria de dados, pipeline de preparação, modelagem aninhada e análise estatística |
+| Henrique Lima | 25796 | Containerização Docker, reprodutibilidade em ambiente limpo, testes de integração e README executivo |
+| Ian Gabriel | 26073 | Revisão metodológica, conferência de requisitos/anti-padrões, testes e apoio à documentação |
 
-Todos os integrantes deverão compreender e defender todas as etapas.
+Todos os integrantes compreendem e defendem todas as etapas (dados, código, estatística, Docker e limitações).
 
-## ODS, meta e problema
+---
 
-**ODS 3 — Saúde e Bem-Estar; meta 3.3 — combate às epidemias e doenças transmissíveis.** O projeto investigará hospitalização subsequente à notificação de dengue entre residentes em Pernambuco.
+## 1. ODS, meta e problema
 
-A [proposta](docs/proposta.md) apresenta a pergunta, a decisão e os riscos. A [auditoria E2 e o dicionário](docs/dicionario-de-dados.md) documentam as restrições encontradas nos dados reais.
+- **ODS:** ODS 3 — Saúde e Bem-Estar.
+- **Meta:** 3.3 — Combater epidemias e doenças transmissíveis até 2030.
+- **Problema:** Investigar, em dados públicos consolidados do SINAN/Dengue referentes a residentes em Pernambuco (2019–2024), se atributos gerais da ficha permitem discriminar retrospectivamente episódios com hospitalização registrada em data estritamente posterior à notificação.
+- **Público/beneficiário:** Pesquisadores, equipes técnicas de vigilância epidemiológica e, indiretamente após eventual validação prospectiva independente, pessoas notificadas com dengue em Pernambuco.
 
-## Decisão
+Documentação detalhada do raciocínio e da auditoria:
+- [Proposta inicial e contingências (E1)](docs/proposta.md)
+- [Dicionário e auditoria dos dados (E2)](docs/dicionario-de-dados.md)
+- [Decisões técnicas, EDA, E5 e E6](docs/decisoes-tecnicas.md)
+- [Protocolo de modelagem aninhada (E4)](docs/protocolo-modelagem.md)
+- [Revisão de anti-padrões (E1–E5)](docs/revisao-antipadroes.md)
+- [Correções metodológicas e sensibilidade](docs/correcoes-metodologicas.md)
 
-> “Se a análise retrospectiva identificar desempenho sustentado acima das referências, a equipe do projeto proporá validação prospectiva com dados capturados na notificação; sem essa validação, não recomendará priorização clínica.”
+---
 
-Falsos positivos podem aumentar a carga de acompanhamento; falsos negativos podem deixar de sinalizar casos posteriormente hospitalizados. O limiar será escolhido no desenvolvimento. Existem modelos avaliados retrospectivamente na E4; ainda não existe limiar clínico validado.
+## 2. Decisão
 
-## Dados e licença
+> “Se a análise retrospectiva identificar desempenho sustentado acima das referências, a equipe do projeto proporá coleta e validação prospectivas com dados capturados na notificação; sem essa validação, não recomendará priorização clínica.”
 
-Fonte: [Ministério da Saúde — SINAN/Dengue](https://dadosabertos.saude.gov.br/dataset/arboviroses-dengue). Foram baixados e auditados seis recursos anuais nacionais, **2019–2024**, filtrando a UF de residência `SG_UF=26`.
+Esta formulação aplica a **contingência 4** da proposta: a base pública consolidada do SINAN não possui histórico de versões por episódio que comprove o preenchimento dos atributos antes da internação. Assim, o estudo permanece estritamente retrospectivo e acadêmico.
 
-- **208.397** notificações de residentes em Pernambuco.
-- **91.673** registros elegíveis pelas regras temporais e de completude, com **153 positivos** e **91.520 negativos**.
-- Prevalência elegível: **0,1669%**.
-- 119 campos originais em 2019 e 121 nos demais anos; 118 nomes em comum.
-- Cinco atributos previstos na análise principal: idade convertida, sexo, situação gestacional, mês de notificação e dias desde os primeiros sintomas.
-- **Licença:** Creative Commons Atribuição (`cc-by`) nos metadados específicos do conjunto. Evidência em [reports/licenca-fonte.json](reports/licenca-fonte.json).
-- **Data de acesso:** 01/12/2026. URLs, IDs, tamanhos, datas e hashes dos sete recursos, incluindo o dicionário oficial: [configs/dados.json](configs/dados.json).
+- **Custo do falso positivo:** em eventual uso futuro com dados prospectivos, aumentaria a carga de avaliação/acompanhamento sobre a equipe de saúde.
+- **Custo do falso negativo:** deixaria de sinalizar um episódio que evoluiria para hospitalização; ausência de alerta nunca autoriza negar atendimento.
+- **Métrica principal:** **Average Precision (AP)** (`average_precision_score`), adequada ao forte desbalanceamento da classe positiva (0,1404% no desenvolvimento). A acurácia não é critério principal porque um classificador constante que prevê sempre "não hospitalizado" atingiria > 99,8% de acurácia sem identificar nenhum caso positivo.
+- **Métricas diagnósticas secundárias:** recall, precisão, F2, matriz de confusão e taxa de alertas em limiar fixo de 0,5 (apenas diagnóstico, sem otimização ou validação clínica).
 
-**Alvo:** `HOSPITALIZ=1` versus `2`, com internação estritamente posterior à notificação para os positivos e coerente com o encerramento. Branco/ignorado não vira negativo. A coorte exige encerramento válido. A população inclui episódios notificados, sem seleção pela confirmação final da doença.
+---
 
-Os brutos ficam em cache externo, fora do Git; os relatórios contêm estatísticas agregadas. Não são publicados microdados de pacientes. Data/ano de nascimento e identificadores de serviços são excluídos do modelo.
+## 3. Dados e licença
 
-## Preparação e EDA — E3
+- **Fonte:** [Ministério da Saúde — SINAN/Dengue](https://dadosabertos.saude.gov.br/dataset/arboviroses-dengue) (seis recursos anuais nacionais `DENGBR19`–`DENGBR24` + dicionário oficial em PDF).
+- **Data de acesso:** 01/12/2026 (URLs, IDs, tamanhos, timestamps UTC e SHA-256 congelados em [configs/dados.json](configs/dados.json)).
+- **Licença:** Creative Commons Atribuição (`cc-by`, `isopen=true`), extraída dos metadados estruturados do catálogo ([reports/licenca-fonte.json](reports/licenca-fonte.json)).
+- **Volume e critério não-toy:**
+  - **208.397** notificações de residentes em Pernambuco (`SG_UF=26`).
+  - **91.673** episódios elegíveis pelas regras temporais e de completude (**153 positivos** e **91.520 negativos**; prevalência **0,1669%**).
+  - 119 campos originais em 2019 e 121 em 2020–2024 (118 em comum); **5 atributos gerais** na análise principal (idade convertida, sexo, situação gestacional, mês da notificação e dias desde primeiros sintomas).
+- **Alvo:** `HOSPITALIZ=1` (`y=1`) vs. `HOSPITALIZ=2` (`y=0`), exigindo encerramento válido e, para positivos, internação estritamente posterior à notificação e até o encerramento. Branco/ignorado nunca vira negativo.
+- **Partição temporal congelada (corte 01/01/2024):**
 
-O [notebook executado](notebooks/01-eda-dengue-pernambuco.ipynb) contém cinco visualizações recalculadas em kernel real, cada uma com conclusão para modelagem. O [registro técnico](docs/decisoes-tecnicas.md) documenta as decisões e suas limitações.
+| Partição | Registros | Positivos | Regra |
+| --- | ---: | ---: | --- |
+| Desenvolvimento | 82.609 | 116 | Notificação e encerramento anteriores a 01/01/2024 |
+| Teste reservado (fechado) | 8.830 | 35 | Notificação a partir de 01/01/2024 |
+| Purgados de fronteira | 234 | 2 | Notificação anterior ao corte com encerramento posterior |
 
-| Partição | Registros | Positivos |
-| --- | --- | --- |
-| Desenvolvimento, com notificação e desfecho conhecidos antes de 2024 | 82.609 | 116 |
-| Teste reservado, notificações a partir de 01/01/2024 | 8.830 | 35 |
-| Purgados por encerramento posterior à fronteira | 234 | 2 |
+- **Política de dados e LGPD:** `data/raw/` e `data/processed/` **nunca são versionados** (somente `.gitkeep`). Nenhum microdado ou identificador individual é publicado; os relatórios trazem apenas estatísticas agregadas.
 
-A EDA usa somente o desenvolvimento. Mediana, escala e encoding são ajustados depois da separação externa; na E4, um Pipeline novo é ajustado dentro de cada treino interno e externo de CV. Foram congelados **50 folds externos da comparação aninhada**, por cinco divisões e dez repetições sobre grupos canônicos, sem separar cópias idênticas entre treino e validação.
+---
 
-O desbalanceamento no desenvolvimento é **0,1404% de positivos**. A situação gestacional tem **11,06% de ausência efetiva**, a mediana de idade válida é **26 anos** e **1.003 intervalos desde sintomas** são tratados como desconhecidos pela regra de qualidade de 0–60 dias. O pico de volume mensal elegível foi de 6.370 registros em maio de 2019; isso não estima incidência populacional.
+## 4. Como reproduzir
 
-### Como reproduzir a E3
+### 4.1 Via Docker (ambiente limpo — método recomendado)
 
-Na pasta do grupo, com Python 3.11 ou superior. Para manter o ambiente e os dados fora da varredura local do validador:
+Na pasta `grupos/grupo-03-dengue-pernambuco/`:
 
-~~~powershell
-python -m venv "$env:TEMP/facape-dengue-venv"
-$pyG03 = Join-Path $env:TEMP 'facape-dengue-venv/Scripts/python.exe'
-& $pyG03 -m pip install -r requirements.txt
-$dadosG03 = Join-Path $env:TEMP 'codex-g03-e2/raw'
-$processadosG03 = Join-Path $env:TEMP 'codex-g03-e3/processed-v2'
-& $pyG03 -B -m src.pipeline --config configs/base.yaml --etapa preparacao --raw-dir $dadosG03 --processed-dir $processadosG03
-& $pyG03 -B tests/test-preparacao.py --processed-dir $processadosG03 --json reports/testes-e3.json
-& $pyG03 -B scripts/executar-notebook.py --processed-dir $processadosG03
-~~~
+```bash
+# 1. Construir a imagem (base python:3.11-slim fixada por digest SHA-256)
+docker build --build-arg GIT_COMMIT=$(git rev-parse HEAD) -t grupo-03 .
 
-Em Linux, use o executável `bin/python` do ambiente e diretórios externos equivalentes. Sem os argumentos de diretório, o pipeline usa os caminhos de `configs/base.yaml`. O primeiro processamento lê os seis ZIPs em fluxo; execuções seguintes conferem os hashes e reutilizam a cache compatível. Fonte revisada interrompe a verificação de hashes; CSV processado alterado é reconstruído a partir dos brutos verificados; manifesto de partições divergente provoca erro.
-
-**Saídas:** CSVs e matrizes processadas no cache externo; tabelas agregadas em `reports/tables/`; cinco figuras em `reports/figures/`; notebook com outputs reais em `notebooks/`. O arquivo `desenvolvimento-transformado.npy` é uma demonstração de preparação e não deve ser reutilizado como matriz pré-ajustada na CV da E4.
-
-**Evidências:** [preparação](reports/preparacao-e3.json), [oito testes](reports/testes-e3.json), [execução do notebook](reports/notebook-e3.json) e [log](reports/pipeline-e3.txt). Essas evidências pertencem à preparação da E3; os resultados posteriores de modelagem estão na seção E4. Nenhuma métrica de desempenho no teste foi calculada.
-
-Na raiz do repositório:
-
-~~~sh
-python -B scripts/check_entrega.py --grupo grupo-03 --entrega E3
-python -B scripts/check_entrega.py --namespace
-~~~
-
-## Modelagem — E4
-
-Foram comparados baseline constante, regressão logística, árvore de decisão e Naive Bayes gaussiano nos **mesmos 50 folds externos** congelados na E3. Os três modelos ajustáveis usam busca aninhada em três folds internos por treino externo. Há **200 avaliações externas reais**, registradas com parâmetros, semente, métricas e commit em [experiments/runs.csv](experiments/runs.csv).
-
-| Modelo | AP de treino (média) | AP de validação (média ± desvio) |
-| --- | --- | --- |
-| Árvore de decisão | 0.005761 | 0.003310 ± 0.001276 |
-| Regressão logística | 0.003268 | 0.002797 ± 0.001002 |
-| Naive Bayes gaussiano | 0.002667 | 0.002256 ± 0.000493 |
-| Baseline constante | 0.001404 | 0.001404 ± 0.000024 |
-
-AP é Average Precision, em escala 0–1; não é a área trapezoidal sob a curva PR. O desvio é amostral entre os 50 folds dependentes; não constitui intervalo de confiança. A ordem das médias é preliminar, sem alegação de superioridade estatística ou utilidade clínica. Mesmo o maior AP continua baixo em termos absolutos.
-
-A preparação é ajustada exclusivamente em cada treino interno/externo. Cada candidato usa um classificador novo; as matrizes de preparação só são compartilhadas no mesmo fold. Pesos balanceados são aprendidos no treino da logística e da árvore. Não há SMOTE nem seleção pelos rótulos da validação externa.
-
-Recall, precisão, F2 e proporção de alertas são diagnósticos em limiar fixo **0,5**, sem otimização ou validação clínica. Nesse limiar, a árvore sinalizou em média 32,26% dos registros de validação, com recall de 50,71% e precisão de apenas 0,2225%. Esses valores descrevem carga elevada de alertas e muitos falsos positivos na coorte selecionada; não sustentam aplicação assistencial. Os escores não devem ser interpretados como probabilidades clínicas calibradas. O teste temporal de 2024 permanece reservado, sem avaliação de classificadores na E4.
-
-Protocolo, grades, escolha por AP e limitações: [docs/protocolo-modelagem.md](docs/protocolo-modelagem.md). Evidências: [relatório da rodada](reports/modelagem-e4.json), [tabela comparativa](reports/tables/comparacao-modelos-e4.csv), [métricas por fold](reports/tables/metricas-folds-e4.csv), [busca interna](reports/tables/busca-interna-e4.csv), [frequência de parâmetros](reports/tables/hiperparametros-e4.csv) e [log](reports/pipeline-e4.txt).
-
-### Como reproduzir a E4
-
-Após instalar `requirements.txt` e preparar o cache externo com os comandos acima, executar na pasta do grupo:
-
-~~~powershell
-& $pyG03 -B -m src.pipeline --config configs/base.yaml --etapa modelagem --processed-dir $processadosG03
-& $pyG03 -B tests/test-modelagem.py --processed-dir $processadosG03 --json reports/testes-modelagem-e4.json
-& $pyG03 -B tests/test-preparacao.py --processed-dir $processadosG03 --json reports/testes-preparacao-e4.json
-~~~
-
-O comando sem `--etapa` executa preparação, modelagem e, na configuração E5, estatística. Para executar somente a preparação e a EDA, usar `--etapa preparacao`. O cache deve estar fora do repositório, como na E3. As configurações E4/E5 habilitam o treino e proíbem avaliação de teste.
-
-Checkpoints externos permitem retomar tarefas interrompidas sem duplicar linhas no log. A assinatura vincula fontes, dados, folds e configuração. Para repetir todos os ajustes como nova rodada, acrescentar `--novo-experimento`; isso preserva o histórico e acrescenta outra rodada ao CSV. Uma retomada não é uma reprodução independente. A rodada registrada levou aproximadamente 2.6 minutos de modelagem nesta máquina; o tempo depende do ambiente e do cache.
-
-**Verificação:** nove testes de modelagem e oito testes de preparação passaram: [E4](reports/testes-modelagem-e4.json) e [regressão da E3](reports/testes-preparacao-e4.json). O teste de isolamento bloqueia o acesso aos arquivos de teste reservado no carregador de modelagem; outros testes verificam grupos, imputação por treino, referência constante, seleção sem rótulos externos, checkpoints e log append-only.
-
-Na raiz do repositório:
-
-~~~sh
-python -B scripts/check_entrega.py --grupo grupo-03 --entrega E4
-python -B scripts/check_entrega.py --namespace
-~~~
-
-## Como reproduzir a auditoria E2
-
-Na pasta do grupo, com Python 3.11 ou superior. Os scripts de aquisição e auditoria usam apenas a biblioteca padrão.
-
-```powershell
-$dadosG03 = Join-Path $env:TEMP 'codex-g03-e2/raw'
-python -B src/data/adquirir.py --raw-dir $dadosG03
-python -B src/data/auditar-dados.py --raw-dir $dadosG03 --source-config configs/dados.json --output-dir reports
-python -B scripts/gerar-tabelas-e2.py --report reports/audit.json --output-dir reports/tables
+# 2. Executar o pipeline completo ponta a ponta em ambiente limpo
+docker run --rm grupo-03
 ```
 
-Para conferir somente o cache existente, acrescentar `--verify-only` ao downloader. Download inicial: aproximadamente 418 MB; a auditoria lê os CSVs compactados em fluxo e leva poucos minutos nesta máquina. SHA-256 divergente interrompe a execução para investigação de revisão do provedor.
+Alternativa com `docker compose` (usa volumes gerenciados pelo Docker para cache externo, sem gravar na árvore do repositório):
 
-Evidência da rodada executada: [reports/auditoria-dados.json](reports/auditoria-dados.json), com hash do auditor e hashes dos dados. Para regenerar somente as tabelas já auditadas:
-
-```sh
-python -B scripts/gerar-tabelas-e2.py --report reports/auditoria-dados.json --output-dir reports/tables
+```bash
+docker compose run --rm pipeline
 ```
 
-Na raiz do repositório, verificar a entrega:
+Ou via `Makefile`:
 
-```sh
-python -B scripts/check_entrega.py --grupo grupo-03 --entrega E2
-python -B scripts/check_entrega.py --namespace
+```bash
+make docker-build && make docker
 ```
 
-O pipeline executa preparação, EDA e modelagem da E4. A validação de Docker pertence à E6. O cache fica fora do repositório para que o validador oficial não encontre dados locais em sua varredura de `data/raw/`.
+- **O que o comando único executa:** download oficial dos 7 recursos do SINAN (~418 MB) com verificação SHA-256, auditoria do fluxo E2, partição temporal e congelamento dos 50 folds (E3), geração das 5 figuras de EDA, 200 avaliações de validação cruzada aninhada com 4 famílias/referências (E4), análise estatística com t pareado corrigido de Nadeau–Bengio + Holm + ICs simultâneos + 3 figuras (E5) e gravação de `reports/environment.json` (E6).
+- **Tempo estimado medido:**
+  - **Build inicial da imagem:** ~8 min (dependente da banda de rede para download das wheels; rebuilds com cache levam < 2 s).
+  - **Execução completa em container limpo (`docker run`):** **5 min 39 s** (339,5 s) medidos em Docker Desktop (Linux/WSL2 x86_64, `SEED=42`), incluindo download de ~418 MB + preparação + 200 avaliações aninhadas + estatística.
+- **Saídas geradas:** `reports/tables/`, `reports/figures/`, `reports/environment.json`, `reports/preparacao-e3.json`, `reports/modelagem-e4.json`, `reports/estatistica-e5.json` e `experiments/runs.csv`.
+- **Evidência de reprodução por terceiro:** reproduzido em ambiente limpo Linux/Docker por Henrique Lima ([reports/pipeline-docker-e6.txt](reports/pipeline-docker-e6.txt), [reports/environment.json](reports/environment.json) e [reports/testes-docker-e6.txt](reports/testes-docker-e6.txt)), com **200/200 avaliações idênticas** (diferença máxima de `0.0` em 6 casas decimais frente à tabela publicada da E4) e **38/38 testes aprovados**.
 
-## Resultados da auditoria e métricas planejadas
+### 4.2 Execução local (Python 3.11) e etapas isoladas
 
-- [Resumo por ano](reports/tables/resumo-dados.csv).
-- [Fluxo exclusivo de inclusão/exclusão](reports/tables/fluxo-coorte.csv).
-- [Variáveis por ano, no recorte PE e na coorte elegível](reports/tables/dicionario-variaveis.csv).
+Em um ambiente virtual Python 3.11 fora da pasta do grupo (para manter `data/raw/` limpo para o validador):
 
-Os resultados de desenvolvimento estão na seção E4. A métrica principal é **Average Precision (AP)**; recall, precisão, F2 e carga de alertas são diagnósticos no limiar fixo de 0,5, ainda sem escolha de limiar operacional.
+```bash
+python3.11 -m venv /tmp/g03-venv
+source /tmp/g03-venv/bin/activate
+pip install -r requirements.txt
 
-## Limitações e uso responsável
+# Pipeline completo com cache externo
+python -B -m src.pipeline --config configs/base.yaml \
+  --raw-dir /tmp/g03-raw --processed-dir /tmp/g03-processed
 
-**108.936 registros (52,2738%)** têm hospitalização branca ou ignorada. Das 6.240 hospitalizações registradas, somente 153 atendem às regras de evento futuro e demais filtros. A coorte selecionada não representa todas as hospitalizações ou todas as pessoas com dengue em Pernambuco.
-
-A ampliação de 2022–2024 para 2019–2024 ocorreu devido aos poucos eventos posteriores à notificação, conforme contingência prevista na E1. O esquema de 2019 contém data de nascimento; os posteriores, ano de nascimento. Os campos divergentes não serão usados em X.
-
-Sintomas e comorbidades foram excluídos da análise principal por falta de histórico que comprove quando foram preenchidos. Mesmo com atributos gerais, a avaliação é retrospectiva sob hipótese de disponibilidade; não comprova triagem em tempo real. Há 114 excessos de linhas idênticas no recorte PE, sendo 35 na coorte, sem identificador que permita concluir se são as mesmas pessoas. A E3 agrupou cópias canônicas nos folds; a E4 mantém esse agrupamento na busca interna. Isso não identifica todas as repetições de uma pessoa.
-
-Hospitalização registrada depende também de acesso aos serviços, práticas assistenciais e completude. Não usar para diagnóstico, prescrição, internação automática ou recusa de atendimento. Evitar exposição de pessoas ou de pequenos subgrupos identificáveis. Não alegar redução de óbitos, internações ou transmissão sem evidência própria.
-
-## Estrutura e próximas entregas
-
-`src/data/`: aquisição e auditoria; `configs/dados.json`: fontes congeladas; `reports/`: evidência agregada; `docs/`: proposta e dicionário. `src/features/` implementa os atributos e o pré-processador; `src/evaluation/` contém partições e EDA; `notebooks/` contém a análise executada. `src/models/` contém as quatro referências; `src/evaluation/modeling.py` executa a comparação aninhada. Artigo e slides permanecem para etapas posteriores.
-
-Próxima etapa: E5 — comparação estatística, intervalos de confiança, análise de efeito prático e figuras, respeitando a dependência dos folds e preservando o teste até congelar as decisões.
-
-## Uso de IA
-
-| Parte do trabalho | Ferramenta | Como foi verificado |
-| --- | --- | --- |
-| Apoio à estruturação e redação da proposta e do README, a partir do tema e recorte definidos pelo autor | Codex (OpenAI) | Conferência dos requisitos e consulta à documentação oficial. |
-| Apoio à aquisição, programação da auditoria e documentação da E2 | Codex (OpenAI) | Leitura dos arquivos oficiais, conferência de SHA-256, inspeção do dicionário e geração de tabelas por script. |
-| Apoio à programação da preparação, EDA e verificações E3 | Codex (OpenAI) | Execução com dados oficiais, testes de separação e imputação, inspeção das cinco figuras e execução real do notebook. |
-| Apoio à implementação e documentação da modelagem E4 | Codex (OpenAI) | Execução das 200 avaliações em dados oficiais, nove testes de modelagem, oito de preparação e conferência das tabelas e do validador. |
-| Apoio à interpretação dos requisitos e preparação do repositório | Codex (OpenAI) | Script oficial de criação do grupo, validador do professor, revisão de escopo e hook. |
-
-A equipe é responsável pela revisão final, pelas decisões e pela defesa do conteúdo.
-
-Os hashes dos fontes são calculados em UTF-8 com finais de linha normalizados em LF, para permitir conferência entre Windows e Linux. Os hashes dos dados brutos continuam binários, sem normalização. O notebook é salvo em LF antes de calcular seu hash.
-
-
-## Comparação estatística — E5
-
-A comparação mantém os mesmos 50 folds externos da E4 (5 × 10). A análise principal usa t pareado bilateral com variância corrigida de Nadeau–Bengio, Holm nos seis pares e ICs simultâneos aproximados. Friedman e Wilcoxon são análises exploratórias exigidas pelo roteiro: não corrigem a dependência dos folds e não sustentam sozinhos uma declaração de superioridade.
-
-A árvore tem a maior média, mas árvore − logística apresenta ΔAP = 0,000512904, IC simultâneo 95% [−0,001492041; 0,002517850] e p corrigido–Holm = 0,485133. Não há evidência suficiente de superioridade nem demonstração de equivalência ou utilidade clínica. A AP permanece baixa e a carga de alertas é elevada no limiar diagnóstico.
-
-[Protocolo, tabela de decisão e discussão](docs/decisoes-tecnicas.md#9-comparação-estatística--e5), [resultados completos](reports/estatistica-e5.json) e [comparações pareadas](reports/tables/comparacoes-pareadas-e5.csv).
-
-Reprodução na pasta do grupo, com o ambiente de requirements.txt:
-
-```text
+# Etapas isoladas (opcional)
+python -B -m src.pipeline --config configs/base.yaml --etapa preparacao --raw-dir /tmp/g03-raw --processed-dir /tmp/g03-processed
+python -B -m src.pipeline --config configs/base.yaml --etapa modelagem --processed-dir /tmp/g03-processed
 python -B -m src.pipeline --config configs/base.yaml --etapa estatistica
-python -B tests/test-estatistica.py
+
+# Sensibilidade à deduplicação canônica (opcional)
+python -B -m src.evaluation.sensitivity --processed-dir /tmp/g03-processed
+python -B -m src.evaluation.dedup_modeling --processed-dir /tmp/g03-processed
+python -B -m src.evaluation.statistics --deduplicacao
 ```
 
-Essa etapa confere os agregados publicados da E4 contra o log científico; o teste temporal continua reservado. Três figuras geradas por script:
+### 4.3 Testes e validação oficial da entrega
+
+```bash
+# Testes automatizados (na pasta do grupo)
+python -B tests/test-preparacao.py --processed-dir /tmp/g03-processed
+python -B tests/test-modelagem.py --processed-dir /tmp/g03-processed
+python -B tests/test-estatistica.py
+python -B tests/test-sensibilidade.py --processed-dir /tmp/g03-processed
+python -B tests/test-reprodutibilidade.py
+
+# Validador oficial da disciplina (na raiz do repositório)
+python -B scripts/check_entrega.py --grupo grupo-03 --entrega E6 --strict
+python -B scripts/check_entrega.py --namespace
+```
+
+---
+
+## 5. Resultados principais
+
+Protocolo: validação cruzada repetida 5 × 10 (50 folds externos idênticos entre modelos, agrupados por fingerprint canônico, `SEED=42`), busca interna aninhada em 3 folds, transformações ajustadas exclusivamente em cada treino, sem abrir o teste temporal de 2024.
+
+### 5.1 Comparação no desenvolvimento (coorte original — 82.609 registros, 116 positivos)
+
+| Modelo | Família | AP treino (média) | AP validação (média ± desvio) | ΔAP vs baseline | IC simultâneo 95% vs baseline | p corrigido–Holm vs baseline |
+| --- | --- | ---: | ---: | ---: | --- | ---: |
+| Árvore de decisão | Árvore | 0,005761 | 0,003310 ± 0,001276 | +0,001905 | [+0,000083; +0,003728] | 0,029830 |
+| Regressão logística | Linear | 0,003268 | 0,002797 ± 0,001002 | +0,001392 | [−0,000043; +0,002828] | 0,041416 |
+| Naive Bayes gaussiano | Probabilística | 0,002667 | 0,002256 ± 0,000493 | +0,000852 | [+0,000141; +0,001564] | 0,011043 |
+| Baseline constante | Referência | 0,001404 | 0,001404 ± 0,000024 | — | — | — |
+
+- **Análise principal (E5):** t pareado bilateral com correção de variância de Nadeau–Bengio (`df=49`), correção múltipla de Holm nos 6 pares e intervalos de confiança simultâneos aproximados de 95% (Bonferroni). Friedman (`p = 3,213e-23`, Kendall `W = 0,7189`) e Wilcoxon–Holm são reportados apenas como análise exploratória por não corrigirem a dependência entre folds repetidos.
+- **Árvore vs. Regressão logística:** `ΔAP = +0,000513`, IC simultâneo 95% `[−0,001492; +0,002518]`, `p corrigido–Holm = 0,485133`. **Não há evidência suficiente de superioridade, equivalência ou utilidade clínica** (`model_selected = false`).
+- **Carga de alertas no limiar diagnóstico 0,5:** a árvore sinalizou em média 32,26% dos episódios (recall 50,71%, precisão 0,2225%), demonstrando taxa elevada de falsos positivos e reforçando a ausência de suporte para uso assistencial.
+- **Sensibilidade à deduplicação canônica (82.553 representantes, 116 positivos):** a maior alteração absoluta de AP média foi `0,000017` (árvore), e o contraste árvore vs. logística permaneceu inconclusivo (`ΔAP = +0,000527`, IC 95% `[−0,001460; +0,002514]`, `p corrigido–Holm = 0,469139`).
+
+Tabelas completas geradas por script:
+- [Comparação de modelos (E4)](reports/tables/comparacao-modelos-e4.csv) e [métricas por fold (E4)](reports/tables/metricas-folds-e4.csv)
+- [Comparações pareadas, efeitos e ICs (E5)](reports/tables/comparacoes-pareadas-e5.csv) e [ranks médios](reports/tables/ranks-e5.csv)
+- [Sensibilidade à deduplicação (E4/E5)](reports/tables/comparacao-deduplicacao-e4.csv) e [pares deduplicados](reports/tables/comparacoes-pareadas-e5-deduplicacao.csv)
+
+### 5.2 Figuras geradas por script
+
+- **EDA (E3, somente desenvolvimento):** [classes](reports/figures/eda-01-classes.png), [volume mensal](reports/figures/eda-02-volume.png), [ausência](reports/figures/eda-03-ausencia.png), [idade](reports/figures/eda-04-idade.png) e [intervalo desde sintomas](reports/figures/eda-05-atraso.png) ([notebook executado](notebooks/01-eda-dengue-pernambuco.ipynb)).
+- **Comparação estatística (E5):**
 
 ![AP média e desvio](reports/figures/e5-01-comparacao-ap.png)
 ![Matrizes médias por fold](reports/figures/e5-02-matrizes.png)
 ![Diferenças e ICs simultâneos](reports/figures/e5-03-diferencas.png)
 
-Uso de IA na E5: Codex (OpenAI) apoiou implementação, análise e documentação; verificação por execução sobre os agregados reais da E4, testes de pareamento e multiplicidade e validador oficial.
+---
 
-Verificação E5: doze testes estatísticos, nove de modelagem e oito de preparação aprovados. Evidências em `reports/testes-estatistica-e5.txt`, `reports/testes-modelagem-e5.json` e `reports/testes-preparacao-e5.json`. O validador E5 retornou APROVADO (`reports/validacao-e5.txt`), com o aviso já existente sobre digest do Docker.
+## 6. Limitações
 
-[Revisão de anti-padrões por entrega](docs/revisao-antipadroes.md): achados, correções, evidências e requisitos ainda futuros.
+- **Completude do alvo:** 108.936 registros de PE (52,2738%) têm `HOSPITALIZ` em branco ou ignorado; das 6.240 hospitalizações registradas no estado, apenas 153 atendem às regras de evento posterior à notificação e encerramento válido.
+- **Validade temporal retrospectiva:** a base consolidada do SINAN não tem histórico de versões que comprove quando os campos foram preenchidos ou corrigidos; sintomas e comorbidades da investigação foram excluídos da análise principal por esse motivo.
+- **Ausência de identificador individual:** sem chave de paciente, o agrupamento por fingerprint canônico reduz contaminação de cópias idênticas entre folds, mas não garante que uma mesma pessoa não apareça em episódios distintos.
+- **Desempenho absoluto baixo e descalibração:** a AP permanece muito baixa (~0,0033 frente à prevalência de 0,0014), escores com `class_weight=balanced` não são probabilidades calibradas e o limiar 0,5 é apenas diagnóstico.
+- **Viés de serviço e subnotificação:** hospitalização registrada reflete também acesso à rede, conduta local e preenchimento da ficha, não apenas gravidade biológica.
+- **Dependência entre folds e holdout reservado:** folds de CV repetida são dependentes (tratados de forma aproximada via Nadeau–Bengio); o teste temporal de 2024 permanece fechado nesta entrega (E6) e será avaliado uma única vez após o fechamento final da modelagem/interpretação.
 
+---
 
-## Reformulação temporal após a auditoria E2
+## 7. Uso responsável, LGPD e usos inadequados
 
-Esta decisão substitui a intenção inicial de triagem prospectiva da E1 e qualquer expressão anterior de disponibilidade presumida na origem. Ativa-se a contingência 4 da proposta: a fonte não contém histórico de versões por episódio que comprove o preenchimento dos atributos antes da hospitalização. Não é possível corrigir essa ausência de evidência inventando timestamps, removendo apenas campos clínicos ou tratando uma advertência como validação.
+- **Este modelo não deve ser usado para:**
+  - diagnóstico clínico de dengue ou prescrição médica;
+  - decisão automatizada de internação, triagem, priorização de fila ou recusa/adiamento de atendimento;
+  - ranqueamento ou exposição de indivíduos ou de pequenos subgrupos populacionais identificáveis;
+  - alegação de redução de hospitalizações, mortalidade ou transmissão sem ensaio/validação prospectiva independente.
+- **Privacidade e LGPD:** uso acadêmico exclusivo da disseminação pública desidentificada do Ministério da Saúde; dados brutos e processados permanecem fora do Git; campos de data/ano de nascimento e identificadores de serviços ficam fora dos atributos; nenhuma tentativa de reidentificação é realizada; contagens mensais entre 1 e 19 são suprimidas na EDA.
+- **Equidade e subgrupos:** variáveis como faixa etária, sexo, regional de residência e raça/cor foram preservadas apenas para auditoria agregada de subgrupos (sem inclusão automática de raça/cor ou localização como preditores), evitando células pequenas identificáveis.
 
-**Pergunta ativa:** discriminar retrospectivamente hospitalização registrada com data posterior à notificação, na coorte elegível, a partir de atributos gerais da base consolidada. **Decisão ativa:** avaliar se há fundamento para propor coleta e validação prospectivas; não usar os escores para priorizar atendimento. A ação pertence à equipe do projeto, sem implantação com usuários reais, conforme o escopo do professor.
+### Uso de IA generativa
 
-Idade, sexo, gestação e intervalo desde sintomas são atributos retrospectivos, potencialmente sujeitos a correções tardias. Mês da notificação é derivado da data registrada e também não certifica um snapshot histórico. Hospitalização, internação, encerramento, evolução, classificação final e exames posteriores permanecem fora de X. Datas do desfecho servem exclusivamente à elegibilidade e auditoria. O corte temporal avalia transferência entre períodos de notificação no snapshot consolidado, não simulação de previsão em tempo real.
+| Etapa / Parte do trabalho | Ferramenta | Como foi verificado |
+| --- | --- | --- |
+| E1 — Estruturação e redação da proposta | Codex (OpenAI) | Conferência dos requisitos da disciplina e consulta às fontes oficiais (ONU, SES-PE, SINAN). |
+| E2 — Aquisição, auditoria e dicionário | Codex (OpenAI) | Download dos arquivos oficiais, conferência binária de SHA-256, inspeção do PDF oficial e geração de tabelas por script. |
+| E3 — Preparação, EDA e testes | Codex (OpenAI) | Execução em dados oficiais, 8 testes de vazamento/partição, inspeção das 5 figuras e execução real do notebook. |
+| E4 — Modelagem aninhada e logs | Codex (OpenAI) | Execução real das 200 avaliações externas, 9 testes de modelagem e conferência do log append-only. |
+| E5 — Estatística, revisão de anti-padrões e sensibilidade | Codex (OpenAI) | Execução sobre os agregados reais, validação cruzada contra logs, 12 testes estatísticos e 3 de sensibilidade. |
+| E6 — Docker, reprodutibilidade, testes e README executivo | Antigravity (Google DeepMind) | Build e `docker run` completo em ambiente limpo (339,5 s), conferência de 200/200 APs (`max_diff=0.0`), 38/38 testes dentro do container e `check_entrega.py --entrega E6 --strict`. |
 
-**Critério de aceite:** todas as conclusões e figuras devem dizer avaliação retrospectiva; nenhum ganho de AP comprova antecipação clínica, redução de internações ou benefício assistencial. Uma aplicação de triagem exigiria nova base com coleta na origem, protocolo congelado e validação própria. Nenhuma avaliação do teste reservado é autorizada por esta reformulação.
+A equipe assume integralmente a revisão, as decisões metodológicas e a defesa oral do trabalho.
 
-A unidade permanece episódio de notificação. Sem identificador individual, não se promete separação por pessoa. Cópias canônicas serão agrupadas; uma sensibilidade com uma linha por grupo canônico deve quantificar a influência das coincidências na preparação (E3), no desempenho (E4) e na interpretação estatística (E5), sem declarar essas linhas pacientes duplicados.
+---
 
-
-## Sensibilidade à coincidência canônica — E3
-
-Foi executada preparação com uma linha por grupo canônico no desenvolvimento, preservando a atribuição dos grupos nos mesmos 50 folds. São 82.609 linhas originais e 82.553 representantes (56 excessos retirados), com os mesmos 116 positivos. Em cada treino externo, as medianas de idade e dias desde sintomas tiveram diferença máxima zero. Isso verifica a estabilidade dessas duas estatísticas, não a igualdade do encoding, dos classificadores ou da identidade das pessoas.
-
-Reprodução na pasta do grupo:
-
-```text
-python -B -m src.evaluation.sensitivity --processed-dir CAMINHO_DO_CACHE_PROCESSADO
-python -B tests/test-sensibilidade.py --processed-dir CAMINHO_DO_CACHE_PROCESSADO
-```
-
-O caminho é o mesmo cache externo documentado na reprodução E3. Evidências: `reports/sensibilidade-preparacao-e3.json`, `reports/tables/sensibilidade-preparacao-e3.csv` e `reports/testes-sensibilidade-e3.txt` (três testes aprovados). Apenas desenvolvimento; o teste reservado não é aberto. A sensibilidade de preparação E3 não avalia classificadores. Uma linha por coincidência não equivale a uma linha por paciente e não permite prometer ausência de pessoas repetidas.
-
-
-## Protocolo adicional de sensibilidade — E4
-
-A comparação principal não foi apagada nem usada para escolher uma política de deduplicação mais favorável. O cenário adicional mantém uma linha por `grupo_registro` no desenvolvimento e preserva a atribuição dos grupos aos mesmos 50 folds externos. Cada modelo é reajustado, incluindo preparação e busca em três folds internos, com as mesmas grades, sementes e métrica AP. A análise é exploratória e foi acrescentada após a rodada principal, para cumprir a verificação prevista na E2.
-
-Reprodução, na pasta do grupo e no mesmo ambiente de requirements.txt:
-
-```text
-python -B -m src.evaluation.dedup_modeling --processed-dir CAMINHO_DO_CACHE_PROCESSADO
-```
-
-São publicados um log científico separado (`experiments/runs-deduplicacao.csv`), métricas por fold (`reports/tables/metricas-deduplicacao-e4.csv`), comparação com a rodada original (`reports/tables/comparacao-deduplicacao-e4.csv`) e relatório (`reports/deduplicacao-e4.json`). Checkpoints individuais ficam no cache externo. A retomada confere escores, índices e assinaturas e não acrescenta tarefas duplicadas. Nenhuma avaliação do teste reservado ou afirmação de superioridade é autorizada por esta sensibilidade. A E5 deve repetir a interpretação estatística nos dois cenários, sem escolher o cenário pelo p-valor.
-
-
-### Resultado da sensibilidade E4
-
-Foram concluídas 200 avaliações adicionais reais: 50 por modelo, em 82.553 representantes canônicos e com os mesmos 116 positivos do desenvolvimento. A maior mudança absoluta da AP média entre os quatro modelos foi 0.000017179. Os resultados completos estão em [comparacao-deduplicacao-e4.csv](reports/tables/comparacao-deduplicacao-e4.csv), no README, e em `reports/deduplicacao-e4.json`. Essa mudança descreve sensibilidade à ponderação das coincidências observadas, não prova ausência de pessoas repetidas. A análise estatística dos dois cenários pertence à E5.
-
-
-## Sensibilidade estatística à deduplicação — E5
-
-A análise principal permanece a rodada original. O cenário adicional retira 56 excessos de coincidências canônicas, mantém os 116 positivos e os grupos nos mesmos 50 folds externos; as 200 avaliações são reais, com transformação e busca interna refeitas na E4. Não houve escolha da política de deduplicação pelo p-valor. Ambos os cenários ficam publicados, com logs e identificadores separados.
-
-A análise estatística repete Friedman, pós-testes Wilcoxon–Holm exploratórios e t pareado corrigido–Holm bilateral, com efeitos e ICs simultâneos aproximados de 95% para seis pares. A razão validação/treino é recalculada no cenário deduplicado. A dependência dos folds não desaparece; os resultados permanecem aproximados e relativos a um único dataset retrospectivo.
-
-Para árvore menos logística, após deduplicação: ΔAP = 0.000527143, IC simultâneo aproximado [-0.001459617; 0.002513904], p corrigido–Holm = 0.469139. No cenário original, p = 0.485133. A deduplicação não muda a conclusão de ausência de evidência suficiente de superioridade entre esses dois modelos; não demonstra equivalência, ausência de pessoas repetidas ou benefício clínico.
-
-Reprodução na pasta do grupo:
+## 8. Estrutura desta pasta
 
 ```text
-python -B -m src.evaluation.statistics
-python -B -m src.evaluation.statistics --deduplicacao
-python -B tests/test-estatistica.py
+grupo-03-dengue-pernambuco/
+├── README.md                    ← este README executivo (E6)
+├── Dockerfile                   ← base python:3.11-slim fixada por digest SHA-256 + CMD (E6)
+├── docker-compose.yml           ← execução alternativa com volumes de cache externos (E6)
+├── Makefile                     ← atalhos setup/pipeline/docker/validar/testar (E6)
+├── requirements.txt             ← 12 dependências 100% pinadas com == (E6)
+├── .gitignore / .dockerignore   ← bloqueio de dados brutos, processados e temporários
+├── configs/
+│   ├── base.yaml                ← SEED=42, partição, pré-processamento, CV e grades
+│   └── dados.json               ← URLs, tamanhos e hashes SHA-256 oficiais do SINAN
+├── data/
+│   ├── raw/.gitkeep             ← nunca versionado (download em execução)
+│   └── processed/.gitkeep       ← gerado pelo pipeline
+├── src/
+│   ├── data/                    ← aquisição (adquirir.py), auditoria E2 e carga (prepare.py)
+│   ├── features/                ← transformador GeneralFeatures e ColumnTransformer
+│   ├── models/                  ← baseline + 3 famílias (logística, árvore, Naive Bayes)
+│   ├── evaluation/              ← splits, EDA, modelagem aninhada, estatística e sensibilidade
+│   └── pipeline.py              ← ponto de entrada único executado pelo Docker
+├── notebooks/
+│   └── 01-eda-dengue-pernambuco.ipynb ← EDA executada com 5 visualizações
+├── experiments/
+│   ├── runs.csv                 ← log append-only principal (200 avaliações)
+│   └── runs-deduplicacao.csv    ← log separado da sensibilidade canônica (200 avaliações)
+├── reports/
+│   ├── environment.json         ← versões Python/pacotes, SEED e commit do container (E6)
+│   ├── pipeline-docker-e6.txt   ← evidência de reprodução limpa por terceiro em Docker (E6)
+│   ├── testes-docker-e6.txt     ← log dos 38/38 testes executados no container (E6)
+│   ├── figures/                 ← figuras geradas por script (EDA + E5 + sensibilidade)
+│   └── tables/                  ← tabelas CSV geradas por script
+├── tests/                       ← suítes E3, E4, E5, sensibilidade e reprodutibilidade E6
+├── scripts/                     ← geração de tabelas E2 e executor real de notebook
+├── article/                     ← artigo IMRaD e referências (E7)
+├── slides/                      ← apresentação (E7/E8)
+└── docs/                        ← proposta, dicionário, decisões, protocolo e revisões
 ```
 
-As duas primeiras etapas conferem AP e parâmetros de cada tarefa com seu próprio log científico. O teste adicional rejeita a mistura de métricas deduplicadas com o log da rodada principal.
-
-Evidências do cenário adicional:
-
-- `reports/estatistica-e5-deduplicacao.json`.
-- `reports/tables/comparacao-modelos-e5-deduplicacao.csv`.
-- `reports/tables/comparacoes-pareadas-e5-deduplicacao.csv`.
-- `reports/figures/e5-01-comparacao-ap-deduplicacao.png`.
-- `reports/figures/e5-02-matrizes-deduplicacao.png`.
-- `reports/figures/e5-03-diferencas-deduplicacao.png`.
-
-Essa sensibilidade atende à verificação prevista na auditoria E2. O limite de identificação de pessoas e a ausência de snapshots na origem não podem ser eliminados por código. Por isso a pergunta e a decisão foram reformuladas para avaliação retrospectiva e planejamento de validação prospectiva, conforme a contingência da proposta; não há promessa de triagem ou priorização clínica.
-
-A sensibilidade tem três testes próprios adicionais em `reports/testes-sensibilidade-e5.txt`. A retomada E5 reutiliza os 200 checkpoints da rodada deduplicada E4 e verifica que não altera o log científico; não é uma reprodução independente do treinamento.
-
-[Correções metodológicas por entrega e parâmetros adotados](docs/correcoes-metodologicas.md).
+**Próxima etapa:** E7 — Artigo curto IMRaD (4–8 páginas, ≥ 8 referências, tabelas/figuras por script, análise de erros/subgrupos e declaração de reprodutibilidade com tag `v1.0-entrega`) e slides (8–12 slides).

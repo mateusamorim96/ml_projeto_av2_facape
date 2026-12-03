@@ -182,6 +182,29 @@ A etapa estatística lê `reports/tables/metricas-folds-e4.csv`, confere a ident
 
 Referência da correção: [exemplo oficial do scikit-learn sobre comparação estatística](https://scikit-learn.org/stable/auto_examples/model_selection/plot_grid_search_stats.html). O exemplo mostra a correção de variância; aqui usamos testes bilaterais, multiplicidade e ICs simultâneos. A escolha foi registrada após os resultados E4, como análise exploratória, sem alegação de pré-registro.
 
+## 10. Reprodutibilidade, containerização e verificação limpa — E6
+
+### Decisões de engenharia para ambiente limpo
+
+| Item | Decisão adotada | Alternativa rejeitada e motivo |
+| --- | --- | --- |
+| Imagem base do `Dockerfile` | `python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34` | Tag flutuante sem digest (`python:3.11-slim`) pode mudar de patch/SO ao longo do tempo e gera aviso no validador `--strict`. |
+| Dependências Python | 12 pacotes fixados com `==` em `requirements.txt`, todos instalados via wheels oficiais no build. | Faixas abertas (`>=`) ou ausência de pin comprometeriam a estabilidade numérica. |
+| Ambiente sem binário `git` | `code_revision()` (`src/pipeline.py`) e `revision()` (`src/evaluation/modeling.py`) capturam `OSError` e usam `GIT_COMMIT` (`ARG`/`ENV` no `Dockerfile`) como fallback. | Deixar `subprocess.run(["git", ...])` sem tratamento causava `FileNotFoundError` em containers slim sem `.git`. |
+| Propagação de semente | `SEED=42` e `PYTHONHASHSEED=42` no `Dockerfile`; `random.seed(seed)` e `np.random.seed(seed)` aplicados no `main()` de `src/pipeline.py` antes de qualquer etapa. | Inicializar sementes apenas em `run_preparation()` deixava etapas isoladas sem fixação global no processo. |
+| Registro de ambiente | `reports/environment.json` liberado do `.gitignore` do grupo, enriquecido com todos os 12 pacotes (incluindo `threadpoolctl`), Python, plataforma, `seed` e `commit`. | Manter `reports/environment.json` ignorado pelo template impedia o versionamento exigido na E6. |
+| Volumes em `docker-compose.yml` e `Makefile` | Volumes gerenciados pelo Docker (`g03-raw-cache`, `g03-processed-cache`) no Compose e execução limpa (`docker run --rm grupo-03`) no `Makefile`; caminho do validador corrigido para `../../scripts/check_entrega.py`. | Montar `./data/raw:/app/data/raw:ro` falhava em clone limpo quando o downloader precisava gravar os arquivos oficiais, e montar `./experiments` duplicava linhas no log versionado. |
+
+### Evidência de reprodução por terceiro (Henrique Lima)
+
+- **Comando executado:** `docker build --build-arg GIT_COMMIT=64bf45a88117d70fc98ce622da9717e9d9d1db19 -t grupo-03 .` seguido de `docker run --name g03-e6-run grupo-03` (sem volumes montados e sem cache prévio).
+- **Tempo de execução medido:** 339,5 s (5 min 39 s), de `2026-12-03T01:48:36Z` a `2026-12-03T01:54:15Z`, código de saída `0`.
+- **Conferência numérica:** todas as 200 avaliações externas de validação aninhada (50 folds × 4 modelos) reproduziram exatamente os valores publicados em `reports/tables/metricas-folds-e4.csv` (diferença máxima `0.0` em 6 casas decimais).
+- **Testes no container:** 38/38 testes aprovados em Python 3.11.18/Linux (`8` preparação + `9` modelagem + `12` estatística + `3` sensibilidade + `6` reprodutibilidade).
+- **Artefatos de evidência:** [reports/environment.json](../reports/environment.json), [reports/pipeline-docker-e6.txt](../reports/pipeline-docker-e6.txt) e [reports/testes-docker-e6.txt](../reports/testes-docker-e6.txt).
+- **Escopo preservado:** o teste temporal de 2024 permanece fechado (`escopo.avaliacao_teste: false`).
+
+
 A revisão posterior da E5 tornou o t corrigido a análise principal. Os resultados numéricos não mudaram; Friedman/Wilcoxon continuam exploratórios. Isso não remove a dependência do desenho nem transforma a aproximação em prova confirmatória. Não foi aberto o teste para tentar obter significância.
 
 
