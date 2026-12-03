@@ -1,0 +1,119 @@
+# Configuração base do pipeline — G06
+# Todos os caminhos são relativos à raiz da pasta do grupo.
+# Cada decisão abaixo está justificada em docs/decisoes-tecnicas.md.
+
+project:
+  grupo: G06
+  nome: motivo-abandono-escolar-pnadc
+  ods: 4
+  meta: "4.1"
+  seed: 42
+  n_jobs: -1                # paralelismo do GridSearchCV (-1 = todos os núcleos)
+
+dados:
+  raw: data/raw/            # ignorado pelo Git; só o download grava aqui
+  processed: data/processed/
+  # IBGE — PNAD Contínua, divulgação anual, 2º trimestre (módulo Educação)
+  url_base: "https://ftp.ibge.gov.br/Trabalho_e_Rendimento/Pesquisa_Nacional_por_Amostra_de_Domicilios_continua/Anual/Microdados/Trimestre/Trimestre_2/"
+  padrao_zip: "PNADC_{ano}_trimestre2_[0-9]+\\.zip"
+  padrao_layout: "input_PNADC_trimestre2_[0-9]+\\.txt"
+  anos: [2023, 2024, 2025]  # recorte pós-pandemia (2020–2021 sem módulo)
+  arquivo_base: base-modelagem.csv
+  # universo (igual ao do IBGE): 14–29 anos, não frequenta escola,
+  # nível de instrução abaixo do médio completo (VD3004 1..4) e motivo informado
+  idade_min: 14
+  idade_max: 29
+  niveis_instrucao: [1, 2, 3, 4]
+  variavel_renda: VDI5008   # rendimento habitual domiciliar per capita (R$)
+  salario_minimo:           # R$ vigente no ano (converte renda para salários mínimos)
+    2022: 1212
+    2023: 1320
+    2024: 1412
+    2025: 1518
+  proporcao_teste: 0.2      # holdout por domicílio, estratificado, tocado 1 vez
+
+alvo:
+  coluna: motivo
+  # agrupamento dos 12 códigos da V3034B (questionário PNADC Educação, quesito 34b)
+  classes:
+    trabalho: [1]                 # precisava trabalhar
+    desinteresse: [11]            # não tinha interesse em estudar
+    gravidez: [5]                 # por gravidez (só exibido para mulheres)
+    afazeres_cuidado: [6]         # afazeres domésticos / cuidar de alguém
+    acesso_financeiro: [2, 3, 4]  # sem escola perto, sem vaga/turno, sem dinheiro
+    outros: [7, 8, 9, 10, 12]     # repetência, concluiu o que queria, deficiência, saúde, outro
+
+atributos:
+  numericos: [idade, renda_pc_sm]
+  categoricos: [sexo, cor_raca, regiao, zona]
+
+preprocessamento:
+  imputacao_numerica: mediana
+  indicador_ausencia: true         # renda ausente vira atributo binário
+  log_renda: true                  # renda é assimétrica (ver figura EDA 4)
+  spline_idade_linear: true        # relação idade × motivo é não linear (figura EDA 3)
+  one_hot_min_frequency: 50
+
+validacao:
+  esquema: stratified-group-k-fold  # grupo = domicílio (jovens da mesma casa não se dividem)
+  n_splits: 5
+  n_repeats: 3                      # 5 × 3 = 15 folds idênticos para todos os modelos
+  cv_interna: 3                     # busca de hiperparâmetros (validação aninhada)
+  cv_final: 5                       # busca no treino completo antes do teste
+  metrica_principal: f1_macro
+  metricas_secundarias: [balanced_accuracy, accuracy]
+
+modelos:
+  baseline_majoritaria:
+    familia: trivial
+    parametros: {}
+  baseline_estratificada:
+    familia: trivial
+    parametros: {}
+  regressao_logistica:
+    familia: linear
+    parametros:
+      C: [0.01, 0.1, 1.0, 10.0]
+  knn:
+    familia: distancia
+    parametros:
+      n_neighbors: [25, 75, 150]
+  random_forest:
+    familia: ensemble-bagging
+    parametros:
+      max_depth: [8, 16]
+      min_samples_leaf: [5, 25]
+    fixos:
+      n_estimators: 200
+  hist_gradient_boosting:
+    familia: ensemble-boosting
+    parametros:
+      learning_rate: [0.05, 0.1]
+      max_leaf_nodes: [15, 31]
+    fixos:
+      max_iter: 200
+
+ordem_simplicidade:   # desempate: entre modelos estatisticamente empatados, recomenda o mais simples
+  [baseline_majoritaria, baseline_estratificada, regressao_logistica, knn, random_forest, hist_gradient_boosting]
+
+interpretacao:
+  classe_foco: trabalho            # classe usada para FP/FN na análise de erros
+  subgrupos: [sexo, regiao, cor_raca, zona]
+  permutation_repeats: 10
+
+teste_estatistico:
+  global: friedman
+  pos_teste: nemenyi
+  pares: wilcoxon
+  correcao: holm
+  efeito: cliffs-delta
+  ic: nadeau-bengio                # IC da CV com variância corrigida
+  bootstrap_reamostragens: 10000   # IC no conjunto de teste
+  alpha: 0.05
+
+saidas:
+  tabelas: reports/tables/
+  figuras: reports/figures/
+  ambiente: reports/environment.json
+  runs: experiments/runs.csv
+  readme: README.md
