@@ -1,15 +1,21 @@
 # Comando único alternativo: `docker compose run --rm pipeline`
+# Volumes gerenciados pelo Docker mantêm o cache fora da árvore do repositório.
 services:
   pipeline:
-    build: .
+    build:
+      context: .
+      args:
+        GIT_COMMIT: ${GIT_COMMIT:-sem-git-no-ambiente}
     image: grupo-03-dengue-pernambuco:local
     environment:
       SEED: "42"
       PYTHONHASHSEED: "42"
       MPLBACKEND: "Agg"
     volumes:
-      # dados brutos ficam fora da imagem (não versionados)
-      - ./data/raw:/app/data/raw:ro
-      - ./reports:/app/reports
-      - ./experiments:/app/experiments
+      - g03-raw-cache:/app/data/raw
+      - g03-processed-cache:/app/data/processed
     command: ["python", "-m", "src.pipeline", "--config", "configs/base.yaml"]
+
+volumes:
+  g03-raw-cache:
+  g03-processed-cache:

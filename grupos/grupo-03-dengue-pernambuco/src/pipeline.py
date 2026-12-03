@@ -24,20 +24,25 @@ RAIZ = Path(__file__).resolve().parent.parent
 
 def carregar_config(path):
     cfg = yaml.safe_load(Path(path).read_text("utf-8"))
-    if cfg["project"]["grupo"] != "G03" or cfg["escopo"]["entrega"] not in ["E3", "E4", "E5"]:
-        raise ValueError("Configuracao nao corresponde ao G03 (E3/E4/E5)")
+    if cfg["project"]["grupo"] != "G03" or cfg["escopo"]["entrega"] not in ["E3", "E4", "E5", "E6"]:
+        raise ValueError("Configuracao nao corresponde ao G03 (E3/E4/E5/E6)")
     if cfg["escopo"]["avaliacao_teste"]:
-        raise ValueError("Teste reservado nao pode ser avaliado nas etapas E3/E4/E5")
+        raise ValueError("Teste reservado nao pode ser avaliado nas etapas E3/E4/E5/E6")
     if cfg["escopo"]["entrega"] == "E3" and cfg["escopo"]["treinamento_modelos"]:
         raise ValueError("E3 nao habilita modelagem")
     return cfg
 
 
 def code_revision(group):
-    result = subprocess.run(
-        ["git", "rev-parse", "HEAD"], cwd=group, capture_output=True, text=True
-    )
-    return result.stdout.strip() if result.returncode == 0 else "staging-sem-commit"
+    try:
+        result = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=group, capture_output=True, text=True
+        )
+        if result.returncode == 0 and result.stdout.strip():
+            return result.stdout.strip()
+    except OSError:
+        pass
+    return os.environ.get("GIT_COMMIT", "").strip() or "sem-git-no-ambiente"
 
 
 def code_hashes(group):
@@ -81,7 +86,10 @@ def run_preparation(cfg, group=RAIZ, raw_dir=None, processed_dir=None,
     pd.DataFrame(manifest["folds"]).to_csv(table_dir/"folds-e3.csv", index=False, lineterminator="\n")
     conclusions = save_eda(dev, cfg, figure_dir, table_dir)
     versions = {}
-    for package in ["numpy","pandas","scipy","scikit-learn","matplotlib","seaborn","pyyaml","joblib","nbformat","nbclient","ipykernel"]:
+    for package in [
+        "numpy", "pandas", "scipy", "scikit-learn", "matplotlib", "seaborn",
+        "pyyaml", "joblib", "nbformat", "nbclient", "ipykernel", "threadpoolctl",
+    ]:
         versions[package] = importlib.metadata.version(package)
     evidence = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -114,10 +122,17 @@ def run_preparation(cfg, group=RAIZ, raw_dir=None, processed_dir=None,
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(json.dumps(evidence, ensure_ascii=False, indent=2), "utf-8")
     environment = output/cfg["saidas"]["ambiente"]
+    environment.parent.mkdir(parents=True, exist_ok=True)
     environment.write_text(json.dumps({
-        "commit": evidence["source_commit"], "python": evidence["python"],
-        "packages": versions, "seed": seed,
-    }, indent=2), "utf-8")
+        "generated_at": evidence["generated_at"],
+        "entrega": cfg["escopo"]["entrega"],
+        "commit": evidence["source_commit"],
+        "python": evidence["python"],
+        "platform": platform.platform(),
+        "machine": platform.machine(),
+        "packages": versions,
+        "seed": seed,
+    }, ensure_ascii=False, indent=2) + "\n", "utf-8")
     print(f"[pipeline] desenvolvimento={len(dev)} teste_reservado={len(test)} purgados={len(purged)}", flush=True)
     print(f"[pipeline] {len(folds)} folds congelados; cinco figuras geradas; nenhum modelo treinado", flush=True)
     return evidence
@@ -137,19 +152,22 @@ def main(argv=None):
     if not config_path.is_absolute():
         config_path = RAIZ/config_path
     cfg = carregar_config(config_path)
+    seed = int(cfg["project"]["seed"])
+    random.seed(seed)
+    np.random.seed(seed)
     if args.etapa in [None, "preparacao"]:
         run_preparation(cfg, raw_dir=args.raw_dir, processed_dir=args.processed_dir,
                         output_root=args.output_root, refresh=args.refresh_cache,
                         config_path=config_path)
     if args.etapa == "modelagem" or (args.etapa is None and cfg["escopo"]["treinamento_modelos"]):
         from src.evaluation.modeling import run_modeling
-        # E5 reutiliza o contrato cientifico E4 sem mudar fontes/assinatura.
+        # E5/E6 reutilizam o contrato cientifico E4 sem alterar hiperparametros ou folds.
         modeling_cfg = copy.deepcopy(cfg)
-        if modeling_cfg["escopo"]["entrega"] == "E5":
+        if modeling_cfg["escopo"]["entrega"] in ["E5", "E6"]:
             modeling_cfg["escopo"]["entrega"] = "E4"
         run_modeling(modeling_cfg, RAIZ, processed_dir=args.processed_dir,
                      output_root=args.output_root, new_experiment=args.novo_experimento)
-    if args.etapa == "estatistica" or (args.etapa is None and cfg["escopo"]["entrega"] == "E5"):
+    if args.etapa == "estatistica" or (args.etapa is None and cfg["escopo"]["entrega"] in ["E5", "E6"]):
         from src.evaluation.statistics import run_statistics
         run_statistics(Path(args.output_root or RAIZ))
     return 0

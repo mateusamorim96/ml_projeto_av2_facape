@@ -40,13 +40,21 @@ def source_hashes(group):
 
 
 def revision(group):
-    result = subprocess.run(["git", "rev-parse", "HEAD"], cwd=group, capture_output=True, text=True)
-    return result.stdout.strip() if result.returncode == 0 else "staging-sem-commit"
+    try:
+        result = subprocess.run(["git", "rev-parse", "HEAD"], cwd=group, capture_output=True, text=True)
+        if result.returncode == 0 and result.stdout.strip():
+            return result.stdout.strip()
+    except OSError:
+        pass
+    return os.environ.get("GIT_COMMIT", "").strip() or "sem-git-no-ambiente"
 
 
-def load_development(group, processed, cfg):
+def load_development(group, processed, cfg, output_root=None):
     """Nao le, transforma ou pontua o CSV do teste reservado."""
-    evidence = json.loads((group/cfg["saidas"]["preparacao"]).read_text("utf-8"))
+    prep_path = Path(output_root)/cfg["saidas"]["preparacao"] if output_root else group/cfg["saidas"]["preparacao"]
+    if not prep_path.exists():
+        prep_path = group/cfg["saidas"]["preparacao"]
+    evidence = json.loads(prep_path.read_text("utf-8"))
     manifest = json.loads((processed/"particoes.json").read_text("utf-8"))
     for key in ["data_signature", "partition_hash", "folds_hash", "cutoff", "seed"]:
         if manifest[key] != evidence["partition_manifest"][key]:
@@ -357,7 +365,7 @@ def run_modeling(cfg, group, processed_dir=None, output_root=None, new_experimen
         raise ValueError("Limiar diagnostico invalido")
     processed = Path(processed_dir or os.environ.get("G03_PROCESSED_DIR", group/cfg["dados"]["processed"])).resolve()
     output = Path(output_root or group).resolve()
-    dev, folds, manifest, dev_sha = load_development(group, processed, cfg)
+    dev, folds, manifest, dev_sha = load_development(group, processed, cfg, output_root=output)
     signature = experiment_signature(group, cfg, manifest, dev_sha)
     cache = processed/"modelagem"/signature[:16]
     if new_experiment:

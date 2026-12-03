@@ -39,7 +39,7 @@ saidas:
   preparacao: reports/preparacao-e3.json
   runs: experiments/runs.csv
 escopo:
-  entrega: E5
+  entrega: E6
   treinamento_modelos: true
   avaliacao_teste: false
 modelagem:
