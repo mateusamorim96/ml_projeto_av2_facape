@@ -1,0 +1,4 @@
+Tipo,Perfil,Declarado,Previsto,P(Precisava trabalhar),Margem top-2
+Falso positivo,"Homem, 26 anos, Preta, Sudeste, urbana, renda mais de 2 SM",Sem interesse,Precisava trabalhar,"0,58","0,34"
+Falso negativo,"Mulher, 14 anos, Parda, Norte, urbana, renda 1/2 a 1 SM",Precisava trabalhar,Acesso/financeiro,"0,01","0,17"
+Caso limítrofe,"Homem, 26 anos, Parda, Nordeste, rural, renda 1/4 a 1/2 SM",Precisava trabalhar,Precisava trabalhar,"0,27","0,00"

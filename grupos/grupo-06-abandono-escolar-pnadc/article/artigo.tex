@@ -1,0 +1,351 @@
+% ============================================================
+% Artigo do Projeto AV2 — G06
+% Compilar (depois de rodar o pipeline):  cd article && latexmk -pdf artigo.tex
+% Regra: TODO número vem de ../reports/tables/numeros.tex (macros) e das
+%        tabelas/figuras geradas por src/evaluation/. Nada é digitado à mão.
+% ============================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage[margin=2.2cm]{geometry}
+\captionsetup{font=small,labelfont=bf}
+% figuras e tabelas podem dividir página com o texto (evita páginas só de floats)
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{totalnumber}{5}
+\graphicspath{{../reports/figures/}}
+
+\input{../reports/tables/numeros.tex}
+
+\title{Dá para prever o motivo do abandono escolar pelo perfil do jovem?\\
+\large Classificação multiclasse com microdados da PNAD Contínua (ODS 4, meta 4.1)}
+\author{Ryann Carlos Silva Sousa \and Guilherme Dias de Oliveira \and Daniel Oliveira Damaceno \\ G06 --- Machine Learning --- FACAPE 2026.2 --- Prof. Mateus Silva}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Trazer de volta à escola os 7,7 milhões de jovens brasileiros de 14 a 29 anos que
+não concluíram o ensino médio exige saber por que saíram. Investigamos se o
+principal motivo declarado do abandono pode ser previsto apenas pelo perfil do
+jovem (sexo, idade, cor/raça, região, zona e renda domiciliar per capita). Usamos
+\NTotal{} jovens dos microdados da PNAD Contínua (IBGE), anos \Anos, com o motivo
+agrupado em seis classes. Comparamos dois baselines triviais, regressão logística,
+k-NN, Random Forest e Gradient Boosting em validação cruzada aninhada 5$\times$3,
+agrupada por domicílio, com testes de Friedman, Nemenyi e Wilcoxon-Holm. O melhor
+modelo na CV (\Campeao) atingiu F1-macro de \CampeaoCV{} (IC 95\%
+[\CampeaoICLo; \CampeaoICHi]), contra \BaseCV{} do baseline majoritário e
+\BaseEstCV{} do sorteio estratificado; no teste, o modelo analisado
+(\Interpretado) obteve \InterpretadoTeste{} [\InterpretadoTesteLo;
+\InterpretadoTesteHi]. Os atributos mais informativos foram \ImportanciaUm{} e
+\ImportanciaDois. A principal limitação é estrutural: jovens com o mesmo perfil
+declaram motivos diferentes, o que limita a acurácia atingível a cerca de
+\TetoAcuracia. \RespostaFinal
+\end{abstract}
+
+% ------------------------------------------------------------------
+\section{Introdução}
+
+A meta 4.1 do ODS 4 (Educação de qualidade) estabelece: ``Até 2030, garantir que
+todas as meninas e meninos completem o ensino primário e secundário livre,
+equitativo e de qualidade'' \cite{onu2015agenda,onu2024ods4}; no Brasil, isso
+corresponde à conclusão do ensino fundamental e médio, objetivo também do Plano
+Nacional de Educação \cite{brasil2014pne}. Em 2025, 7,7 milhões de jovens de 14 a 29 anos
+ainda não tinham concluído o ensino médio, e a necessidade de trabalhar foi o
+motivo mais citado (43\%); entre as mulheres, trabalho (26,2\%) e gravidez
+(24,7\%) lideraram \cite{ibge2026educacao}. O Nordeste se destaca pela proporção
+de jovens que deixaram a escola por falta de interesse \cite{ibge2020motivos}.
+
+Na prática, equipes de busca ativa localizam jovens fora da escola antes de saber
+o motivo da saída, e o planejamento de ofertas (EJA noturna, creche, apoio
+pedagógico) costuma usar médias nacionais. Este trabalho pergunta:
+\textbf{dá para prever o principal motivo de abandono escolar a partir do perfil
+do jovem?} A hipótese, falsificável, é que um classificador com seis atributos de
+perfil supera com significância estatística dois baselines triviais em F1-macro.
+
+A decisão apoiada é: \emph{se o modelo indicar ``precisava trabalhar'' com
+probabilidade $\geq 0{,}5$ para um jovem localizado, a equipe de busca ativa da
+secretaria municipal leva à primeira visita, em até 15 dias, a oferta de turno
+noturno/EJA, sem dispensar a pergunta aberta sobre o motivo}. O uso preferencial é
+agregado: somar probabilidades por território para dimensionar ofertas. As
+contribuições são: (i) um pipeline reprodutível que lê os microdados oficiais em
+largura fixa a partir do layout do IBGE; (ii) uma comparação estatística pareada
+entre quatro famílias de modelos; (iii) uma estimativa do teto de previsibilidade
+do motivo pelo perfil; e (iv) uma análise por subgrupo, com recorte de Pernambuco.
+
+% ------------------------------------------------------------------
+\section{Trabalhos relacionados}
+
+Neri \cite{neri2009motivos} usou os suplementos de educação da PNAD para
+classificar os motivos dos ``sem-escola'' em dificuldade de acesso, falta de renda
+e falta de interesse, mostrando que a demanda (desinteresse) pesa tanto quanto a
+oferta; Neri e Osorio \cite{neri2019bolsa} relacionaram essas motivações à
+participação no Bolsa Família. Esses estudos descrevem proporções e efeitos médios,
+sem avaliar a capacidade preditiva do perfil. Na linha de aprendizado de máquina,
+Lakkaraju et al. \cite{lakkaraju2015framework} construíram sistemas de alerta
+precoce com registros escolares de distritos americanos, e Márquez-Vera et al.
+\cite{marquezvera2016early} previram evasão no ensino médio mexicano com dados
+acadêmicos e socioeconômicos de 419 estudantes. Esses trabalhos preveem
+\emph{quem} abandona, usando notas e frequência. Este trabalho muda o alvo para
+\emph{por que} o jovem saiu, usa uma amostra nacional representativa e restringe os
+atributos ao perfil, que é o que uma equipe de busca ativa conhece antes da visita.
+
+% ------------------------------------------------------------------
+\section{Dados}
+
+Os dados são os microdados da PNAD Contínua, divulgação anual do 2º trimestre
+(módulo Educação), anos \Anos{}, revisão de 19/06/2026 reponderada pelo Censo 2022
+\cite{ibge2026microdados}. O universo segue o do IBGE: pessoas de 14 a 29 anos que
+não frequentam escola, com instrução abaixo do médio completo e com o motivo
+informado no quesito 34b (V3034B) \cite{ibgequestionario}. São \NTotal{} jovens:
+\NTreino{} no treino e \NTeste{} no teste, separados por domicílio antes de
+qualquer análise. Os atributos são sexo (V2007), idade (V2009), cor/raça (V2010),
+grande região (UF), zona urbana/rural (V1022) e renda habitual domiciliar per
+capita (VDI5008) convertida em salários mínimos do próprio ano. Os 12 códigos do
+motivo foram agrupados em seis classes por tipo de política pública: trabalho,
+desinteresse, gravidez, afazeres/cuidado, acesso/financeiro (sem escola próxima,
+sem vaga, sem dinheiro) e outros.
+
+A classe mais frequente é ``\MaiorClasse'' (\MaiorClassePct{} do treino) e a menor
+é ``\MenorClasse'' (\MenorClassePct), uma razão de \RazaoDesbal{} vezes
+(Figura~\ref{fig:eda}a). Com pesos amostrais, ``trabalho'' representa
+\TrabalhoPonderado{} e ``desinteresse'' \DesinteressePonderado{}, o que valida a
+extração contra os percentuais publicados pelo IBGE \cite{ibge2026educacao}. Os
+perfis de homens e mulheres são quase opostos: ``trabalho'' responde por
+\TrabalhoHomens{} dos homens e \TrabalhoMulheres{} das mulheres, e gravidez por
+\GravidezMulheres{} das mulheres (Figura~\ref{fig:eda}b). A renda tem
+\RendaNulos{} de ausentes e mediana de \RendaMediana{} salário mínimo per capita.
+Em Pernambuco (n = \NPETreino{} no treino), ``trabalho'' pesa \TrabalhoPE{} e
+``desinteresse'' \DesinteressePE.
+
+\textbf{Ética e LGPD.} Os microdados são anonimizados na origem e não contêm
+nome, endereço ou documento \cite{brasil2018lgpd}. O identificador de domicílio é
+convertido em código opaco usado apenas para agrupar a validação; nenhum dado bruto
+é versionado; tabelas de erro mostram renda em faixas.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.49\linewidth]{figura-eda-1-distribuicao-motivo.png}\hfill
+\includegraphics[width=0.49\linewidth]{figura-eda-2-motivo-por-sexo.png}\\[2pt]
+\includegraphics[width=0.49\linewidth]{figura-eda-3-motivo-por-idade.png}\hfill
+\includegraphics[width=0.49\linewidth]{figura-eda-6-separabilidade.png}
+\caption{Análise exploratória no treino. (a) Distribuição do motivo (amostral e
+ponderada) $\rightarrow$ F1-macro e pesos de classe. (b) Motivo por sexo
+$\rightarrow$ sexo como atributo e análise por subgrupo. (c) Motivo por idade
+$\rightarrow$ spline na idade. (d) Pureza do motivo dentro de cada perfil
+discretizado: a linha tracejada é a acurácia máxima atingível com esses atributos
+(\TetoAcuracia, otimista).}
+\label{fig:eda}
+\end{figure}
+
+% ------------------------------------------------------------------
+\section{Metodologia}
+
+\textbf{Formulação.} Classificação supervisionada multiclasse. A métrica primária é
+o \textbf{F1-macro}, porque as classes são desbalanceadas e cada motivo leva a uma
+ação diferente; acurácia balanceada é secundária.
+
+\textbf{Divisão e pipeline.} O teste (20\%) foi separado com
+\texttt{StratifiedGroupKFold} por domicílio, antes da análise exploratória, e
+tocado uma única vez ao final. Todo o pré-processamento está em \texttt{Pipeline}
+e \texttt{ColumnTransformer} do scikit-learn \cite{pedregosa2011sklearn}, ajustado
+apenas no treino de cada fold: imputação (mediana/moda), indicador de renda
+ausente, $\log(1+x)$ na renda, one-hot nas categorias e, nos modelos lineares e no
+k-NN, padronização e spline cúbica na idade (justificada pela
+Figura~\ref{fig:eda}c).
+
+\textbf{Modelos.} Dois baselines (\texttt{DummyClassifier} majoritário e
+estratificado), regressão logística multinomial (linear, interpretável), k-NN
+(distância), Random Forest \cite{breiman2001random} e Histogram Gradient Boosting
+\cite{ke2017lightgbm} (ensembles), os três últimos e a logística com pesos de
+classe balanceados.
+
+\textbf{Validação e ajuste.} Validação cruzada \texttt{StratifiedGroupKFold}
+5$\times$3 (\NFolds{} folds idênticos para todos os modelos). Em cada fold externo,
+\texttt{GridSearchCV} com CV interna agrupada de 3 folds escolhe os
+hiperparâmetros (validação aninhada); o modelo final de cada família é reajustado
+no treino completo com nova busca e avaliado uma vez no teste. Cada fold é
+registrado em \texttt{experiments/runs.csv}.
+
+\textbf{Testes estatísticos.} Seguindo Demšar \cite{demsar2006statistical}:
+teste de Friedman sobre os \NModelos{} modelos $\times$ \NFolds{} folds pareados,
+pós-teste de Nemenyi (diferença crítica), Wilcoxon signed-rank por par com
+correção de Holm \cite{holm1979simple} e tamanho de efeito de Cliff
+\cite{cliff1993dominance}. Como os folds se sobrepõem, os intervalos de confiança
+da CV usam a variância corrigida de Nadeau--Bengio \cite{nadeau2003inference}. No
+teste, usamos McNemar \cite{dietterich1998approximate} e bootstrap percentil com
+10.000 reamostragens. Regra de decisão (conservadora): uma diferença só é
+considerada significativa se o Wilcoxon-Holm \emph{e} o t corrigido (também com
+Holm) tiverem p $<$ 0,05; entre os modelos sem diferença significativa em relação
+ao campeão, recomenda-se o mais simples.
+
+\textbf{Interpretação.} Importância por permutação no teste \cite{fisher2019all},
+análise de três erros reais (falso positivo, falso negativo e caso limítrofe para
+a classe ``trabalho'') e desempenho por subgrupo \cite{barocas2023fairness}.
+
+% ------------------------------------------------------------------
+\section{Resultados}
+
+A Tabela~\ref{tab:modelos} resume o F1-macro (métrica primária) de cada modelo. O
+teste de Friedman resultou em $\chi^2$ = \FriedmanChi{} (p \FriedmanP), então
+\FriedmanDecisao{} a hipótese nula de desempenho igual entre os modelos. A
+diferença crítica de Nemenyi é \NemenyiCD{} posições de rank
+(Figura~\ref{fig:comparacao}).
+
+\input{../reports/tables/tabela-modelos.tex}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.55\linewidth]{figura-comparacao-modelos.png}\hfill
+\includegraphics[width=0.44\linewidth]{figura-diferenca-critica.png}
+\caption{Esquerda: F1-macro médio na CV com IC 95\% de Nadeau--Bengio (laranja =
+modelo recomendado). Direita: ranks médios e diferença crítica de Nemenyi.}
+\label{fig:comparacao}
+\end{figure}
+
+\textbf{O modelo aprendeu algo além do trivial?} \AprendeuFrase{} O modelo
+recomendado, \Interpretado, ficou \GanhoBase{} acima do baseline majoritário em F1-macro.
+
+\textbf{O campeão é melhor que o segundo colocado?} A diferença entre \Campeao{} e
+\Segundo{} foi de \DifSegundo{} (IC 95\% [\DifSegundoLo; \DifSegundoHi]),
+Wilcoxon-Holm p \PSegundo{}, t corrigido p \PSegundoNB{}, Cliff
+$\delta$ = \CliffSegundo{} (\MagnitudeSegundo); portanto ela
+\SegundoDecisao{} (Tabela~\ref{tab:testes}). \FraseConclusao{} No teste, McNemar
+(\McNemarPar) deu p \McNemarP{} (discordâncias \McNemarB{} e \McNemarC), com
+diferença de F1-macro no IC bootstrap [\McNemarDifLo; \McNemarDifHi].
+
+\input{../reports/tables/tabela-testes.tex}
+
+\textbf{Por classe e por erro.} Com o \Interpretado, a classe mais bem prevista foi
+``\MelhorClasseF'' (F1 = \MelhorClasseFValor) e a pior, ``\PiorClasseF''
+(F1 = \PiorClasseFValor) (Tabela~\ref{tab:classes}, Figura~\ref{fig:interp}). O
+recall de ``\ClasseFoco'' foi \RecallFoco{} (acurácia geral de \InterpretadoAcc,
+contra \BaseAcc{} do baseline que prevê sempre ``trabalho'': a acurácia cai porque o
+modelo deixa de apostar sempre na classe majoritária para acertar as demais); houve \NFP{} falsos positivos e \NFN{} falsos negativos para essa
+classe no teste. A Tabela~\ref{tab:erros} mostra três erros reais.
+
+\input{../reports/tables/tabela-classes.tex}
+\input{../reports/tables/tabela-erros.tex}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.47\linewidth]{figura-matriz-confusao.png}\hfill
+\includegraphics[width=0.51\linewidth]{figura-importancia-atributos.png}
+\caption{Esquerda: matriz de confusão normalizada por linha no teste. Direita:
+queda do F1-macro ao embaralhar cada atributo (importância por permutação).}
+\label{fig:interp}
+\end{figure}
+
+\textbf{Importância.} Embaralhar \ImportanciaUm{} derruba o F1-macro em
+\ImportanciaUmValor, seguido de \ImportanciaDois{} e \ImportanciaTres; o atributo
+menos útil foi \ImportanciaUltimo. Na regressão logística, o atributo mais
+importante foi \ImportanciaLRUm. A plausibilidade pode ser conferida na análise
+exploratória: sexo e idade separam os motivos ligados a trabalho, gravidez e
+cuidado (Figura~\ref{fig:eda}b--c).
+
+\textbf{Subgrupos.} A maior diferença de F1-macro entre níveis foi de \GapSexo{}
+por sexo, \GapRegiao{} por região, \GapCor{} por cor/raça e \GapZona{} por zona; o
+pior subgrupo foi \PiorSubgrupo{} (F1-macro \PiorSubgrupoF, n = \PiorSubgrupoN).
+Em Pernambuco, o F1-macro no teste foi \PEF{} (n = \PEN)
+(Figura~\ref{fig:subgrupos}; tabela completa em
+\texttt{reports/tables/tabela-subgrupos.csv}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\linewidth]{figura-subgrupos.png}
+\caption{F1-macro no teste por subgrupo (tracejado: desempenho geral).}
+\label{fig:subgrupos}
+\end{figure}
+
+% ------------------------------------------------------------------
+\section{Discussão}
+
+O perfil carrega sinal sobre o motivo do abandono, mas pouco: o melhor F1-macro
+fica longe de 1 e perto do limite que a própria estrutura dos dados impõe. A
+Figura~\ref{fig:eda}d mostra por quê: dentro de um mesmo perfil, jovens declaram
+motivos diferentes, e nenhum classificador com esses seis atributos supera a
+acurácia de \TetoAcuracia{} nas \NPerfis{} combinações observadas. Esse resultado é
+coerente com a literatura: Neri \cite{neri2009motivos} já apontava que motivos de
+demanda (desinteresse) e de oferta convivem em todos os estratos de renda, e os
+sistemas de alerta que atingem alto desempenho \cite{lakkaraju2015framework,
+marquezvera2016early} dependem de notas e frequência, informação que não está no
+perfil.
+
+O sinal que existe concentra-se em \ImportanciaUm{} e \ImportanciaDois{}
+(Figura~\ref{fig:interp}). Na análise exploratória, gravidez e cuidado quase só
+aparecem entre mulheres, e a composição dos motivos muda com a idade. Isso cria o
+principal risco ético: um modelo que ``presume'' gravidez para mulheres
+jovens de baixa renda reproduz um estereótipo \cite{barocas2023fairness}. Por isso
+a decisão proposta usa a probabilidade apenas como ponto de partida da visita e
+privilegia o uso agregado, em que erros individuais se compensam: a distribuição
+prevista de motivos de um território é mais confiável que o rótulo de um jovem.
+
+Para a ODS 4, o impacto prático é modesto: o modelo ajuda a dimensionar ofertas
+(vagas noturnas, creche) por território, mas não identifica o motivo de cada jovem.
+
+\textbf{Usos inadequados.} Este modelo não deve ser usado para decidir sozinho o
+atendimento de um jovem, negar ou condicionar vaga, bolsa ou benefício, presumir
+gravidez, trabalho ou desinteresse de alguém por sexo, cor/raça ou renda, nem para
+ranquear pessoas ou escolas \cite{mitchell2019model}.
+
+% ------------------------------------------------------------------
+\section{Limitações}
+
+\textbf{Validade de construto:} o motivo é retrospectivo (``na época'') e único,
+quando muitas saídas têm várias causas; ``gravidez'' só é perguntada a mulheres.
+\textbf{Validade interna:} folds de CV repetida não são independentes, então os
+p-valores são aproximados (mitigado pelo t corrigido); o modelo ignora o desenho
+amostral complexo (pesos usados só na descrição). \textbf{Vazamento residual:}
+controlado pelo split por domicílio; não há variáveis medidas após o desfecho.
+\textbf{Mudança de distribuição:} programas de permanência criados a partir de
+2024 podem alterar os motivos. \textbf{Validade externa:} a PNAD não é
+representativa por município; o recorte de Pernambuco é estadual. Com mais tempo e
+dados, incluiríamos composição do domicílio e ocupação, calibração de
+probabilidades e validação temporal (treinar em 2023--2024, testar em 2025).
+
+% ------------------------------------------------------------------
+\section{Conclusão}
+
+\RespostaCurta: o melhor modelo atingiu F1-macro de \CampeaoCV{} na CV, contra
+\BaseEstCV{} do sorteio estratificado e \BaseCV{} do baseline majoritário
+(superou os dois baselines com significância: \AprendeuTrivial), com teto baixo,
+porque jovens com o mesmo perfil declaram motivos diferentes. \RespostaFinal
+
+% ------------------------------------------------------------------
+\section*{Declaração de reprodutibilidade}
+Código, configuração e documentação:
+\url{https://github.com/mateusamorim96/ml_projeto_av2_facape}, pasta
+\texttt{grupos/grupo-06-abandono-escolar-pnadc}, tag \texttt{v1.0-entrega}.
+Comando único: \texttt{docker compose run --rm pipeline} (imagem
+\texttt{python:3.11-slim}, dependências fixadas em \texttt{requirements.txt},
+\texttt{SEED}=\Seed). Os dados são baixados do IBGE e verificados por
+\texttt{sha256} (\texttt{reports/tables/manifesto-dados.csv}); versões e commit em
+\texttt{reports/environment.json}.
+
+\section*{Uso de IA generativa}
+O assistente Claude (Anthropic) foi usado para estruturar o código do pipeline,
+os testes estatísticos, a documentação e o rascunho deste texto e dos slides. A
+verificação incluiu: execução ponta a ponta do pipeline e de um teste automatizado,
+conferência das categorias da V3034B no questionário oficial, conferência das
+referências e revisão crítica de cada seção pelos autores. Todos os números vêm do
+código executado sobre os microdados do IBGE. A responsabilidade técnica é
+integralmente dos autores.
+
+{\small
+\bibliographystyle{plain}
+\bibliography{referencias}}
+
+\end{document}

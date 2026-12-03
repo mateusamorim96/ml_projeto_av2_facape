@@ -1,0 +1,7 @@
+modelo,rank_medio
+hist_gradient_boosting,1.3333333333333333
+regressao_logistica,1.8
+random_forest,2.8666666666666667
+knn,4.0
+baseline_estratificada,5.0
+baseline_majoritaria,6.0

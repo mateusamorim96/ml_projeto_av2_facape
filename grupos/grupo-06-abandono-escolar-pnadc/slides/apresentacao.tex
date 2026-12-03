@@ -1,0 +1,164 @@
+% Slides G06 — 10 min + 5 min de arguição. Compilar depois do pipeline:
+%   cd slides && latexmk -pdf apresentacao.tex
+% Números vêm de ../reports/tables/numeros.tex (gerado pelo pipeline).
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\definecolor{azul}{HTML}{257DE0}
+\definecolor{laranja}{HTML}{F47230}
+\setbeamercolor{frametitle}{fg=azul}
+\setbeamercolor{structure}{fg=azul}
+\setbeamerfont{frametitle}{series=\bfseries}
+\graphicspath{{../reports/figures/}}
+\input{../reports/tables/numeros.tex}
+
+\title{Dá para prever o motivo do abandono escolar\\pelo perfil do jovem?}
+\subtitle{ODS 4 · meta 4.1 · PNAD Contínua 2023--2025}
+\author{G06 --- Ryann Carlos Silva Sousa · Guilherme Dias de Oliveira · Daniel Oliveira Damaceno}
+\institute{Machine Learning · FACAPE 2026.2 · Prof. Mateus Silva}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+% 1 — ODS, tema e decisão
+\begin{frame}{1 · Problema e decisão}
+\begin{columns}[T]
+\column{0.5\linewidth}
+\begin{itemize}
+  \item 7,7 milhões de jovens (14--29) sem ensino médio em 2025 (IBGE)
+  \item A oferta certa depende do \textbf{motivo}: trabalho $\rightarrow$ turno noturno; gravidez/cuidado $\rightarrow$ creche; desinteresse $\rightarrow$ abordagem pedagógica
+  \item A busca ativa conhece o \textbf{perfil} antes de conhecer o motivo
+\end{itemize}
+\column{0.48\linewidth}
+\begin{block}{Decisão}
+Se o modelo indicar \textbf{``trabalho'' com p $\geq$ 0,5}, a equipe de busca ativa leva à 1ª visita, em até 15 dias, a oferta de EJA/turno noturno --- \emph{sem dispensar a pergunta aberta}.
+\end{block}
+\small FP: oferta errada na visita (custo baixo). FN: abordagem genérica (custo médio).
+\end{columns}
+\end{frame}
+
+% 2 — dados e riscos
+\begin{frame}{2 · Dados e riscos}
+\begin{columns}[T]
+\column{0.45\linewidth}
+\begin{itemize}
+  \item IBGE, PNAD Contínua, 2º tri, módulo Educação (V3034B)
+  \item \textbf{\NTotal} jovens (\Anos), 6 atributos de perfil
+  \item Alvo em 6 classes; maior: \MaiorClasse{} (\MaiorClassePct)
+  \item LGPD: microdado anonimizado, domicílio vira hash, nada versionado
+  \item Risco: modelo que ``presume'' gravidez por ser mulher
+\end{itemize}
+\column{0.53\linewidth}
+\includegraphics[width=\linewidth]{figura-eda-2-motivo-por-sexo.png}
+\end{columns}
+\end{frame}
+
+% 3 — método
+\begin{frame}{3 · Método e protocolo de validação}
+\begin{itemize}
+  \item Teste (20\%) separado \textbf{por domicílio} antes da EDA; tocado 1 vez
+  \item \texttt{Pipeline} + \texttt{ColumnTransformer}: mediana, $\log(1+x)$ na renda, spline na idade, one-hot
+  \item Baselines (majoritário, estratificado) + logística, k-NN, Random Forest, Gradient Boosting
+  \item CV \texttt{StratifiedGroupKFold} 5$\times$3 = \NFolds{} folds idênticos; \texttt{GridSearchCV} aninhado
+  \item Métrica primária: \textbf{F1-macro} (classes desbalanceadas, todas importam)
+  \item Friedman + Nemenyi, Wilcoxon-Holm, Cliff $\delta$, IC de Nadeau--Bengio, McNemar, bootstrap
+\end{itemize}
+\end{frame}
+
+% 4 — resultados com IC e teste
+\begin{frame}{4 · Resultados: F1-macro com IC 95\%}
+\begin{columns}[T]
+\column{0.56\linewidth}
+\includegraphics[width=\linewidth]{figura-comparacao-modelos.png}
+\column{0.42\linewidth}
+\small
+\begin{itemize}
+  \item Campeão: \textbf{\Campeao} --- \CampeaoCV{} [\CampeaoICLo; \CampeaoICHi]
+  \item Baselines: \BaseCV{} (majoritário), \BaseEstCV{} (estratificado)
+  \item Friedman p \FriedmanP{} $\rightarrow$ \FriedmanDecisao{} H0
+  \item Campeão vs. \Segundo: $\Delta$ = \DifSegundo, p \PSegundo, $\delta$ = \CliffSegundo
+  \item Aprendeu além do trivial? \textbf{\AprendeuTrivial}
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{4 · A diferença é real?}
+\centering
+\includegraphics[width=0.75\linewidth]{figura-diferenca-critica.png}\\[4pt]
+\begin{minipage}{0.85\linewidth}\small \FraseConclusao\end{minipage}
+\end{frame}
+
+% 5 — interpretação e impacto
+\begin{frame}{5 · O que o modelo aprende e onde erra}
+\begin{columns}[T]
+\column{0.48\linewidth}
+\includegraphics[width=\linewidth]{figura-importancia-atributos.png}
+\small Mais importantes: \ImportanciaUm, \ImportanciaDois.
+\column{0.48\linewidth}
+\includegraphics[width=0.92\linewidth]{figura-matriz-confusao.png}
+\small Melhor classe: \MelhorClasseF{} (F1 \MelhorClasseFValor); pior: \PiorClasseF{} (\PiorClasseFValor).
+\end{columns}
+\end{frame}
+
+\begin{frame}{5 · Subgrupos e o teto de previsibilidade}
+\begin{columns}[T]
+\column{0.58\linewidth}
+\includegraphics[width=\linewidth]{figura-subgrupos.png}
+\small Pior subgrupo: \PiorSubgrupo{} (F1 \PiorSubgrupoF). Pernambuco: \PEF{} (n = \PEN).
+\column{0.4\linewidth}
+\includegraphics[width=\linewidth]{figura-eda-6-separabilidade.png}
+\small Mesmo perfil, motivos diferentes: teto $\approx$ \TetoAcuracia.
+\end{columns}
+\end{frame}
+
+% 6 — limitações
+\begin{frame}{6 · Limitações e uso responsável}
+\begin{itemize}
+  \item Motivo retrospectivo e único; ``gravidez'' só perguntada a mulheres
+  \item Folds de CV repetida não são independentes (por isso o t corrigido)
+  \item Modelo sem pesos amostrais; PNAD não representa município
+  \item Políticas de permanência pós-2024 podem mudar os motivos
+\end{itemize}
+\begin{alertblock}{Não usar para}
+decidir sozinho o atendimento, negar vaga/benefício, presumir gravidez ou trabalho por sexo, cor ou renda, ranquear pessoas ou escolas.
+\end{alertblock}
+\end{frame}
+
+% 7 — demonstração
+\begin{frame}[fragile]{7 · Reprodução com um comando}
+\begin{verbatim}
+git clone https://github.com/mateusamorim96/ml_projeto_av2_facape
+cd ml_projeto_av2_facape/grupos/grupo-06-abandono-escolar-pnadc
+docker compose run --rm pipeline     # baixa do IBGE + roda tudo
+\end{verbatim}
+\begin{itemize}
+  \item Imagem \texttt{python:3.11-slim}, \texttt{requirements.txt} com \texttt{==}, SEED = \Seed
+  \item \texttt{sha256} dos dados em \texttt{manifesto-dados.csv}; versões em \texttt{environment.json}
+  \item Tabelas do artigo e destes slides geradas por script (\texttt{numeros.tex})
+\end{itemize}
+\end{frame}
+
+% 8 — repositório e o que faria diferente
+\begin{frame}{8 · Conclusão e o que faríamos diferente}
+\begin{block}{Resposta}
+\RespostaCurta. \RespostaFinal
+\end{block}
+\begin{itemize}
+  \item Com mais dados: composição do domicílio, ocupação, filhos
+  \item Calibrar probabilidades para o uso agregado por território
+  \item Validação temporal: treinar 2023--2024, testar 2025
+\end{itemize}
+\end{frame}
+
+\end{document}
