@@ -24,10 +24,10 @@ pipeline:
 	$(PY) -B -m src.pipeline --config $(CONFIG)
 
 docker-build:
-	docker build --build-arg GIT_COMMIT=$$(git rev-parse HEAD 2>/dev/null || echo sem-git-no-ambiente) -t $(IMAGEM) .
+	$(PY) scripts/docker-e6.py build --image $(IMAGEM)
 
 docker:
-	docker run --rm $(IMAGEM)
+	$(PY) scripts/docker-e6.py run --image $(IMAGEM)
 
 validar:
 	$(PY) -B ../../scripts/check_entrega.py --grupo grupo-03 --entrega $(E) --strict

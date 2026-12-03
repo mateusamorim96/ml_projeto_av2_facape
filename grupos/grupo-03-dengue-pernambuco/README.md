@@ -9,7 +9,7 @@
 | --- | --- | --- |
 | Victor Brito | 25982 | Aquisição/auditoria de dados, pipeline de preparação, modelagem aninhada e análise estatística |
 | Henrique Lima | 25796 | Containerização Docker, reprodutibilidade em ambiente limpo, testes de integração e README executivo |
-| Ian Gabriel | 26073 | Revisão metodológica, conferência de requisitos/anti-padrões, testes e apoio à documentação |
+| Ian Gabriel | 26073 | Responsável pela apresentação do projeto e defesa oral (E8) |
 
 Todos os integrantes compreendem e defendem todas as etapas (dados, código, estatística, Docker e limitações).
 
@@ -71,34 +71,41 @@ Esta formulação aplica a **contingência 4** da proposta: a base pública cons
 
 ### 4.1 Via Docker (ambiente limpo — método recomendado)
 
-Na pasta `grupos/grupo-03-dengue-pernambuco/`:
+Na pasta `grupos/grupo-03-dengue-pernambuco/`, com Python 3.10+ (somente biblioteca padrão no host), Git e Docker Desktop em execução:
 
 ```bash
-# 1. Construir a imagem (base python:3.11-slim fixada por digest SHA-256)
-docker build --build-arg GIT_COMMIT=$(git rev-parse HEAD) -t grupo-03 .
+# Constrói a imagem, identifica as fontes e executa com saídas persistentes
+python scripts/docker-e6.py run
 
-# 2. Executar o pipeline completo ponta a ponta em ambiente limpo
-docker run --rm grupo-03
+# Alternativa Compose com os mesmos registros e cache em volumes Docker
+python scripts/docker-e6.py compose
+
+# Reprodução completa com testes e comparação das 200 APs publicadas
+python scripts/docker-e6.py run --verify
 ```
 
-Alternativa com `docker compose` (usa volumes gerenciados pelo Docker para cache externo, sem gravar na árvore do repositório):
+O script fornece automaticamente o commit de origem e o estado de alterações locais ao build. Cada execução cria uma pasta nova em `outputs/<data-UTC>-<identificador>/`, ignorada pelo Git, com log, tabelas, figuras, `experiments/runs.csv` e `reports/environment.json`. Essa pasta permanece no computador após a remoção do container. O fluxo direto não monta caches; o Compose reutiliza apenas os caches de dados. Uma pasta nova por execução mantém os logs científicos separados.
+
+O relatório de ambiente inclui `commit` e `provenance`: `git_commit`, `git_dirty`, `source_sha256` e hashes individuais das fontes. Se `git_dirty=true`, o commit identifica a base e o snapshot identifica as alterações efetivamente testadas. A imagem confere esse snapshot durante a execução. Não se deve apresentar uma árvore modificada como reprodução exata de um commit limpo.
+
+Via Makefile, `make docker` executa o mesmo fluxo com build e saída persistente (`PY=python` se necessário).
+
+Para usar Docker diretamente em Bash:
 
 ```bash
-docker compose run --rm pipeline
+docker build --build-arg GIT_COMMIT="$(git rev-parse HEAD)" \
+  --build-arg GIT_DIRTY="$(test -z "$(git status --porcelain -- .)" && echo false || echo true)" \
+  -t grupo-03 .
+mkdir -p outputs/manual
+docker run --rm --mount "type=bind,source=$(pwd)/outputs/manual,target=/outputs" grupo-03
 ```
 
-Ou via `Makefile`:
+Use uma pasta de saída nova para uma rodada independente. O build básico `docker build -t grupo-03 .` também funciona, mas sem argumentos não consegue descobrir o commit do repositório pai: registra essa ausência e identifica as fontes pelo SHA-256. O wrapper acima é o caminho recomendado para registrar também o Git. O Compose exige os metadados e recebe ambos automaticamente pelo wrapper.
 
-```bash
-make docker-build && make docker
-```
-
-- **O que o comando único executa:** download oficial dos 7 recursos do SINAN (~418 MB) com verificação SHA-256, auditoria do fluxo E2, partição temporal e congelamento dos 50 folds (E3), geração das 5 figuras de EDA, 200 avaliações de validação cruzada aninhada com 4 famílias/referências (E4), análise estatística com t pareado corrigido de Nadeau–Bengio + Holm + ICs simultâneos + 3 figuras (E5) e gravação de `reports/environment.json` (E6).
-- **Tempo estimado medido:**
-  - **Build inicial da imagem:** ~8 min (dependente da banda de rede para download das wheels; rebuilds com cache levam < 2 s).
-  - **Execução completa em container limpo (`docker run`):** **5 min 39 s** (339,5 s) medidos em Docker Desktop (Linux/WSL2 x86_64, `SEED=42`), incluindo download de ~418 MB + preparação + 200 avaliações aninhadas + estatística.
-- **Saídas geradas:** `reports/tables/`, `reports/figures/`, `reports/environment.json`, `reports/preparacao-e3.json`, `reports/modelagem-e4.json`, `reports/estatistica-e5.json` e `experiments/runs.csv`.
-- **Evidência de reprodução por terceiro:** reproduzido em ambiente limpo Linux/Docker por Henrique Lima ([reports/pipeline-docker-e6.txt](reports/pipeline-docker-e6.txt), [reports/environment.json](reports/environment.json) e [reports/testes-docker-e6.txt](reports/testes-docker-e6.txt)), com **200/200 avaliações idênticas** (diferença máxima de `0.0` em 6 casas decimais frente à tabela publicada da E4) e **38/38 testes aprovados**.
+- **Etapas:** download dos 7 recursos oficiais (~418 MB) com SHA-256, auditoria E2, preparação e 5 figuras E3, 200 avaliações aninhadas E4, estatística e 3 figuras E5, ambiente e snapshot E6. O teste temporal permanece fechado.
+- **Estimativa histórica:** build inicial ~8 min e pipeline 5 min 39 s no ambiente original; rede e hardware podem alterar esses tempos.
+- **Evidência original:** os registros `reports/pipeline-docker-e6.txt` e `reports/testes-docker-e6.txt` documentam a execução relatada por Henrique. O ambiente original está preservado em `reports/environment-e6-original.json`. O hash informado naquela execução era da E5, portanto esses registros não identificam integralmente as fontes da E6.
+- **Verificação das correções:** pipeline em 352,8 s (~5 min 53 s), **41/41 testes aprovados** e **200/200 APs iguais em seis casas**. Consulte `reports/verificacao-docker-e6.json`, o ambiente atualizado e os logs `reports/verificacao-*.txt`. São registros gerados pela nova execução; não substituem o histórico por afirmações manuais.
 
 ### 4.2 Execução local (Python 3.11) e etapas isoladas
 
@@ -239,7 +246,7 @@ grupo-03-dengue-pernambuco/
 │   ├── runs.csv                 ← log append-only principal (200 avaliações)
 │   └── runs-deduplicacao.csv    ← log separado da sensibilidade canônica (200 avaliações)
 ├── reports/
-│   ├── environment.json         ← versões Python/pacotes, SEED e commit do container (E6)
+│   ├── environment.json         ← ambiente, commit de origem, alterações locais e snapshot das fontes
 │   ├── pipeline-docker-e6.txt   ← evidência de reprodução limpa por terceiro em Docker (E6)
 │   ├── testes-docker-e6.txt     ← log dos 38/38 testes executados no container (E6)
 │   ├── figures/                 ← figuras geradas por script (EDA + E5 + sensibilidade)
@@ -252,3 +259,9 @@ grupo-03-dengue-pernambuco/
 ```
 
 **Próxima etapa:** E7 — Artigo curto IMRaD (4–8 páginas, ≥ 8 referências, tabelas/figuras por script, análise de erros/subgrupos e declaração de reprodutibilidade com tag `v1.0-entrega`) e slides (8–12 slides).
+
+## 9. Histórico e participação
+
+A participação de Ian Gabriel está definida como responsável pela apresentação do projeto e defesa oral (E8). Essa atividade faz parte da divisão de responsabilidades da equipe e será evidenciada na apresentação. Todos os integrantes continuam responsáveis por compreender o projeto e responder à arguição, conforme os requisitos da disciplina.
+
+No recorte revisado da E6, anterior às correções de reprodutibilidade, há 21 commits na pasta do grupo, entre 01 e 03/12/2026, com autoria de Victor Brito e Henrique Lima. A responsabilidade de Ian pela apresentação não equivale a autoria de commits. O requisito de contribuições no Git distribuídas por quatro semanas e presença de todos os integrantes permanece sem comprovação integral nesse histórico; datas e autorias devem corresponder ao trabalho efetivamente realizado.

@@ -1,0 +1,17 @@
+test_deduplicated_metrics_match_own_log (__main__.StatisticsTests.test_deduplicated_metrics_match_own_log) ... ok
+test_deduplicated_round_cannot_use_primary_log (__main__.StatisticsTests.test_deduplicated_round_cannot_use_primary_log) ... ok
+test_duplicate_rejected (__main__.StatisticsTests.test_duplicate_rejected) ... ok
+test_holm_known_values (__main__.StatisticsTests.test_holm_known_values) ... ok
+test_manual_metric_edit_rejected_against_log (__main__.StatisticsTests.test_manual_metric_edit_rejected_against_log) ... ok
+test_mismatched_sizes_rejected (__main__.StatisticsTests.test_mismatched_sizes_rejected) ... ok
+test_missing_experiment_identity_rejected (__main__.StatisticsTests.test_missing_experiment_identity_rejected) ... ok
+test_missing_fold_rejected (__main__.StatisticsTests.test_missing_fold_rejected) ... ok
+test_negative_confusion_counts_rejected (__main__.StatisticsTests.test_negative_confusion_counts_rejected) ... ok
+test_pairing_is_order_independent (__main__.StatisticsTests.test_pairing_is_order_independent) ... ok
+test_published_metrics_match_scientific_log (__main__.StatisticsTests.test_published_metrics_match_scientific_log) ... ok
+test_wrong_positive_counts_rejected (__main__.StatisticsTests.test_wrong_positive_counts_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.414s
+
+OK

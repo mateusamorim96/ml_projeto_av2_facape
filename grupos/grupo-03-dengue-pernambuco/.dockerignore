@@ -1,4 +1,6 @@
 .git
+outputs
+source-provenance.json
 .gitignore
 .venv
 __pycache__

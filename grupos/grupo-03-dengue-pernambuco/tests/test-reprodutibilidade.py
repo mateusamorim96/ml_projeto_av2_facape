@@ -5,12 +5,14 @@ import os
 import re
 import sys
 import unittest
+import tempfile
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src.pipeline import carregar_config, code_revision
 from src.evaluation.modeling import revision
+from src.provenance import source_snapshot, provenance
 
 
 class ReproducibilityTests(unittest.TestCase):
@@ -58,20 +60,52 @@ class ReproducibilityTests(unittest.TestCase):
         self.assertNotIn(" ../scripts/check_entrega.py", text)
 
     def test_environment_json_matches_requirements_and_seed(self):
-        env_path = ROOT / "reports/environment.json"
+        env_path = Path(os.environ.get("G03_ENVIRONMENT_REPORT", ROOT / "reports/environment.json"))
         self.assertTrue(env_path.is_file(), "reports/environment.json ausente")
         data = json.loads(env_path.read_text("utf-8"))
         for key in ("commit", "python", "packages", "seed"):
             self.assertIn(key, data)
         self.assertEqual(data["seed"], 42)
-        req_pkgs = [
-            ln.split("==", 1)[0].strip().lower()
+        requirements = dict(
+            ln.strip().lower().split("==", 1)
             for ln in (ROOT / "requirements.txt").read_text("utf-8").splitlines()
             if ln.strip() and not ln.strip().startswith("#")
-        ]
+        )
         env_pkgs = {k.lower(): v for k, v in data["packages"].items()}
-        for pkg in req_pkgs:
-            self.assertIn(pkg, env_pkgs)
+        for pkg, version in requirements.items():
+            self.assertEqual(env_pkgs[pkg], version)
+
+    def test_source_fingerprint_changes_when_code_changes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ("Dockerfile", "docker-compose.yml", "Makefile", "requirements.txt", ".dockerignore"):
+                (root / name).write_text("initial\n", "utf-8")
+            before = source_snapshot(root)
+            (root / "Dockerfile").write_text("changed\n", "utf-8")
+            self.assertNotEqual(before["source_sha256"], source_snapshot(root)["source_sha256"])
+
+    def test_provenance_rejects_sources_changed_after_build(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ("Dockerfile", "docker-compose.yml", "Makefile", "requirements.txt", ".dockerignore"):
+                (root / name).write_text("initial\n", "utf-8")
+            built = dict(source_snapshot(root), git_commit="abc1234", git_dirty="true")
+            (root / "source-provenance.json").write_text(json.dumps(built), "utf-8")
+            self.assertEqual(provenance(root)["git_commit"], "abc1234")
+            self.assertEqual(provenance(root)["git_dirty"], "true")
+            (root / "requirements.txt").write_text("changed\n", "utf-8")
+            with self.assertRaisesRegex(ValueError, "Fontes diferem"):
+                provenance(root)
+
+    def test_source_fingerprint_is_stable_across_line_endings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ("Dockerfile", "docker-compose.yml", "Makefile", "requirements.txt", ".dockerignore"):
+                (root / name).write_bytes(b"first\r\nsecond\r\n")
+            before = source_snapshot(root)
+            for path in root.iterdir():
+                path.write_bytes(path.read_bytes().replace(b"\r\n", b"\n"))
+            self.assertEqual(before["source_sha256"], source_snapshot(root)["source_sha256"])
 
 
 if __name__ == "__main__":

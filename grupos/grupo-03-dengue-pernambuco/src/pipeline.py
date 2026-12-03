@@ -18,6 +18,7 @@ from src.data.prepare import load_cohort, text_sha256
 from src.features.build import build_preprocessor, source_features, NUMERIC
 from src.evaluation.splits import temporal_split, shared_folds, freeze_partitions
 from src.evaluation.eda import save_eda
+from src.provenance import provenance
 
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -127,6 +128,7 @@ def run_preparation(cfg, group=RAIZ, raw_dir=None, processed_dir=None,
         "generated_at": evidence["generated_at"],
         "entrega": cfg["escopo"]["entrega"],
         "commit": evidence["source_commit"],
+        "provenance": provenance(group),
         "python": evidence["python"],
         "platform": platform.platform(),
         "machine": platform.machine(),
