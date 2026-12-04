@@ -1,0 +1,3 @@
+modelo,n_municipios,hiperparametros,mae_pp,mae_ic95_inferior_pp,mae_ic95_superior_pp,rmse_pp,r2,delta_mae_vs_persistencia_pp,delta_ic95_inferior_pp,delta_ic95_superior_pp
+persistencia,292,{},9.0355,7.7115,10.5056,15.3811,0.4009,,,
+random_forest,292,"{""max_depth"": null, ""min_samples_leaf"": 2}",8.4598,7.2614,9.7528,13.6969,0.5249,-0.5757,-1.3990,0.1889

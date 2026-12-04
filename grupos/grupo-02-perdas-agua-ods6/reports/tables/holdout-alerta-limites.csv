@@ -1,0 +1,7 @@
+limite_pct,modelo,municipios_acima,alertas_emitidos,verdadeiros_positivos,falsos_negativos,falsos_positivos,sensibilidade,precisao
+30.0000,persistencia,184,179,152,32,27,0.8261,0.8492
+30.0000,random_forest,184,194,163,21,31,0.8859,0.8402
+40.0000,persistencia,123,123,102,21,21,0.8293,0.8293
+40.0000,random_forest,123,130,106,17,24,0.8618,0.8154
+50.0000,persistencia,86,74,63,23,11,0.7326,0.8514
+50.0000,random_forest,86,72,57,29,15,0.6628,0.7917

@@ -1,0 +1,61 @@
+$ docker build -t grupo-02 --build-arg GIT_COMMIT=dfea759 .
+$ docker run --rm grupo-02
+# inicio: 2026-12-01T02:29:09Z | host: Docker Desktop (containerized), 32 CPUs, docker 29.6.2
+[pipeline] grupo=G02 seed=42 commit=dfea759
+[pipeline] etapa: download
+[download] baixando https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/saneamento/sinisa/arquivos/SINISA_Resultados_Ref2023.zip
+[download] extraido e verificado (SHA-256): SINISA_AGUA_Indicadores_Base Municipal_2023.xlsx
+[download] baixando https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/saneamento/sinisa/resultados-sinisa/SINISA_Resultados_Ref2024.zip
+[download] extraido e verificado (SHA-256): SINISA_AGUA_Indicadores_Base Municipal_2024_Retificação.xlsx
+[pipeline] etapa download concluida em 19 s
+[pipeline] etapa: dados
+[dados] 1458 municipios | 54 indicadores 2023 + alvo_t | alvo alvo_t1: media 39.93 %
+[pipeline] etapa dados concluida em 3 s
+[pipeline] etapa: features
+[features] treino=1166 teste=292 | preditores=53 (excluidos por ausencia no treino: ['IAG0005', 'IAG3002']) | colunas apos preparacao=94
+[pipeline] etapa features concluida em 1 s
+[pipeline] etapa: modelos
+[modelos] 4 modelos | comparacao preliminar em reports/tables/comparacao-modelos-preliminar.csv
+       modelo  mae_validacao_cv_pp  rmse_validacao_cv_pp
+random_forest               7.4729               12.0379
+ persistencia               8.0257               13.4386
+        ridge               8.5002               12.7617
+          knn               9.5478               13.5489
+[pipeline] etapa modelos concluida em 17 s
+[pipeline] etapa: avaliacao
+[avaliacao] ridge: busca aninhada em 50 folds externos
+[avaliacao] random_forest: busca aninhada em 50 folds externos
+[avaliacao] knn: busca aninhada em 50 folds externos
+[avaliacao] sensibilidade ridge: 9 folds (uma UF fora)
+[avaliacao] sensibilidade random_forest: 9 folds (uma UF fora)
+[avaliacao] sensibilidade knn: 9 folds (uma UF fora)
+[avaliacao] sensibilidade (deixa uma UF de fora):
+       modelo    mae_pp  delta_vs_persistencia_pp  delta_ic95_inferior_pp  delta_ic95_superior_pp
+ persistencia  8.026407                       NaN                     NaN                     NaN
+        ridge 10.007046                  1.980639                1.486479                2.470614
+random_forest  9.365462                  1.339055                0.927778                1.767711
+          knn 12.673506                  4.647100                4.063280                5.262199
+[avaliacao] colunas excluidas pela regra de ausentes (em quantos fits): {'IAG0005': 150, 'IAG3002': 150}
+[avaliacao] Friedman: chi2=130.63 p=4e-28 W=0.871
+ posicao        modelo  mae_media_pp  mae_ic95_inferior_pp  mae_ic95_superior_pp  posto_medio_friedman
+       1 random_forest      7.448728              6.797719              8.099738                  1.08
+       2  persistencia      8.026522              7.178881              8.874163                  2.20
+       3         ridge      8.285945              7.637598              8.934292                  2.74
+       4           knn      9.422002              8.714516             10.129489                  3.98
+     modelo_a     modelo_b  ganho_mae_pp  ganho_ic95_inferior_pp  ganho_ic95_superior_pp  p_holm_wilcoxon  p_holm_nadeau_bengio                                                                      conclusao
+random_forest persistencia      0.577794                0.141406                1.014181     4.044054e-11          2.102084e-02 diferenca confirmada; relevancia pratica incerta (IC cruza o minimo relevante)
+random_forest        ridge      0.837216                0.521100                1.153333     1.065814e-14          1.015901e-05 diferenca confirmada; relevancia pratica incerta (IC cruza o minimo relevante)
+random_forest          knn      1.973274                1.525810                2.420738     1.065814e-14          5.685002e-11        diferenca confirmada e relevante (IC inteiro acima do minimo relevante)
+ persistencia        ridge      0.259423               -0.220437                0.739282     3.825853e-04          2.826082e-01                          so o Wilcoxon detecta; o teste corrigido nao confirma
+ persistencia          knn      1.395480                0.733196                2.057764     1.065814e-14          3.013752e-04 diferenca confirmada; relevancia pratica incerta (IC cruza o minimo relevante)
+        ridge          knn      1.136058                0.722534                1.549581     1.598721e-14          6.345593e-06 diferenca confirmada; relevancia pratica incerta (IC cruza o minimo relevante)
+[avaliacao] campeao=random_forest segundo=persistencia
+[pipeline] etapa avaliacao concluida em 60 s
+[pipeline] etapa: final
+[final] random_forest {'max_depth': None, 'min_samples_leaf': 2} | MAE treino 3.08 p.p.
+       modelo   mae_pp  mae_ic95_inferior_pp  mae_ic95_superior_pp   rmse_pp       r2  delta_mae_vs_persistencia_pp  delta_ic95_inferior_pp  delta_ic95_superior_pp
+ persistencia 9.035514              7.711472             10.505557 15.381051 0.400880                           NaN                     NaN                     NaN
+random_forest 8.459783              7.261388              9.752812 13.696870 0.524901                     -0.575731               -1.398976                0.188925
+[pipeline] etapa final concluida em 4 s
+[pipeline] concluido em 104 s
+# fim: 2026-12-01T02:30:47Z | codigo de saida: 0 | duracao total: 97 s

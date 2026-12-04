@@ -1,0 +1,21 @@
+# Comando único alternativo: `docker compose run --rm pipeline`
+# Diferente do `docker run --rm` puro, grava as saídas na pasta do grupo e
+# reaproveita os dados já baixados em data/raw/.
+services:
+  pipeline:
+    build:
+      context: .
+      args:
+        GIT_COMMIT: ${GIT_COMMIT:-sem-git}
+    image: grupo-02-perdas-agua-ods6:local
+    environment:
+      SEED: "42"
+      PYTHONHASHSEED: "42"
+      MPLBACKEND: "Agg"
+    volumes:
+      # dados brutos ficam fora da imagem (não versionados); a etapa
+      # `download` grava aqui na primeira execução
+      - ./data/raw:/app/data/raw
+      - ./reports:/app/reports
+      - ./experiments:/app/experiments
+    command: ["python", "-m", "src.pipeline", "--config", "configs/base.yaml"]

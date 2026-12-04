@@ -1,0 +1,18 @@
+% Gerado por src/evaluation/artigo.py -- nao edite a mao.
+\begin{table}[htbp]
+\centering\small
+\caption{Decisão de alerta no holdout: persistência $\to$ Random Forest.}
+\label{tab:alerta}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{cccccc}
+\toprule
+Limite & Acima & Não alertados & Alarmes falsos & Sensibilidade & Precisão \\
+\midrule
+30\% & 184 & 32 $\to$ 21 & 27 $\to$ 31 & 0{,}83 $\to$ 0{,}89 & 0{,}85 $\to$ 0{,}84 \\
+40\% & 123 & 21 $\to$ 17 & 21 $\to$ 24 & 0{,}83 $\to$ 0{,}86 & 0{,}83 $\to$ 0{,}82 \\
+50\% & 86 & 23 $\to$ 29 & 11 $\to$ 15 & 0{,}73 $\to$ 0{,}66 & 0{,}85 $\to$ 0{,}79 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\smallskip\parbox{0.95\linewidth}{\footnotesize Acima: municípios com perda observada em 2024 acima do limite. Não alertados: falsos negativos (o erro mais caro para a meta 6.4). Fonte: \texttt{holdout-alerta-limites.csv}.}
+\end{table}

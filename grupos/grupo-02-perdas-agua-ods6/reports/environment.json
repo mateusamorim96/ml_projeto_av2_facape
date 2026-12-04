@@ -1,0 +1,24 @@
+{
+  "gerado_em": "2026-12-01T02:30:46+00:00",
+  "commit": "dfea759",
+  "python": "3.11.18",
+  "plataforma": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+  "execucao": "docker",
+  "cpus": 32,
+  "seed": 42,
+  "grupo": "G02",
+  "pacotes": {
+    "ipykernel": "7.1.0",
+    "joblib": "1.5.2",
+    "matplotlib": "3.10.7",
+    "nbclient": "0.10.2",
+    "nbformat": "5.10.4",
+    "numpy": "2.3.5",
+    "openpyxl": "3.1.5",
+    "pandas": "2.3.3",
+    "pyyaml": "6.0.3",
+    "scikit-learn": "1.7.2",
+    "scipy": "1.16.3",
+    "seaborn": "0.13.2"
+  }
+}

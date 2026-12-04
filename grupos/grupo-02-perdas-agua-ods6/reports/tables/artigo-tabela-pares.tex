@@ -1,0 +1,21 @@
+% Gerado por src/evaluation/artigo.py -- nao edite a mao.
+\begin{table}[htbp]
+\centering\small
+\caption{Comparações pareadas por fold: ganho de MAE de A sobre B (p.p.; positivo = A erra menos).}
+\label{tab:pares}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcccccc}
+\toprule
+A $\times$ B & Ganho de A & IC 95\% corrigido & $d_z$ & A vence & $p$ Wilcoxon & $p$ corrigido \\
+\midrule
+RF $\times$ Persistência & 0{,}58 & [0{,}14; 1{,}01] & 1{,}38 & 46/50 & $<0{,}0001$ & 0{,}021 \\
+RF $\times$ Ridge & 0{,}84 & [0{,}52; 1{,}15] & 2{,}77 & 50/50 & $<0{,}0001$ & $<0{,}0001$ \\
+RF $\times$ KNN & 1{,}97 & [1{,}53; 2{,}42] & 4{,}60 & 50/50 & $<0{,}0001$ & $<0{,}0001$ \\
+Persistência $\times$ Ridge & 0{,}26 & [$-$0{,}22; 0{,}74] & 0{,}56 & 36/50 & 0{,}0004 & 0{,}283 \\
+Persistência $\times$ KNN & 1{,}40 & [0{,}73; 2{,}06] & 2{,}20 & 50/50 & $<0{,}0001$ & 0{,}0003 \\
+Ridge $\times$ KNN & 1{,}14 & [0{,}72; 1{,}55] & 2{,}87 & 49/50 & $<0{,}0001$ & $<0{,}0001$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\smallskip\parbox{0.95\linewidth}{\footnotesize $p$ ajustados por Holm (6 comparações). $p$ corrigido: t pareado de Nadeau--Bengio. Uma diferença só é afirmada se os dois $p$ forem $<0{,}05$ e só é chamada de relevante se o IC inteiro ficar acima de 1 p.p. Fonte: \texttt{teste-comparacoes-pareadas.csv}.}
+\end{table}

@@ -1,0 +1,21 @@
+% Gerado por src/evaluation/artigo.py -- nao edite a mao.
+\begin{table}[htbp]
+\centering\small
+\caption{Os 6 maiores erros absolutos do Random Forest no holdout.}
+\label{tab:erros}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcccc}
+\toprule
+Município & Perda 2023 $\to$ 2024 (\%) & Previsão RF (\%) & Erro RF (p.p.) & Erro persistência (p.p.) \\
+\midrule
+Santo André/PB & 11{,}5 $\to$ 100{,}0 & 18{,}4 & +81{,}5 & +88{,}5 \\
+Riacho dos Cavalos/PB & 0{,}0 $\to$ 100{,}0 & 24{,}4 & +75{,}6 & +100{,}0 \\
+Dom Pedro/MA & 79{,}8 $\to$ 6{,}7 & 79{,}2 & $-$72{,}5 & $-$73{,}0 \\
+Lago da Pedra/MA & 86{,}9 $\to$ 29{,}9 & 86{,}7 & $-$56{,}8 & $-$57{,}0 \\
+Zabelê/PB & 42{,}3 $\to$ 12{,}5 & 53{,}2 & $-$40{,}7 & $-$29{,}8 \\
+Extremoz/RN & 26{,}8 $\to$ 0{,}1 & 40{,}3 & $-$40{,}3 & $-$26{,}7 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\smallskip\parbox{0.95\linewidth}{\footnotesize Erro = observado $-$ previsto. Fonte: \texttt{holdout-maiores-erros.csv}.}
+\end{table}

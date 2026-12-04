@@ -1,0 +1,19 @@
+% Gerado por src/evaluation/artigo.py -- nao edite a mao.
+\begin{table}[htbp]
+\centering\small
+\caption{Confirmação única no holdout (292 municípios nunca usados antes).}
+\label{tab:holdout}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcccc}
+\toprule
+Modelo & MAE (p.p.) & IC 95\% (bootstrap) & RMSE (p.p.) & $R^2$ \\
+\midrule
+\textbf{Random Forest} & 8{,}46 & [7{,}26; 9{,}75] & 13{,}70 & 0{,}52 \\
+Persistência (baseline) & 9{,}04 & [7{,}71; 10{,}51] & 15{,}38 & 0{,}40 \\
+\midrule
+Diferença (RF $-$ persistência) & $-$0{,}58 & [$-$1{,}40; 0{,}19] &  &  \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\smallskip\parbox{0.95\linewidth}{\footnotesize IC por bootstrap de municípios (2.000 reamostragens). Fonte: \texttt{holdout-metricas.csv}.}
+\end{table}

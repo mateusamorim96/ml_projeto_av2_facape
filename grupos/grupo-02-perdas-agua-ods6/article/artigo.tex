@@ -1,0 +1,377 @@
+% ============================================================
+% Artigo do Projeto AV2 -- G02 (E7)
+% Compilar (a partir de article/):  latexmk -pdf artigo.tex
+% Regra: nenhum número é digitado à mão. Os números do texto são comandos
+% definidos em ../reports/tables/artigo-numeros.tex, e as tabelas entram por
+% \input{} dos .tex gerados por `python -m src.pipeline --etapa artigo`.
+% ============================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[brazil]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{adjustbox}
+\usepackage{amsmath}
+\usepackage{microtype}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../reports/figures/}}
+\input{../reports/tables/artigo-numeros.tex}
+
+\newcommand{\pp}{\,p.p.}
+
+\title{Prever para priorizar: perdas de água na distribuição em municípios do
+Nordeste com indicadores do SINISA (ODS~6, meta~6.4)}
+\author{Alan Herculino Siqueira \and Davi Cordeiro Gomes \and Henderson Silva
+\and Bruno Barros da Silva\\[4pt]
+\small Grupo G02 --- Aprendizado de Máquina --- FACAPE, 2026.2}
+\date{Dezembro de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+No Nordeste, cerca de \PerdaMediaNordeste\% da água que entra na rede de
+distribuição se perde antes do consumo, e as equipes de abastecimento precisam
+escolher onde fazer avaliações técnicas. Investigamos se os indicadores
+municipais do SINISA de 2023 preveem o percentual de perdas de 2024 melhor do
+que repetir o valor de 2023 (persistência). Usamos \NBase{} municípios do
+Nordeste, \NPreditores{} preditores, uma persistência como referência e três
+famílias de modelos (Ridge, Random Forest e KNN), comparadas em validação
+cruzada repetida 5$\times$10 aninhada, com testes de Friedman, Wilcoxon com
+Holm e t corrigido de Nadeau--Bengio. O Random Forest teve MAE de \MaeRfCv\pp,
+\GanhoRfPers\pp{} abaixo da persistência (IC~95\% \GanhoRfPersIC), diferença
+estatisticamente confirmada, mas menor que o mínimo relevante de 1\pp{} fixado
+antes da análise. Na confirmação única em \NTeste{} municípios de teste, o
+ganho teve o mesmo tamanho (\DeltaTeste\pp), mas o IC cruzou o zero. O modelo
+não generaliza para UFs ausentes do treino. Recomendamos usá-lo apenas como
+apoio à triagem, revisado por uma pessoa, e manter a persistência como
+referência.
+\end{abstract}
+
+% =====================================================================
+\section{Introdução}
+
+A meta 6.4 dos Objetivos de Desenvolvimento Sustentável pede aumentar
+substancialmente a eficiência do uso da água e enfrentar a
+escassez~\cite{onu2015agenda}. No Brasil, o novo marco legal do saneamento
+associa os contratos de prestação a metas de redução de
+perdas~\cite{brasil2020marco}. Nos municípios do Nordeste que informaram o
+indicador nos dois anos analisados, a perda média na distribuição em 2024 foi de
+\PerdaMediaNordeste\%, contra \PerdaMediaBrasil\% no Brasil~\cite{sinisa2024}.
+A região inclui o semiárido e a bacia do São Francisco, onde fica a FACAPE, e
+convive com escassez hídrica recorrente.
+
+Reduzir perdas começa por saber onde procurar. O balanço hídrico da IWA separa
+perdas reais (vazamentos) de perdas aparentes (submedição, fraudes e erros de
+cadastro), e cada tipo pede uma intervenção diferente~\cite{lambert2002losses,
+alegre2006indicators}. Em países em desenvolvimento, a água não faturada é um
+problema de gestão tanto quanto de engenharia~\cite{kingdom2006nrw}. Para uma
+equipe com poucas visitas técnicas por mês, a pergunta prática é: \emph{quais
+municípios terão perda alta no próximo ano?}
+
+A resposta mais simples é repetir a perda do ano anterior. Este trabalho
+testa se um modelo de aprendizado de máquina faz melhor do que isso. A pergunta
+é falsificável: \emph{com os indicadores municipais do SINISA de 2023, é
+possível prever o percentual de perdas de 2024 com MAE menor que o da
+persistência?} A decisão apoiada é: \emph{se o modelo prevê perda acima de um
+limite definido, a equipe de abastecimento prioriza uma avaliação técnica do
+sistema em até 30 dias.} Deixar de alertar um município de perda alta (falso
+negativo) é o erro mais caro para a meta.
+
+As contribuições são: (i) uma base pareada 2023--2024 do SINISA para o
+Nordeste, auditada e reproduzível a partir da fonte oficial; (ii) uma
+comparação com validação aninhada, testes que levam em conta a dependência
+entre folds e um mínimo relevante declarado antes dos resultados; e (iii) uma
+análise honesta de onde o modelo ajuda, onde não ajuda e onde não deve ser
+usado.
+
+% =====================================================================
+\section{Métodos}
+
+\subsection{Dados}
+
+Os dados vêm do SINISA, módulo Água, base municipal, publicado pelo
+Ministério das Cidades~\cite{sinisa2023,sinisa2024}. Os preditores são os
+indicadores do ano de referência 2023, e o alvo é o indicador
+\texttt{IAG2013} (perdas totais de água na distribuição, em \%) de 2024, na
+versão retificada. O pipeline baixa os arquivos oficiais e confere o SHA-256
+registrado na auditoria. O portal declara licença CC~BY-ND~3.0 para seu
+conteúdo, mas não foi localizada licença específica das planilhas. Por isso os
+dados não são redistribuídos. Os dados são agregados por município e não
+contêm dado pessoal; nomes e códigos de município e de prestador não entram
+como preditores.
+
+Dos \NMunicipiosNordesteArquivo{} municípios do Nordeste no arquivo de 2023,
+\NSemLinhaTUm{} não aparecem no arquivo de 2024. Ficaram \NBase{} municípios
+com perda numérica entre 0 e 100\% nos dois anos. A cobertura é desigual: o
+Piauí tem \NPIArquivoT{} municípios no arquivo de 2023, mas só
+\NPIArquivoTUm{} no de 2024, e apenas \NPI{} entram na base (\CoberturaPI\%).
+Há \NCandidatos{} preditores candidatos (\NIndicadores{} indicadores de 2023
+mais a própria perda de 2023). O alvo tem desvio-padrão de \DesvioAlvo\pp{}; \NSaltos{}
+municípios variam mais de 30\pp{} entre os anos e \NExtremos{} têm perda de
+até 1\% ou a partir de 95\% em algum ano, valores pouco plausíveis para um
+sistema em operação. Esses casos foram mantidos, porque excluí-los usaria o
+próprio alvo para escolher a amostra. PE+BA (\NPEBA{} municípios) e a RIDE
+Petrolina--Juazeiro (\NRIDE{}) são analisados como subgrupos de interesse
+local.
+
+\subsection{Preparação e validação}
+
+A base foi dividida em treino (\NTreino{} municípios) e teste (\NTeste{}),
+estratificando por quintis do alvo, \emph{antes} de qualquer ajuste. Toda a
+preparação fica dentro de um \texttt{Pipeline} do
+scikit-learn~\cite{pedregosa2011sklearn} e é reajustada em cada fold: exclusão
+de preditores com mais de 20\% de ausentes (restaram \NPreditores), conversão
+de ``Não Calc.'' em ausente, winsorização nos percentis 1 e 99, imputação pela
+mediana com indicadores binários de ausência e padronização.
+
+O protocolo principal é uma validação cruzada \texttt{RepeatedKFold}, 5 folds
+$\times$ 10 repetições (semente 42), sobre o treino. Os 50 folds externos são
+os mesmos para todos os modelos. Os hiperparâmetros são escolhidos por uma
+busca em grade com 3 folds \emph{dentro} de cada fold externo (validação
+aninhada), para que quem escolhe não seja quem mede~\cite{varma2006bias,
+cawley2010overfitting}. Uma análise de sensibilidade deixa uma UF inteira de
+fora a cada vez, para medir a generalização para um estado e um prestador
+estadual não vistos. O conjunto de teste ficou intocado até a escolha do modelo
+e foi usado uma única vez, para confirmar o campeão contra a persistência.
+
+\subsection{Modelos e protocolo estatístico}
+
+A referência é a persistência: prever para 2024 a perda de 2023. As três
+famílias são: Ridge (linear regularizado; $\alpha$ de 0,1 a
+3.000)~\cite{hoerl1970ridge}, Random Forest (ensemble de árvores; profundidade
+livre ou 10, folha mínima 2 ou 5)~\cite{breiman2001rf} e KNN (distância; 5, 15
+ou 30 vizinhos, peso uniforme ou por distância)~\cite{cover1967nn}.
+
+A métrica principal é o MAE em pontos percentuais (p.p.), na unidade do alvo e
+fácil de explicar a um gestor; o RMSE é secundário. A comparação segue
+Dem\v{s}ar~\cite{demsar2006statistical}: teste de Friedman para os quatro
+modelos~\cite{friedman1937ranks} e, depois, Wilcoxon pareado por
+fold~\cite{wilcoxon1945ranking} com correção de Holm~\cite{holm1979simple}.
+Como os folds de CV repetida compartilham municípios, esses testes subestimam a
+incerteza. Por isso exigimos também o t pareado com a variância corrigida de
+Nadeau e Bengio~\cite{nadeau2003inference}, que dá os IC~95\% das médias e das
+diferenças. Nos subgrupos e no teste, os IC vêm de bootstrap de municípios com
+2.000 reamostragens~\cite{efron1993bootstrap}.
+
+A regra de decisão foi fixada antes de ver os resultados: uma diferença só é
+afirmada se o Friedman for significativo e os dois testes pareados, após Holm,
+derem $p<0{,}05$. Ela só é chamada de \emph{relevante} se o IC~95\% inteiro
+ficar acima de 1\pp{} de ganho, cerca de 12\% do erro da persistência. A
+importância dos preditores é medida por permutação no fold de validação.
+
+% =====================================================================
+\section{Resultados}
+
+\subsection{Comparação na validação cruzada}
+
+A Tabela~\ref{tab:cv} e a Figura~\ref{fig:cv} resumem os 50 folds externos. O
+Random Forest teve o menor erro (\MaeRfCv{} $\pm$ \MaeRfCvDesvio\pp), seguido
+pela persistência (\MaePersCv\pp), pelo Ridge (\MaeRidgeCv\pp) e pelo KNN
+(\MaeKnnCv\pp). O teste de Friedman rejeitou a igualdade dos quatro modelos
+($\chi^2(\FriedmanGl) = \FriedmanQui$, $p<0{,}0001$), com ordenação muito
+consistente entre folds (W de Kendall $=\FriedmanW$).
+
+\input{../reports/tables/artigo-tabela-cv.tex}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\linewidth]{figura-e5-01-mae-cv-ic.png}
+\caption{MAE em cada um dos 50 folds externos (pontos claros), média e IC~95\%
+com variância corrigida (ponto cheio e barra). Gerada por
+\texttt{src/evaluation/figuras.py}.}
+\label{fig:cv}
+\end{figure}
+
+As comparações pareadas estão na Tabela~\ref{tab:pares}. O Random Forest erra
+\GanhoRfPers\pp{} a menos que a persistência (\GanhoRfPersRel\% do erro), com
+IC~95\% corrigido \GanhoRfPersIC{} e $p=\GanhoRfPersP$ no teste corrigido, e
+vence em \FoldsRfVence{} dos 50 folds. Pela regra declarada, a diferença é
+confirmada, mas sua relevância prática é incerta: quase todo o IC fica abaixo
+de 1\pp. O Ridge não se distingue da persistência: o Wilcoxon acusa diferença
+($p=\PersRidgePW$), mas o teste corrigido não ($p=\PersRidgeP$). O KNN é o pior
+modelo em todas as comparações. O Random Forest tem MAE de \MaeRfTreino\pp{} na
+parte de ajuste, sinal de sobreajuste que a busca aninhada atenuou ao preferir
+folhas maiores.
+
+\input{../reports/tables/artigo-tabela-pares.tex}
+
+Na decisão de alerta com limite de 40\%, usando as previsões fora do fold, o
+Random Forest deixa de alertar \AlertaCvFnRf{} dos \AlertaCvAcima{} municípios
+acima do limite, contra \AlertaCvFnPers{} da persistência (sensibilidade de
+\AlertaCvSensRf{} contra \AlertaCvSensPers).
+
+\subsection{Confirmação no conjunto de teste}
+
+O Random Forest, com hiperparâmetros escolhidos só no treino, foi reajustado
+nos \NTreino{} municípios e aplicado uma única vez aos \NTeste{} municípios do
+teste (Tabela~\ref{tab:holdout} e Figura~\ref{fig:holdout}). O MAE foi
+\MaeRfTeste\pp{} \MaeRfTesteIC, contra \MaePersTeste\pp{} \MaePersTesteIC{} da
+persistência ($R^2$ de \RDoisRfTeste{} contra \RDoisPersTeste). A diferença,
+\DeltaTeste\pp, tem o mesmo tamanho da medida na CV, mas o IC
+\DeltaTesteIC{} cruza o zero: com \NTeste{} municípios, o teste sozinho não
+tem poder para confirmar um efeito desse tamanho. Os dois modelos erram mais no
+teste que na CV, inclusive a persistência, que não ajusta nada; isso indica
+que os municípios do teste variaram mais entre os anos, e não sobreajuste.
+
+\input{../reports/tables/artigo-tabela-holdout.tex}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figura-e6-01-holdout.png}
+\caption{Teste: MAE com IC~95\% por bootstrap (esquerda) e perda prevista
+contra observada (direita). Gerada por \texttt{src/evaluation/holdout.py}.}
+\label{fig:holdout}
+\end{figure}
+
+A Tabela~\ref{tab:alerta} traduz os erros para a decisão. Nos limites de 30\%
+e 40\%, o Random Forest reduz os municípios de perda alta não alertados
+(\AlertaTrintaFnPers{} para \AlertaTrintaFnRf{} e \AlertaTesteFnPers{} para
+\AlertaTesteFnRf), ao custo de alguns alarmes falsos a mais. No limite de 50\%
+a vantagem se inverte (\AlertaCinquentaFnPers{} para \AlertaCinquentaFnRf):
+o modelo puxa as previsões extremas para o meio da distribuição.
+
+\input{../reports/tables/artigo-tabela-alerta.tex}
+
+\subsection{Resultados por subgrupo}
+
+O modelo não afeta pessoas individualmente, mas pode desviar recursos entre
+municípios. Por isso o erro é reportado por UF e pelos subgrupos de interesse
+local (Tabela~\ref{tab:subgrupos}). O ganho não é uniforme. Ele vem sobretudo
+de SE (\DeltaSECv\pp{} na CV), AL, MA e PB. Em PE+BA o ganho na CV foi
+\DeltaPEBACv\pp{} \DeltaPEBACvIC, sem evidência de melhora, enquanto no teste
+foi \DeltaPEBATeste\pp{} \DeltaPEBATesteIC; como os dois resultados vêm de
+amostras diferentes e pequenas, nenhum é tomado como definitivo. No RN o
+Random Forest é \emph{pior} que a persistência no teste (\DeltaRNTeste\pp{}
+\DeltaRNTesteIC). PI, SE, AL e a RIDE têm menos de 20 municípios no teste, o
+que não permite conclusão.
+
+\input{../reports/tables/artigo-tabela-subgrupos.tex}
+
+O resultado mais importante para o uso está na última linha da
+Tabela~\ref{tab:subgrupos}: quando uma UF inteira fica fora do ajuste, o
+Random Forest erra \MaeRfUfFora\pp, contra \MaePersUfFora\pp{} da
+persistência (\DeltaUfFora\pp{} \DeltaUfForaIC). O ganho depende de haver
+municípios da mesma UF no treino.
+
+\subsection{O que o modelo usa e onde erra}
+
+A perda de 2023 domina a previsão: embaralhá-la aumenta o MAE em
+\ImpPerdaAnterior\pp. Em seguida vêm as perdas por ligação
+(\texttt{\ImpSegundo}, +\ImpSegundoValor\pp), os dias de faturamento
+comprometidos com contas a receber (\texttt{\ImpTerceiro},
++\ImpTerceiroValor\pp) e o consumo em relação ao volume disponibilizado
+(\texttt{\ImpQuarto}, +\ImpQuartoValor\pp). Os maiores erros no teste
+(Tabela~\ref{tab:erros}) são saltos de um ano para o outro, como perdas que
+passam de cerca de 10\% para 100\%, que nenhum indicador de 2023 antecipa.
+Nesses casos a persistência erra quase o mesmo. Em alguns municípios, como
+Zabelê/PB e Extremoz/RN, o Random Forest erra mais que a persistência, porque
+puxa a previsão para a média regional.
+
+\input{../reports/tables/artigo-tabela-erros.tex}
+
+% =====================================================================
+\section{Discussão}
+
+\paragraph{A diferença importa na prática?} Estatisticamente, sim: os dois
+testes pareados rejeitam a igualdade entre o Random Forest e a persistência, e
+o IC da diferença na CV não inclui zero. Na prática, o ganho é modesto. Um
+erro médio \GanhoRfPers\pp{} menor raramente muda a ordem de prioridade de um
+município, e o teste independente não o confirma sozinho. Onde o ganho aparece
+é na decisão: nos limites de 30\% e 40\%, o modelo reduz os municípios de perda
+alta que ficariam sem avaliação, que é o erro mais caro para a meta 6.4. A
+persistência continua sendo uma referência forte, muito mais simples e
+transparente.
+
+\paragraph{Por que a persistência é tão difícil de bater?} As perdas são
+persistentes porque dependem de estruturas que mudam devagar: idade e material
+da rede, setorização, pressão e cobertura de micromedição~\cite{lambert2002losses,
+kingdom2006nrw}. Os indicadores do SINISA descrevem o sistema de forma
+agregada e não medem essas causas diretamente. Os preditores mais importantes
+(perdas por ligação e consumo em relação ao volume disponibilizado) são, em boa
+parte, outras formas de medir a mesma perda, o que explica por que acrescentam
+pouco à perda do ano anterior.
+
+\paragraph{O que o modelo aprende.} O desempenho cai quando uma UF fica fora do
+treino. Em estados como Sergipe, um único prestador estadual atende a maioria
+dos municípios e informa indicadores financeiros quase idênticos para todos. O
+modelo aprende o padrão do prestador a partir dos municípios vizinhos. Isso é
+útil para prever municípios de UFs já representadas, mas não sustenta o uso em
+um estado ou prestador sem dados de treino. A importância por permutação deve
+ser lida com cautela: preditores correlacionados dividem a importância entre
+si, e medidas de importância de florestas aleatórias podem ser
+enviesadas~\cite{strobl2007bias}. A importância descreve o que o modelo usa, e
+não as causas das perdas.
+
+\paragraph{Ameaças à validade.} (i) Há uma única transição anual
+(2023$\to$2024): nada aqui mede o desempenho em 2025 ou depois, e os critérios
+de não cálculo do alvo mudaram entre os anos. (ii) Os dados são autodeclarados
+pelos prestadores; perdas de 0\% ou 100\% e saltos acima de 30\pp{} sugerem
+erros de preenchimento que a winsorização limita nos preditores, mas não
+corrige no alvo. (iii) A amostra exclui municípios que não informaram o
+indicador, o que pode favorecer prestadores mais organizados; o caso extremo é
+o Piauí. (iv) O mínimo relevante de 1\pp{} e o limite de alerta são
+convenções do grupo e precisam ser validados com quem toma a decisão.
+
+\paragraph{Usos inadequados.} O modelo não deve decidir automaticamente
+investimentos, ranquear ou penalizar municípios ou prestadores, substituir
+medição e inspeção local, nem ser aplicado ao Piauí, a UFs fora do Nordeste ou
+a anos diferentes de 2024 sem nova validação.
+
+% =====================================================================
+\section{Conclusão}
+
+Os indicadores municipais do SINISA de 2023 preveem a perda de água de 2024
+melhor do que repetir o valor de 2023, mas por pouco: o Random Forest erra
+\GanhoRfPers\pp{} a menos na validação cruzada (IC~95\% \GanhoRfPersIC),
+abaixo do mínimo relevante de 1\pp, e no teste o ganho teve o mesmo tamanho
+sem significância. A resposta à pergunta da proposta é, portanto, ``sim, com
+um ganho pequeno e frágil''. Recomendamos usar o modelo apenas como apoio à
+triagem: uma lista de prioridade para avaliação técnica, revisada por uma
+pessoa, em municípios de UFs presentes no treino, com limite de alerta entre
+30\% e 40\%. Municípios cuja perda informada varia mais de 30\pp{} entre os
+anos devem ter o dado conferido antes de qualquer previsão.
+
+Como trabalho futuro, propomos: acumular mais anos do SINISA para validar o
+modelo no tempo; incluir variáveis que descrevam a rede (idade, extensão,
+pressão e setorização); separar perdas reais de aparentes; e acompanhar, com a
+equipe de abastecimento, se as avaliações priorizadas pelo modelo encontram de
+fato sistemas com perda acima do limite.
+
+% =====================================================================
+\section*{Declaração de reprodutibilidade}
+
+Código, configuração, tabelas e figuras estão no repositório
+\url{https://github.com/alanHsiqueira/ml_projeto_av2_facape}, pasta
+\texttt{grupos/grupo-02-perdas-agua-ods6}, na tag \texttt{v1.0-entrega}. Os
+dados brutos não são versionados: o pipeline os baixa do portal do SINISA e
+confere o SHA-256 de cada planilha. Para reproduzir todos os resultados deste
+artigo em ambiente limpo (imagem \texttt{python:3.11-slim} fixada por digest,
+dependências com versão fixa e semente 42):
+
+\begin{verbatim}
+cd grupos/grupo-02-perdas-agua-ods6
+docker build -t grupo-02 .
+docker run --rm grupo-02
+\end{verbatim}
+
+A execução leva cerca de 2 minutos em uma máquina de 32 núcleos. A última
+etapa do pipeline (\texttt{artigo}) gera os números e as tabelas deste texto a
+partir de \texttt{reports/tables/}; nenhum número foi digitado à mão. O artigo
+compila com \texttt{latexmk -pdf artigo.tex} na pasta \texttt{article/}.
+
+\paragraph{Uso de IA generativa.} Um assistente de IA (Claude) ajudou a
+escrever código de avaliação, o gerador de tabelas e a redação deste texto. Os
+números foram conferidos com as tabelas geradas pelo pipeline, e as decisões
+metodológicas são de responsabilidade do grupo.
+
+\bibliographystyle{plain}
+\bibliography{referencias}
+
+\end{document}

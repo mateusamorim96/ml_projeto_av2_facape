@@ -1,0 +1,19 @@
+% Gerado por src/evaluation/artigo.py -- nao edite a mao.
+\begin{table}[htbp]
+\centering\small
+\caption{Validação cruzada repetida 5$\times$10 aninhada no treino (média $\pm$ desvio entre os 50 folds externos; IC com a correção de Nadeau--Bengio).}
+\label{tab:cv}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcccccl}
+\toprule
+Modelo & MAE (p.p.) & IC 95\% corrigido & RMSE & MAE ajuste & Posto & Hiperparâmetros (folds) \\
+\midrule
+\textbf{Random Forest} & 7{,}45 $\pm$ 0{,}62 & [6{,}80; 8{,}10] & 11{,}98 & 4{,}22 & 1{,}08 & prof.=livre, folha=5 (40/50) \\
+Persistência (baseline) & 8{,}03 $\pm$ 0{,}81 & [7{,}18; 8{,}87] & 13{,}37 & 8{,}03 & 2{,}20 & — (50/50) \\
+Ridge & 8{,}29 $\pm$ 0{,}62 & [7{,}64; 8{,}93] & 12{,}51 & 7{,}55 & 2{,}74 & $\alpha$=100 (40/50) \\
+KNN & 9{,}42 $\pm$ 0{,}68 & [8{,}71; 10{,}13] & 13{,}35 & 0{,}00 & 3{,}98 & k=5, peso=distância (25/50) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\smallskip\parbox{0.95\linewidth}{\footnotesize MAE de ajuste: erro na própria parte de ajuste do fold (indica sobreajuste). Posto: posto médio no teste de Friedman (1 = melhor). Fonte: \texttt{cv-repetida-resumo.csv}.}
+\end{table}

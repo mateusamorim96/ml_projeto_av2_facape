@@ -1,0 +1,2 @@
+qui_quadrado,gl,p,w_kendall,n_blocos,k_modelos,alpha,modelos
+130.6320,3,0.0000,0.8709,50,4,0.0500,"persistencia, ridge, random_forest, knn"
