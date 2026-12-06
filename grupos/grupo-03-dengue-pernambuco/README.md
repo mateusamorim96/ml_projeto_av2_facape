@@ -1,7 +1,7 @@
 # G03 — Classificação retrospectiva de hospitalização registrada por dengue em Pernambuco
 
 > Projeto AV2 de Machine Learning · FACAPE 2026.2  
-> Pasta: `grupos/grupo-03-dengue-pernambuco` · **Entrega atual: E6 — Repositório completo, Docker funcional e README executivo**
+> Pasta: `grupos/grupo-03-dengue-pernambuco` · **Entrega atual: E7 — Artigo IMRaD, interpretação e subgrupos (slides pendentes)**
 
 ## Integrantes
 
@@ -212,7 +212,8 @@ Tabelas completas geradas por script:
 | E3 — Preparação, EDA e testes | Codex (OpenAI) | Execução em dados oficiais, 8 testes de vazamento/partição, inspeção das 5 figuras e execução real do notebook. |
 | E4 — Modelagem aninhada e logs | Codex (OpenAI) | Execução real das 200 avaliações externas, 9 testes de modelagem e conferência do log append-only. |
 | E5 — Estatística, revisão de anti-padrões e sensibilidade | Codex (OpenAI) | Execução sobre os agregados reais, validação cruzada contra logs, 12 testes estatísticos e 3 de sensibilidade. |
-| E6 — Docker, reprodutibilidade, testes e README executivo | Antigravity (Google DeepMind) | Build e `docker run` completo em ambiente limpo (339,5 s), conferência de 200/200 APs (`max_diff=0.0`), 38/38 testes dentro do container e `check_entrega.py --entrega E6 --strict`. |
+| E6 — Docker, reprodutibilidade, testes e README executivo | Antigravity (Google DeepMind) e Codex (OpenAI) | Build e verificação completa via `python scripts/docker-e6.py run --verify` (352,8 s), 200/200 APs (`max_diff=0.0`), 41/41 testes e `check_entrega.py --entrega E6 --strict`. |
+| E7 — Interpretação, análise por subgrupos/erros, gerador de tabelas LaTeX e artigo IMRaD | Antigravity (Google DeepMind) | Execução real de `src/evaluation/interpretation.py` nos 50 folds em Docker, regeneração das 6 tabelas `.tex`, compilação do `article/artigo.pdf` (7 páginas, 10 referências) e testes em `tests/test-artigo.py`. |
 
 A equipe assume integralmente a revisão, as decisões metodológicas e a defesa oral do trabalho.
 
@@ -258,7 +259,7 @@ grupo-03-dengue-pernambuco/
 └── docs/                        ← proposta, dicionário, decisões, protocolo e revisões
 ```
 
-**Próxima etapa:** E7 — Artigo curto IMRaD (4–8 páginas, ≥ 8 referências, tabelas/figuras por script, análise de erros/subgrupos e declaração de reprodutibilidade com tag `v1.0-entrega`) e slides (8–12 slides).
+**Entrega E7 (artigo concluído; slides pendentes):** [article/artigo.tex](article/artigo.tex) (compilado em [article/artigo.pdf](article/artigo.pdf), 7 páginas, 10 referências em [article/referencias.bib](article/referencias.bib), 6 tabelas geradas por `scripts/gerar-tabelas-artigo.py` e 5 figuras por script), apoiado pela análise de interpretação, subgrupos e erros em [src/evaluation/interpretation.py](src/evaluation/interpretation.py) ([reports/interpretacao-e7.json](reports/interpretacao-e7.json)). Os slides em `slides/` serão acrescentados separadamente antes da defesa (E8).
 
 ## 9. Histórico e participação
 

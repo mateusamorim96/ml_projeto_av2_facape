@@ -247,3 +247,12 @@ Evidências do cenário adicional:
 - `reports/figures/e5-03-diferencas-deduplicacao.png`.
 
 Essa sensibilidade atende à verificação prevista na auditoria E2. O limite de identificação de pessoas e a ausência de snapshots na origem não podem ser eliminados por código. Por isso a pergunta e a decisão foram reformuladas para avaliação retrospectiva e planejamento de validação prospectiva, conforme a contingência da proposta; não há promessa de triagem ou priorização clínica.
+
+## 11. Interpretação, subgrupos, padrões de erro e artigo IMRaD — E7
+
+- **Análise de interpretação (`src/evaluation/interpretation.py`):** executada sobre os 50 folds congelados de desenvolvimento (2019–2023), mantendo o holdout temporal de 2024 fechado (`avaliacao_teste: false`).
+  - **Importância por permutação (3 permutações/fold em AP):** na Árvore, `dias_sintomas` ($+0{,}001222 \pm 0{,}001125$, 46/50 folds) e `idade_anos` ($+0{,}000878 \pm 0{,}001051$, 44/50 folds) concentram o sinal; na Logística, `idade_anos` ($+0{,}000303$) e `gestacao` ($+0{,}000247$) lideram (`reports/figures/e7-01-importancia.png`).
+  - **Desempenho por subgrupos (média das 10 repetições OOF; supressão LGPD $<20$ registros):** sexo, faixa etária e raça/cor (`reports/tables/subgrupos-e7.csv` e `reports/figures/e7-02-subgrupos.png`). A faixa `0–14 anos` concentra 72,7% (Árvore) e 79,7% (Logística) de alertas no limiar 0,5; `Ignorado/Branco` representa 27,1% em raça/cor, e estratos com 0–4 positivos apresentam variância extrema.
+  - **Três padrões agregados de erro (`reports/tables/erros-e7.csv`):** (1) falsos positivos concentrados em crianças/jovens (mediana 11,5 e 14,4 anos); (2) falsos negativos atingindo principalmente adultos (mediana 24,0 e 35,2 anos); (3) sub-sinalização em episódios com atributos ausentes/ruidosos ($n=10.020$, taxa de alertas 10,5% vs. 35,3% na Árvore e 2,6% vs. 48,3% na Logística).
+- **Artigo IMRaD sem tabelas manuais:** `scripts/gerar-tabelas-artigo.py` gera `tabela-coorte.tex`, `tabela-modelos.tex`, `tabela-estatistica.tex`, `tabela-deduplicacao.tex`, `tabela-subgrupos.tex` e `tabela-erros.tex`, incluídas em `article/artigo.tex` exclusivamente via `\input{}`. Compilado em `article/artigo.pdf` (7 páginas, 10 referências em `article/referencias.bib`).
+- **Verificação:** `tests/test-artigo.py` valida estrutura IMRaD, ausência de `\begin{tabular}` manual em `artigo.tex`, integridade das 6 tabelas `.tex` frente ao script gerador, ≥ 8 referências e respeito à supressão LGPD. Os slides em `slides/` permanecem pendentes para inclusão posterior pela equipe.
