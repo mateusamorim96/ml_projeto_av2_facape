@@ -1,0 +1,130 @@
+# Configuração base do pipeline — G01
+# Todos os caminhos são relativos à raiz da pasta do grupo.
+
+project:
+  grupo: G01
+  nome: baixo-peso-sinasc-pe
+  ods: 3
+  meta: "3.2"
+  seed: 42
+
+dados:
+  raw: data/raw/            # ignorado pelo Git
+  processed: data/processed/
+  fonte:
+    sinasc_url: "ftp://ftp.datasus.gov.br/dissemin/publicos/SINASC/1996_/Dados/DNRES/DNPE{ano}.dbc"
+    ibge_url: "https://servicodados.ibge.gov.br/api/v1/localidades/estados/26/municipios"
+    ibge_arquivo: ibge-municipios-pe.json
+    hashes: configs/hashes-dados-brutos.csv   # SHA-256 de cada arquivo bruto (versionado)
+  arquivo: "DNPE{ano}.dbc"  # SINASC por UF de residência (Pernambuco)
+  anos: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024]  # anos definitivos auditados
+  anos_desenvolvimento: [2019, 2020, 2021, 2022, 2023]  # treino + validação cruzada
+  ano_teste: 2024           # teste temporal externo, usado uma única vez no final
+  populacao:                # quem passa pela decisão (src/data/populacao.py; dicionário, seção 6)
+    gravidez: ["1"]         # só gestação única
+    exigir_mesprenat: true  # mês de início do pré-natal registrado (01–09)
+  alvo: baixo_peso          # 1 se PESO < 2500 g
+  limiar_peso_g: 2500
+  municipio_local: "261110" # Petrolina (IBGE, 6 dígitos)
+  coluna_tempo: ANO         # derivada do nome do arquivo
+  estratificar: true        # folds da busca estratificados pelo alvo (src/models/treino.py, `folds`)
+
+preprocessamento:
+  # decisões que precisam de justificativa em docs/decisoes-tecnicas.md
+  imputacao_numerica: mediana      # mediana | media
+  imputacao_categorica: constante  # constante ("ignorado") | moda — ver docs/decisoes-tecnicas.md
+  escalonamento: standard          # standard | minmax | none
+  one_hot_min_frequency: 5
+  idade_splines: {nos: 5, grau: 3} # curva em U da idade da mãe (figura 3 da EDA)
+  historico_teto:                  # percentil 99 no desenvolvimento; acima vira "N+" (figura 5 da EDA)
+    QTDGESTANT: 6
+    QTDPARTNOR: 5
+    QTDPARTCES: 2
+    QTDFILVIVO: 5
+    QTDFILMORT: 2
+
+validacao:                         # E5: CV aninhada e repetida no desenvolvimento (src/evaluation/validacao.py)
+  esquema: stratified-k-fold       # o único implementado; justificativa em docs/decisoes-tecnicas.md
+  n_splits: 3                      # folds externos por repetição
+  n_repeats: 5                     # 5 repetições × 3 folds = 15 medidas pareadas por modelo (RQ-EST-01)
+  cv_interna: 3                    # busca de hiperparâmetros refeita no treino de cada fold externo
+  grades:                          # vizinhança dos escolhidos da E4: candidatos a menos de um desvio do melhor
+    logistica: {C: [0.1, 1.0, 10.0]}                         # class_weight fixo (null): mudou ≤ 0,00013 na E4
+    arvore: {max_depth: [12, 16], min_samples_leaf: [500, 1000]}       # os 4 melhores da 3ª busca
+    boosting: {learning_rate: [0.025, 0.05], max_leaf_nodes: [7, 15]}  # 4 dos 5 melhores da 2ª busca
+  recall_alvo: 0.70                # limiar c: o maior limiar com recall ≥ 0,70 nas predições fora do fold
+
+modelos:                           # uma função build_*() por família em src/models/familias.py
+  baseline:                        # preditor trivial: probabilidade = prevalência do treino (RQ-FOR-03)
+    familia: trivial
+    parametros: {strategy: prior}
+    grade: {}
+  logistica:                       # referência interpretável (RQ-MOD-04)
+    familia: linear
+    parametros: {max_iter: 2000}
+    grade:                         # 2ª busca: C = 10 acrescentado (1ª busca escolheu C = 1, a borda)
+      C: [0.01, 0.1, 1.0, 10.0]
+      class_weight: [null, balanced]
+  arvore:
+    familia: árvore de decisão
+    parametros: {}
+    grade:                         # 3ª busca: a 2ª escolheu profundidade 12 e folha 500, as maiores; árvore
+      max_depth: [8, 12, 16, 20]   # mais funda só ajuda com folha maior, então a grade cresce nas duas
+      min_samples_leaf: [100, 500, 1000, 2000]
+  boosting:
+    familia: ensemble (gradient boosting)
+    parametros: {max_iter: 1000, early_stopping: true, validation_fraction: 0.1, n_iter_no_change: 20,
+                 l2_regularization: 1.0}   # L2 0 x 1 na 1ª busca: diferença de 0,0002, abaixo do desvio entre folds
+    grade:                         # 2ª busca: bordas da 1ª (lr 0,05 e 15 folhas eram os menores valores)
+      learning_rate: [0.025, 0.05, 0.1]
+      max_leaf_nodes: [7, 15, 31]
+
+descartados:                       # triagem no fold 1, fora da comparação (src/models/descartados.py)
+  random_forest:
+    familia: ensemble (bagging)
+    parametros: {n_estimators: 200, max_features: sqrt, n_jobs: -1}
+    grade:
+      min_samples_leaf: [50, 200]
+  knn:
+    familia: distância (k-NN)
+    parametros: {n_jobs: -1}       # pré-processamento da busca: numéricas padronizadas, categorias em 0/1
+    grade:
+      n_neighbors: [50, 200, 800, 3200]   # 1ª triagem parou em 800, a borda, com a PR-AUC subindo
+
+busca:
+  metodo: grid                     # busca em grade dentro de CV estratificada no desenvolvimento
+  cv_interna: 3
+  scoring: average_precision       # métrica de escolha dos hiperparâmetros (PR-AUC)
+  metricas_secundarias: [roc_auc, neg_brier_score]
+  n_jobs: 1                        # sequencial: cada ajuste chega a ~1,2 GB (medido); com 8 GB de RAM,
+                                   # dois em paralelo levaram a máquina ao swap. O boosting já usa os núcleos.
+
+saidas:
+  tabelas: reports/tables/
+  figuras: reports/figures/
+  ambiente: reports/environment.json
+  runs: experiments/runs.csv
+
+teste_estatistico:                 # E5 (src/evaluation/estatistica.py); decidido antes de ver os resultados
+  global: friedman                 # 4 modelos, 15 folds pareados
+  pares: wilcoxon                  # pós-teste par a par (bilateral), com a diferença média e IC corrigido
+  correcao: holm                   # 6 pares
+  alpha: 0.05
+  ordem_simplicidade: [logistica, arvore, boosting]   # do mais simples ao mais complexo
+  # modelo final: o mais simples cuja diferença para o de maior PR-AUC média não se sustenta
+  # (Wilcoxon com Holm não significativo OU IC 95% corrigido da diferença contendo zero)
+
+teste_final:                       # 2024, aberto uma única vez (src/evaluation/teste_final.py)
+  bootstrap: 10000                 # reamostragens para os IC 95% no teste
+  celula_minima: 10                # nenhuma contagem publicada por subgrupo abaixo de 10 (grupos pequenos são juntados)
+
+reproducao:                        # E6, RQ-REP-03: tolerância de uma reprodução noutra máquina (src/reproducao.py), declarada antes
+  metricas: 0.0005                 # PR-AUC e ROC-AUC (busca, CV aninhada e teste); a sonda Linux x macOS variou na 6ª casa
+  brier: 0.00002                   # Brier no teste: menos da metade da menor meia-largura de IC do Brier na CV (0,00004)
+  limiar: 0.0005                   # limiar c refeito (a sonda variou na 5ª casa); menor meia-largura de IC na CV: 0,0017 (logística)
+  taxas: 0.005                     # recall, precisão e sinalizados no limiar, no teste
+
+interpretacao:                     # E6, RQ-INT-01 (src/evaluation/interpretacao.py), no teste de 2024, sem mudar decisão
+  repeticoes: 10                   # permutações por coluna na importância
+  doadores: 500                    # registros do desenvolvimento usados para medir o efeito de cada coluna nos 3 erros
+  vizinhos: 1000                   # registros de 2024 de risco mais próximo de cada erro (baixo peso observado entre eles)
