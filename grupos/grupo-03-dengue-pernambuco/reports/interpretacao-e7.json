@@ -1,0 +1,355 @@
+{
+  "generated_at": "2026-12-06T21:14:58.530734+00:00",
+  "source_sha256_lf": "f43ab53ac614d515e72f422cd072d9bc751d07e818ec39189f2c6e66dd45d56a",
+  "development_sha256": "a1bca74db201aa29d1b3b3d52e5c7690b20a0ac86a4afb3d3de21f1a474126d0",
+  "folds_hash": "266592453ff16a040e45a0f5bd1a9ea353e3bdc61784100548b39d044a32f770",
+  "scope": "somente desenvolvimento (50 folds OOF); teste temporal 2024 permanece fechado",
+  "lgpd_min_cell": 20,
+  "diagnostic_threshold": 0.5,
+  "models_analyzed": [
+    "arvore",
+    "logistica"
+  ],
+  "n_development": 82609,
+  "n_positives": 116,
+  "n_incomplete_profiles": 10020,
+  "subgroups_suppressed": 0,
+  "feature_importance": [
+    {
+      "modelo": "arvore",
+      "atributo": "dias_sintomas",
+      "rotulo": "Dias desde sintomas",
+      "queda_ap_media": 0.0012224774,
+      "queda_ap_desvio": 0.0011251316,
+      "folds_positivos": 46
+    },
+    {
+      "modelo": "arvore",
+      "atributo": "idade_anos",
+      "rotulo": "Idade (anos)",
+      "queda_ap_media": 0.0008777988,
+      "queda_ap_desvio": 0.0010505369,
+      "folds_positivos": 44
+    },
+    {
+      "modelo": "arvore",
+      "atributo": "mes_notificacao",
+      "rotulo": "Mês da notificação",
+      "queda_ap_media": 0.0001143806,
+      "queda_ap_desvio": 0.0006882706,
+      "folds_positivos": 24
+    },
+    {
+      "modelo": "arvore",
+      "atributo": "gestacao",
+      "rotulo": "Situação gestacional",
+      "queda_ap_media": -1.77458e-05,
+      "queda_ap_desvio": 0.0004227157,
+      "folds_positivos": 29
+    },
+    {
+      "modelo": "arvore",
+      "atributo": "sexo",
+      "rotulo": "Sexo",
+      "queda_ap_media": -2.46931e-05,
+      "queda_ap_desvio": 0.0002257866,
+      "folds_positivos": 12
+    },
+    {
+      "modelo": "logistica",
+      "atributo": "idade_anos",
+      "rotulo": "Idade (anos)",
+      "queda_ap_media": 0.0003030663,
+      "queda_ap_desvio": 0.000824427,
+      "folds_positivos": 42
+    },
+    {
+      "modelo": "logistica",
+      "atributo": "gestacao",
+      "rotulo": "Situação gestacional",
+      "queda_ap_media": 0.0002472707,
+      "queda_ap_desvio": 0.0011229484,
+      "folds_positivos": 38
+    },
+    {
+      "modelo": "logistica",
+      "atributo": "sexo",
+      "rotulo": "Sexo",
+      "queda_ap_media": 4.75486e-05,
+      "queda_ap_desvio": 0.0004343733,
+      "folds_positivos": 24
+    },
+    {
+      "modelo": "logistica",
+      "atributo": "dias_sintomas",
+      "rotulo": "Dias desde sintomas",
+      "queda_ap_media": 2.48615e-05,
+      "queda_ap_desvio": 0.0022812967,
+      "folds_positivos": 44
+    },
+    {
+      "modelo": "logistica",
+      "atributo": "mes_notificacao",
+      "rotulo": "Mês da notificação",
+      "queda_ap_media": -0.0003495854,
+      "queda_ap_desvio": 0.0016160434,
+      "folds_positivos": 19
+    }
+  ],
+  "subgroups": [
+    {
+      "dimensao": "Sexo",
+      "subgrupo": "Feminino",
+      "n": 45349,
+      "suprimido_lgpd": false,
+      "positivos": 50,
+      "prevalencia_pct": 0.1102560145,
+      "ap_arvore": 0.0040026945,
+      "recall_arvore_05": 0.406,
+      "alertas_arvore_05": 0.2591236852,
+      "ap_logistica": 0.0022971387,
+      "recall_logistica_05": 0.506,
+      "alertas_logistica_05": 0.2470771131
+    },
+    {
+      "dimensao": "Sexo",
+      "subgrupo": "Masculino",
+      "n": 37187,
+      "suprimido_lgpd": false,
+      "positivos": 66,
+      "prevalencia_pct": 0.1774813779,
+      "ap_arvore": 0.0026640478,
+      "recall_arvore_05": 0.5848484848,
+      "alertas_arvore_05": 0.4002393309,
+      "ap_logistica": 0.0024578399,
+      "recall_logistica_05": 0.6893939394,
+      "alertas_logistica_05": 0.6477344233
+    },
+    {
+      "dimensao": "Sexo",
+      "subgrupo": "Ignorado/Branco",
+      "n": 73,
+      "suprimido_lgpd": false,
+      "positivos": 0,
+      "prevalencia_pct": 0.0,
+      "ap_arvore": null,
+      "recall_arvore_05": null,
+      "alertas_arvore_05": 0.2273972603,
+      "ap_logistica": null,
+      "recall_logistica_05": null,
+      "alertas_logistica_05": 0.0136986301
+    },
+    {
+      "dimensao": "Faixa etária",
+      "subgrupo": "0–14 anos",
+      "n": 22236,
+      "suprimido_lgpd": false,
+      "positivos": 61,
+      "prevalencia_pct": 0.2743299155,
+      "ap_arvore": 0.004634315,
+      "recall_arvore_05": 0.7278688525,
+      "alertas_arvore_05": 0.7266954488,
+      "ap_logistica": 0.0035313052,
+      "recall_logistica_05": 0.8721311475,
+      "alertas_logistica_05": 0.7967170354
+    },
+    {
+      "dimensao": "Faixa etária",
+      "subgrupo": "15–29 anos",
+      "n": 24170,
+      "suprimido_lgpd": false,
+      "positivos": 21,
+      "prevalencia_pct": 0.0868845676,
+      "ap_arvore": 0.0009892882,
+      "recall_arvore_05": 0.2,
+      "alertas_arvore_05": 0.1709805544,
+      "ap_logistica": 0.0009816518,
+      "recall_logistica_05": 0.4142857143,
+      "alertas_logistica_05": 0.4162101779
+    },
+    {
+      "dimensao": "Faixa etária",
+      "subgrupo": "30–49 anos",
+      "n": 24142,
+      "suprimido_lgpd": false,
+      "positivos": 22,
+      "prevalencia_pct": 0.0911274957,
+      "ap_arvore": 0.001267659,
+      "recall_arvore_05": 0.2863636364,
+      "alertas_arvore_05": 0.1734694723,
+      "ap_logistica": 0.0012863521,
+      "recall_logistica_05": 0.3318181818,
+      "alertas_logistica_05": 0.2521994864
+    },
+    {
+      "dimensao": "Faixa etária",
+      "subgrupo": "50–64 anos",
+      "n": 8652,
+      "suprimido_lgpd": false,
+      "positivos": 8,
+      "prevalencia_pct": 0.0924641701,
+      "ap_arvore": 0.0010526484,
+      "recall_arvore_05": 0.1375,
+      "alertas_arvore_05": 0.1757512714,
+      "ap_logistica": 0.0014234883,
+      "recall_logistica_05": 0.1125,
+      "alertas_logistica_05": 0.1352750809
+    },
+    {
+      "dimensao": "Faixa etária",
+      "subgrupo": "65+ anos",
+      "n": 3375,
+      "suprimido_lgpd": false,
+      "positivos": 4,
+      "prevalencia_pct": 0.1185185185,
+      "ap_arvore": 0.0074398496,
+      "recall_arvore_05": 0.725,
+      "alertas_arvore_05": 0.1910222222,
+      "ap_logistica": 0.0049083311,
+      "recall_logistica_05": 0.175,
+      "alertas_logistica_05": 0.076562963
+    },
+    {
+      "dimensao": "Faixa etária",
+      "subgrupo": "Idade ausente",
+      "n": 34,
+      "suprimido_lgpd": false,
+      "positivos": 0,
+      "prevalencia_pct": 0.0,
+      "ap_arvore": null,
+      "recall_arvore_05": null,
+      "alertas_arvore_05": 0.1970588235,
+      "ap_logistica": null,
+      "recall_logistica_05": null,
+      "alertas_logistica_05": 0.0
+    },
+    {
+      "dimensao": "Raça/cor",
+      "subgrupo": "Parda",
+      "n": 49644,
+      "suprimido_lgpd": false,
+      "positivos": 66,
+      "prevalencia_pct": 0.1329465796,
+      "ap_arvore": 0.0026540306,
+      "recall_arvore_05": 0.5166666667,
+      "alertas_arvore_05": 0.3266537749,
+      "ap_logistica": 0.002092522,
+      "recall_logistica_05": 0.6242424242,
+      "alertas_logistica_05": 0.4401579244
+    },
+    {
+      "dimensao": "Raça/cor",
+      "subgrupo": "Branca",
+      "n": 8243,
+      "suprimido_lgpd": false,
+      "positivos": 26,
+      "prevalencia_pct": 0.3154191435,
+      "ap_arvore": 0.0079703351,
+      "recall_arvore_05": 0.4076923077,
+      "alertas_arvore_05": 0.3138905738,
+      "ap_logistica": 0.0049788846,
+      "recall_logistica_05": 0.5423076923,
+      "alertas_logistica_05": 0.4361276234
+    },
+    {
+      "dimensao": "Raça/cor",
+      "subgrupo": "Preta",
+      "n": 1526,
+      "suprimido_lgpd": false,
+      "positivos": 4,
+      "prevalencia_pct": 0.2621231979,
+      "ap_arvore": 0.0693209865,
+      "recall_arvore_05": 0.475,
+      "alertas_arvore_05": 0.2448885976,
+      "ap_logistica": 0.008402716,
+      "recall_logistica_05": 0.45,
+      "alertas_logistica_05": 0.3680209699
+    },
+    {
+      "dimensao": "Raça/cor",
+      "subgrupo": "Amarela",
+      "n": 353,
+      "suprimido_lgpd": false,
+      "positivos": 1,
+      "prevalencia_pct": 0.283286119,
+      "ap_arvore": 0.0124433509,
+      "recall_arvore_05": 0.4,
+      "alertas_arvore_05": 0.2898016997,
+      "ap_logistica": 0.0316668511,
+      "recall_logistica_05": 1.0,
+      "alertas_logistica_05": 0.3934844193
+    },
+    {
+      "dimensao": "Raça/cor",
+      "subgrupo": "Indígena",
+      "n": 423,
+      "suprimido_lgpd": false,
+      "positivos": 0,
+      "prevalencia_pct": 0.0,
+      "ap_arvore": null,
+      "recall_arvore_05": null,
+      "alertas_arvore_05": 0.3,
+      "ap_logistica": null,
+      "recall_logistica_05": null,
+      "alertas_logistica_05": 0.4553191489
+    },
+    {
+      "dimensao": "Raça/cor",
+      "subgrupo": "Ignorado/Branco",
+      "n": 22420,
+      "suprimido_lgpd": false,
+      "positivos": 19,
+      "prevalencia_pct": 0.0847457627,
+      "ap_arvore": 0.0036420401,
+      "recall_arvore_05": 0.6263157895,
+      "alertas_arvore_05": 0.3231311329,
+      "ap_logistica": 0.0024762716,
+      "recall_logistica_05": 0.6684210526,
+      "alertas_logistica_05": 0.3993621766
+    }
+  ],
+  "error_patterns": [
+    {
+      "padrao_erro": "1. Falsos positivos (sobrecarga de alertas)",
+      "modelo": "Árvore de decisão",
+      "contagem_media_rep": 26592.4,
+      "taxa_pct": 32.2359472925,
+      "perfil_agregado": "Mediana de idade 11.5 anos; 8.1% com >=50 anos"
+    },
+    {
+      "padrao_erro": "2. Falsos negativos (hospitalizações perdidas)",
+      "modelo": "Árvore de decisão",
+      "contagem_media_rep": 57.1,
+      "taxa_pct": 49.224137931,
+      "perfil_agregado": "Mediana de idade 24.0 anos (vs. 26,0 anos na coorte)"
+    },
+    {
+      "padrao_erro": "3. Episódios com atributos ausentes/ruidosos",
+      "modelo": "Árvore de decisão",
+      "contagem_media_rep": 10020.0,
+      "taxa_pct": 66.6666666667,
+      "perfil_agregado": "Alertas 10.5% (vs. 35.3% completos); FNR 66.7% vs. 48.8%"
+    },
+    {
+      "padrao_erro": "1. Falsos positivos (sobrecarga de alertas)",
+      "modelo": "Regressão logística",
+      "contagem_media_rep": 35222.2,
+      "taxa_pct": 42.6971985502,
+      "perfil_agregado": "Mediana de idade 14.4 anos; 4.1% com >=50 anos"
+    },
+    {
+      "padrao_erro": "2. Falsos negativos (hospitalizações perdidas)",
+      "modelo": "Regressão logística",
+      "contagem_media_rep": 45.2,
+      "taxa_pct": 38.9655172414,
+      "perfil_agregado": "Mediana de idade 35.2 anos (vs. 26,0 anos na coorte)"
+    },
+    {
+      "padrao_erro": "3. Episódios com atributos ausentes/ruidosos",
+      "modelo": "Regressão logística",
+      "contagem_media_rep": 10020.0,
+      "taxa_pct": 100.0,
+      "perfil_agregado": "Alertas 2.6% (vs. 48.3% completos); FNR 100.0% vs. 37.3%"
+    }
+  ]
+}

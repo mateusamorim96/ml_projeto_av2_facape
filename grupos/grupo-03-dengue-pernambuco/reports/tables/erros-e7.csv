@@ -1,0 +1,7 @@
+padrao_erro,modelo,contagem_media_rep,taxa_pct,perfil_agregado
+1. Falsos positivos (sobrecarga de alertas),Árvore de decisão,26592.4,32.23594729249754,Mediana de idade 11.5 anos; 8.1% com >=50 anos
+2. Falsos negativos (hospitalizações perdidas),Árvore de decisão,57.1,49.224137931034484,"Mediana de idade 24.0 anos (vs. 26,0 anos na coorte)"
+3. Episódios com atributos ausentes/ruidosos,Árvore de decisão,10020.0,66.66666666666666,Alertas 10.5% (vs. 35.3% completos); FNR 66.7% vs. 48.8%
+1. Falsos positivos (sobrecarga de alertas),Regressão logística,35222.2,42.69719855018001,Mediana de idade 14.4 anos; 4.1% com >=50 anos
+2. Falsos negativos (hospitalizações perdidas),Regressão logística,45.2,38.96551724137931,"Mediana de idade 35.2 anos (vs. 26,0 anos na coorte)"
+3. Episódios com atributos ausentes/ruidosos,Regressão logística,10020.0,100.0,Alertas 2.6% (vs. 48.3% completos); FNR 100.0% vs. 37.3%
