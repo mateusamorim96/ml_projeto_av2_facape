@@ -1,0 +1,5 @@
+modelo,rank_medio
+baseline,3.98
+logistica,1.98
+arvore,1.44
+naive_bayes,2.6

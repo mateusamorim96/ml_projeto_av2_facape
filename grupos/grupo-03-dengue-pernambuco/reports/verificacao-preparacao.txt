@@ -1,0 +1,14 @@
+test_cohort_reproduces_e2 (__main__.PreparationTests.test_cohort_reproduces_e2) ... ok
+test_configured_cutoff_controls_split_and_eda (__main__.PreparationTests.test_configured_cutoff_controls_split_and_eda) ... ok
+test_frozen_partition_rejects_silent_change (__main__.PreparationTests.test_frozen_partition_rejects_silent_change) ... ok
+test_imputation_learns_fold_training_only (__main__.PreparationTests.test_imputation_learns_fold_training_only) ... ok
+test_shared_folds_keep_duplicates_together_and_cover_development (__main__.PreparationTests.test_shared_folds_keep_duplicates_together_and_cover_development) ... ok
+test_source_hash_is_stable_across_line_endings (__main__.PreparationTests.test_source_hash_is_stable_across_line_endings) ... ok
+test_target_and_outcome_fields_cannot_enter_x (__main__.PreparationTests.test_target_and_outcome_fields_cannot_enter_x) ... ok
+test_temporal_boundary_and_label_availability (__main__.PreparationTests.test_temporal_boundary_and_label_availability) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 7.684s
+
+OK
+

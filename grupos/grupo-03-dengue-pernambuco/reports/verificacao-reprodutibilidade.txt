@@ -1,0 +1,14 @@
+test_config_enables_e6_and_keeps_holdout_closed (__main__.ReproducibilityTests.test_config_enables_e6_and_keeps_holdout_closed) ... ok
+test_dockerfile_pins_digest_and_runs_pipeline (__main__.ReproducibilityTests.test_dockerfile_pins_digest_and_runs_pipeline) ... ok
+test_environment_json_matches_requirements_and_seed (__main__.ReproducibilityTests.test_environment_json_matches_requirements_and_seed) ... ok
+test_makefile_uses_correct_validator_relative_path (__main__.ReproducibilityTests.test_makefile_uses_correct_validator_relative_path) ... ok
+test_provenance_rejects_sources_changed_after_build (__main__.ReproducibilityTests.test_provenance_rejects_sources_changed_after_build) ... ok
+test_requirements_are_100_percent_pinned (__main__.ReproducibilityTests.test_requirements_are_100_percent_pinned) ... ok
+test_revision_helpers_work_without_git_binary (__main__.ReproducibilityTests.test_revision_helpers_work_without_git_binary) ... ok
+test_source_fingerprint_changes_when_code_changes (__main__.ReproducibilityTests.test_source_fingerprint_changes_when_code_changes) ... ok
+test_source_fingerprint_is_stable_across_line_endings (__main__.ReproducibilityTests.test_source_fingerprint_is_stable_across_line_endings) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.116s
+
+OK

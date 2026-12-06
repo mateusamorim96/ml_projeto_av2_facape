@@ -1,0 +1,8 @@
+test_frozen_groups_preserved_in_all_folds (__main__.SensitivityTests.test_frozen_groups_preserved_in_all_folds) ... ok
+test_one_representative_per_group_with_same_labels (__main__.SensitivityTests.test_one_representative_per_group_with_same_labels) ... ok
+test_sensitivity_does_not_open_holdout_or_whole_cohort (__main__.SensitivityTests.test_sensitivity_does_not_open_holdout_or_whole_cohort) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 10.170s
+
+OK

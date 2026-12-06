@@ -1,0 +1,10 @@
+test_all_tables_and_figures_come_from_scripts (__main__.ArticleE7Tests.test_all_tables_and_figures_come_from_scripts) ... ok
+test_artigo_has_imrad_and_reproducibility_statement (__main__.ArticleE7Tests.test_artigo_has_imrad_and_reproducibility_statement) ... ok
+test_generated_tex_tables_match_script_output (__main__.ArticleE7Tests.test_generated_tex_tables_match_script_output) ... ok
+test_referencias_bib_has_at_least_eight_entries (__main__.ArticleE7Tests.test_referencias_bib_has_at_least_eight_entries) ... ok
+test_subgroups_and_errors_respect_lgpd_and_closed_holdout (__main__.ArticleE7Tests.test_subgroups_and_errors_respect_lgpd_and_closed_holdout) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.045s
+
+OK

@@ -1,0 +1,68 @@
+[
+  {
+    "branch": "grupo-03/entrega-e1",
+    "commit": "cf073a21cb58aa695e5a492edc7cda119f120295",
+    "raw_tracked": [],
+    "files_over_20mb": [],
+    "validator_exit": 0,
+    "validator_output": "grupo: grupo-03-dengue-pernambuco\npasta: grupos\\grupo-03-dengue-pernambuco\nentrega: E1\n\nAVISO (4):\n  - Dockerfile sem digest em FROM (python:3.11-slim); recomendado para reprodutibilidade\n  - placeholder em grupo-03-dengue-pernambuco\\configs\\base.yaml: preencher\n  - placeholder em grupo-03-dengue-pernambuco\\docs\\decisoes-tecnicas.md: preencher\n  - placeholder em grupo-03-dengue-pernambuco\\docs\\dicionario-de-dados.md: preencher\n\nRESULTADO: APROVADO\n"
+  },
+  {
+    "branch": "grupo-03/entrega-e2",
+    "commit": "5864e50993074121243f28cb4712554de37724b0",
+    "raw_tracked": [],
+    "files_over_20mb": [],
+    "validator_exit": 0,
+    "validator_output": "grupo: grupo-03-dengue-pernambuco\npasta: grupos\\grupo-03-dengue-pernambuco\nentrega: E2\n\nAVISO (3):\n  - Dockerfile sem digest em FROM (python:3.11-slim); recomendado para reprodutibilidade\n  - placeholder em grupo-03-dengue-pernambuco\\configs\\base.yaml: preencher\n  - placeholder em grupo-03-dengue-pernambuco\\docs\\decisoes-tecnicas.md: preencher\n\nRESULTADO: APROVADO\n",
+    "e2_tables_match": true
+  },
+  {
+    "branch": "grupo-03/entrega-e3",
+    "commit": "79aa662954cdda99d9e195157e50299796b60181",
+    "raw_tracked": [],
+    "files_over_20mb": [],
+    "validator_exit": 0,
+    "validator_output": "grupo: grupo-03-dengue-pernambuco\npasta: grupos\\grupo-03-dengue-pernambuco\nentrega: E3\n\nAVISO (1):\n  - Dockerfile sem digest em FROM (python:3.11-slim); recomendado para reprodutibilidade\n\nRESULTADO: APROVADO\n",
+    "e2_tables_match": true,
+    "notebook": {
+      "code_cells": 7,
+      "all_executed": true,
+      "png_outputs": 5,
+      "errors": 0
+    }
+  },
+  {
+    "branch": "grupo-03/entrega-e4",
+    "commit": "383dbeeecc3eaa59f4252bebc570b90bec6c0f0f",
+    "raw_tracked": [],
+    "files_over_20mb": [],
+    "validator_exit": 0,
+    "validator_output": "grupo: grupo-03-dengue-pernambuco\npasta: grupos\\grupo-03-dengue-pernambuco\nentrega: E4\n\nAVISO (1):\n  - Dockerfile sem digest em FROM (python:3.11-slim); recomendado para reprodutibilidade\n\nRESULTADO: APROVADO\n",
+    "e2_tables_match": true,
+    "notebook": {
+      "code_cells": 7,
+      "all_executed": true,
+      "png_outputs": 5,
+      "errors": 0
+    },
+    "e4_tables_match_runs": true,
+    "evaluations": 200
+  },
+  {
+    "branch": "grupo-03/entrega-e5",
+    "commit": "fb3a62ddb716e48687c3b56b29d26eae696e4509",
+    "raw_tracked": [],
+    "files_over_20mb": [],
+    "validator_exit": 0,
+    "validator_output": "grupo: grupo-03-dengue-pernambuco\npasta: grupos\\grupo-03-dengue-pernambuco\nentrega: E5\n\nAVISO (1):\n  - Dockerfile sem digest em FROM (python:3.11-slim); recomendado para reprodutibilidade\n\nRESULTADO: APROVADO\n",
+    "e2_tables_match": true,
+    "notebook": {
+      "code_cells": 7,
+      "all_executed": true,
+      "png_outputs": 5,
+      "errors": 0
+    },
+    "e4_tables_match_runs": true,
+    "evaluations": 200
+  }
+]

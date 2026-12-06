@@ -1,0 +1,8 @@
+grupo: grupo-03-dengue-pernambuco
+pasta: grupos\grupo-03-dengue-pernambuco
+entrega: E5
+
+AVISO (1):
+  - Dockerfile sem digest em FROM (python:3.11-slim); recomendado para reprodutibilidade
+
+RESULTADO: APROVADO

@@ -1,0 +1,14 @@
+{
+  "id": "4d5e5d44-58a8-4d67-b8aa-4ef1e4b00a1c",
+  "name": "arboviroses-dengue",
+  "title": "Sinan/Dengue",
+  "isopen": true,
+  "license_id": "cc-by",
+  "license_title": "Creative Commons Atribuição",
+  "license_url": "http://www.opendefinition.org/licenses/cc-by",
+  "metadata_modified": "2026-11-28T10:22:51.321852",
+  "source_url": "https://dadosabertos.saude.gov.br/dataset/arboviroses-dengue",
+  "extracted_from": "HTML: script __NEXT_DATA__, props.pageProps",
+  "catalog_html_sha256": "c942b8666449387f69d40e5c39744cff3cb4be8026a295cc4b5f0673ee9c5622",
+  "access_date": "2026-12-01"
+}

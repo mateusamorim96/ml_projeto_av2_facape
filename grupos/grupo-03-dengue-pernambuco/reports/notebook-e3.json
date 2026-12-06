@@ -1,0 +1,20 @@
+{
+  "notebook": "notebooks/01-eda-dengue-pernambuco.ipynb",
+  "notebook_sha256": "159df45854a035878e22c0d6c6585ba279d25d430568bcf5d9688a5b71c2e13d",
+  "runner_sha256": "75fa1aab2862edfc9eeebc449501ac53ffe50aa74fef3e4d550928643299f3f5",
+  "python": "3.12.1",
+  "code_cells_executed": 7,
+  "execution_counts": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "png_outputs": 5,
+  "error_outputs": 0,
+  "kernel_execution": true,
+  "data_scope": "somente desenvolvimento; SHA-256 do CSV conferido"
+}

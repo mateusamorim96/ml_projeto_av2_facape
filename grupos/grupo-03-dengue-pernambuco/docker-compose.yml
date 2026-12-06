@@ -1,0 +1,25 @@
+# Comando rastreavel: `python scripts/docker-e6.py compose`
+# Volumes gerenciados pelo Docker mantêm o cache fora da árvore do repositório.
+services:
+  pipeline:
+    build:
+      context: .
+      args:
+        GIT_COMMIT: ${GIT_COMMIT:?Use python scripts/docker-e6.py compose}
+        GIT_DIRTY: ${GIT_DIRTY:?Use python scripts/docker-e6.py compose}
+    image: grupo-03-dengue-pernambuco:local
+    environment:
+      SEED: "42"
+      PYTHONHASHSEED: "42"
+      MPLBACKEND: "Agg"
+    volumes:
+      - g03-raw-cache:/app/data/raw
+      - g03-processed-cache:/app/data/processed
+      - type: bind
+        source: ${G03_OUTPUT_DIR:-./outputs/compose}
+        target: /outputs
+    command: ["python", "-m", "src.pipeline", "--config", "configs/base.yaml", "--output-root", "/outputs"]
+
+volumes:
+  g03-raw-cache:
+  g03-processed-cache:
