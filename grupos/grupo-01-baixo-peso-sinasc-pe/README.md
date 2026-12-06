@@ -177,8 +177,9 @@ make slides     # slides/apresentacao.pdf
   `avaliacao`). Nas execuções seguintes, a leitura usa o cache em `data/processed/`.
   **Em Docker** (máquina virtual com 6 CPUs e 6 GB), a reprodução completa levou
   cerca de 4 h 30 min de execução (5 h 53 min de relógio, com cerca de 80 min do
-  computador em repouso, o que pausa a máquina virtual); uma segunda, num clone
-  limpo na E8, levou 5 h 07 min sem repouso. No macOS,
+  computador em repouso, o que pausa a máquina virtual); duas outras, em clones
+  limpos na E8, levaram 5 h 07 min e 2 h 57 min sem repouso (a segunda, da
+  tag `v1.0-entrega`, com a imagem construída do zero, é a do vídeo da demonstração). No macOS,
   `caffeinate -ims make docker` impede o repouso (com a tampa aberta e na tomada).
 - **Saídas:** `data/processed/` (conjuntos de desenvolvimento e teste, fora do
   Git), `reports/tables/`, `reports/figures/`, `reports/environment.json` (ambiente
@@ -294,7 +295,8 @@ Busca em grade com CV estratificada de 3 folds no desenvolvimento (mesmos folds 
 - **Uso de IA generativa:** Claude Code (Anthropic) foi usado para pesquisar as
   fontes de dados, escrever o código (`src/`, `Dockerfile`, `docker-compose.yml`),
   gerar as figuras e redigir a proposta, o dicionário de dados, as decisões
-  técnicas, o notebook, este README, o artigo, os slides e o roteiro da apresentação. Os números citados são calculados pelos
+  técnicas, o notebook, este README, o artigo, os slides e o roteiro da apresentação, e para montar o vídeo da demonstração
+  a partir do log real da execução. Os números citados são calculados pelos
   scripts a partir dos arquivos originais do DATASUS e entram nos documentos como
   blocos gerados; as frases escritas à mão com números foram conferidas por
   checagens automáticas independentes (scipy e scikit-learn direto), e o pipeline
@@ -338,6 +340,7 @@ grupo-01-baixo-peso-sinasc-pe/
 │   ├── environment.json      ← versões, plataforma e commit da última execução
 │   └── environment-docker.json ← o mesmo, da reprodução em Docker (Linux arm64)
 ├── article/                  ← artigo.tex (modelo da SBC), referencias.bib, artigo.pdf (E7)
-├── slides/                   ← apresentacao.tex (Beamer) e apresentacao.pdf, 11 slides (E7)
+├── slides/                   ← apresentacao.tex (Beamer) e apresentacao.pdf, 11 slides (E7);
+│                               demo-docker-run.mp4, vídeo de 30 s do docker run (E8)
 └── docs/                     ← proposta, dicionário de dados, decisões técnicas, roteiro da apresentação
 ```
