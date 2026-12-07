@@ -1,0 +1,105 @@
+name: Reprodução dos modelos
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  baselines:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir imagem e executar baselines
+        run: |
+          mkdir -p reports
+          docker build --build-arg "GIT_COMMIT=$GITHUB_SHA" -t projeto-ml .
+          docker run --rm -v "$PWD/reports:/app/reports" projeto-ml \
+            sh -c "make baixar-base && python -m src.executar_baseline"
+      - name: Conferir PR-AUC dos baselines
+        run: |
+          python3 - <<'PY'
+          import csv
+          import math
+          with open('reports/runs.csv', newline='') as arquivo:
+              linhas = {linha['model']: float(linha['pr_auc']) for linha in csv.DictReader(arquivo)}
+          for modelo, esperado in {'persistence_t-1': 0.1490, 'majority_class': 0.0785}.items():
+              obtido = linhas[modelo]
+              if not math.isfinite(obtido) or abs(obtido - esperado) > 0.0001:
+                  raise SystemExit(f'{modelo}: PR-AUC {obtido}, esperado {esperado} ± 0.0001')
+              print(f'{modelo}: {obtido:.4f} (esperado {esperado:.4f})')
+          PY
+      - name: Guardar evidências dos baselines
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reproducao-baselines
+          path: |
+            reports/runs.csv
+            reports/environment.json
+          if-no-files-found: warn
+
+  pipeline-completo:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.base_ref == 'main')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir imagem e executar pipeline completo
+        run: |
+          mkdir -p experiments reports
+          docker build --build-arg "GIT_COMMIT=$GITHUB_SHA" -t projeto-ml .
+          docker run --rm \
+            -v "$PWD/experiments:/app/experiments" \
+            -v "$PWD/reports:/app/reports" \
+            projeto-ml
+      - name: Conferir PR-AUC e artefatos
+        run: |
+          python3 - <<'PY'
+          import csv
+          import math
+          from pathlib import Path
+
+          esperados = {'logistic': 0.180, 'random_forest': 0.231, 'gradient_boosting': 0.227}
+          tolerancia = 0.001
+          with open('reports/tables/comparacao_modelos.csv', encoding='utf-8', newline='') as arquivo:
+              linhas = {}
+              for linha in csv.DictReader(arquivo):
+                  modelo = linha['modelo']
+                  if linha['atributos'] == 'completo' and modelo in esperados:
+                      if modelo in linhas:
+                          raise SystemExit(f'{modelo}: resultado duplicado')
+                      linhas[modelo] = float(linha['PR-AUC teste'].replace(',', '.'))
+          for modelo, esperado in esperados.items():
+              if modelo not in linhas:
+                  raise SystemExit(f'{modelo}: resultado ausente')
+              obtido = linhas[modelo]
+              if not math.isfinite(obtido) or abs(obtido - esperado) > tolerancia:
+                  raise SystemExit(f'{modelo}: PR-AUC {obtido}, esperado {esperado} ± {tolerancia}')
+              print(f'{modelo}: {obtido:.3f} (esperado {esperado:.3f})')
+
+          for artefato in [
+              'reports/environment.json',
+              'reports/tables/t15_resumo_modelos.csv',
+              'reports/figures/fig09_ap_t15.png',
+              'reports/figures/fig06_importancia.png',
+              'reports/figures/fig07_subgrupos.png',
+              'reports/figures/fig08_mapa_erros.png',
+          ]:
+              if not Path(artefato).is_file():
+                  raise SystemExit(f'Artefato ausente: {artefato}')
+          print('Todos os artefatos de T14, T15, T16 e environment.json foram gerados.')
+          PY
+      - name: Guardar evidências completas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reproducao-completa
+          path: |
+            reports/environment.json
+            reports/tables/
+            reports/figures/
+            experiments/runs.csv
+          if-no-files-found: warn

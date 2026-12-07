@@ -1,0 +1,11 @@
+# Comando único alternativo: docker compose up --build
+# Equivale a docker build + docker run com os volumes de saída descritos no README.
+services:
+  projeto-ml:
+    build: .
+    image: projeto-ml
+    environment:
+      SEED: "42"
+    volumes:
+      - ./experiments:/app/experiments
+      - ./reports:/app/reports

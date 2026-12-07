@@ -1,0 +1,37 @@
+% Gerada por src/evaluation/gerar_tabelas_artigo.py a partir de comparacao_modelos.csv.
+\begin{table}[htbp]
+\centering
+\small
+\caption{Modelos, hiperparâmetros e desempenho na validação e no teste temporal.}
+\label{tab:comparacao-modelos}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+Modelo & Família & Testados & Escolhidos \\
+\midrule
+Regressão logística & Linear & C : (0,01; 0,1; 1,0; 10,0) & C=0,01 \\
+Random Forest & Árvores (bagging) & N : (200); D : (6; 10; s/ limite); L : (5; 20) & N=200; D=10; L=20 \\
+Gradient Boosting & Boosting & A : (0,05; 0,1); D : (3; 6); I : (200) & A=0,05; D=3; I=200 \\
+\bottomrule
+\end{tabular}%
+}
+\par\smallskip
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Modelo & OSM & AP validação & AP teste & Ganho & ROC-AUC & F1 \\
+\midrule
+Regressão logística & Sim & 0,153 $\pm$ 0,023 & 0,180 & +20,8\% & 0,708 & 0,276 \\
+Random Forest & Sim & 0,202 $\pm$ 0,029 & 0,231 & +55,0\% & 0,785 & 0,293 \\
+\textbf{Gradient Boosting} & Sim & 0,205 $\pm$ 0,028 & 0,227 & +52,3\% & 0,784 & 0,293 \\
+Regressão logística & Não & 0,147 $\pm$ 0,024 & 0,182 & +22,1\% & 0,726 & 0,286 \\
+Random Forest & Não & 0,196 $\pm$ 0,030 & 0,232 & +55,7\% & 0,786 & 0,289 \\
+Gradient Boosting & Não & 0,201 $\pm$ 0,030 & 0,228 & +53,0\% & 0,783 & 0,290 \\
+Persistência & -- & -- & 0,149 & -- & -- & 0,307 \\
+Classe majoritária & -- & -- & 0,079 & -- & -- & 0,000 \\
+\bottomrule
+\end{tabular}%
+}
+\par\smallskip
+{\footnotesize N: árvores; D: profundidade máxima; L: mínimo por folha; A: taxa de aprendizado; I: limite de iterações. Hiperparâmetros iguais com e sem OSM são exibidos uma vez. AP: PR-AUC (precisão média); validação: média $\pm$ desvio-padrão. Ganho relativo à persistência, calculado a partir das APs arredondadas do CSV. ROC-AUC e F1: teste. Negrito: campeão.}
+\end{table}

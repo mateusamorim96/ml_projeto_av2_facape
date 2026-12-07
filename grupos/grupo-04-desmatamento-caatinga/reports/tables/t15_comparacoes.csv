@@ -1,0 +1,7 @@
+modelo_a,modelo_b,delta_cliff,p_nemenyi
+gradient_boosting,logistic,0.3244444444444444,0.0018081443800412877
+gradient_boosting,persistencia,0.5644444444444444,4.817951593238945e-10
+gradient_boosting,random_forest,-0.08,0.8048273603698469
+logistic,persistencia,0.31555555555555553,0.01953271556066749
+logistic,random_forest,-0.3977777777777778,4.0219071492098024e-05
+persistencia,random_forest,-0.6266666666666667,8.170131238216527e-13

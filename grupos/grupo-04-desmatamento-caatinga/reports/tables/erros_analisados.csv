@@ -1,0 +1,4 @@
+cell_id,ano,code_muni,municipio,uf,bloco_espacial,alvo,pct_veg_nativa_t2,focos_t1,focos_5km_t1,chuva_t1_mm,dist_via_principal_km,desmat_acum_t1,alvo_t1,score,sinalizada,caso
+E0314_N8979,2023,2611101,Petrolina,PE,B031_897,0,81.66089965397924,0,6,517.286,6.379660448842929,0.10792254387909467,1,0.9562627265537527,1,Falso positivo (maior score sem desmatamento)
+E0306_N8932,2023,2918407,Juazeiro,BA,B030_893,1,0.0,0,0,554.00543,14.633496810665017,0.0,0,0.027174603044693296,0,Falso negativo (menor score com desmatamento)
+E0313_N9010,2024,2611101,Petrolina,PE,B031_901,0,58.40554592720971,0,0,557.857,3.098626494672442,0.5352417226908344,0,0.7214326604083205,0,Limítrofe (score mais próximo de c)

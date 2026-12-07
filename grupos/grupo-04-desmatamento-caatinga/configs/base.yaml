@@ -1,0 +1,76 @@
+seed: 42
+
+data:
+  path: data/processed/base_celula_ano.parquet
+  use_fake_data: false
+
+  # Identificação e organização
+  group_col: bloco_espacial   # 143 blocos de 10 km (D11); municipio só tem 2 grupos
+  time_col: ano
+  cell_col: cell_id
+  target: alvo
+
+  # Variáveis numéricas reais (identificadores como cell_id, uf, municipio ficam de fora)
+  numeric_features:
+    - pct_veg_nativa_t2
+    - focos_t1
+    - focos_5km_t1
+    - chuva_t1_mm
+    - dist_via_principal_km
+    - desmat_acum_t1
+    - alvo_t1
+
+  # Variáveis categóricas (uf removida: com 2 municípios ela identifica o local)
+  categorical_features: []
+
+split:
+  train_end_year: 2022
+  test_start_year: 2023
+  test_end_year: 2025
+
+cv:
+  n_splits: 5
+  n_repeats: 3                # 5x3 (RQ-EST-01)
+  scoring: average_precision  # PR-AUC
+
+evaluation:
+  bootstrap_reps: 10000
+  jobs: -1
+  report_dir: reports
+
+preprocessing:
+  numeric_impute_strategy: median
+  categorical_impute_strategy: most_frequent
+  scale_numeric: true
+
+model:
+  name: random_forest
+
+  random_forest:
+    n_estimators: 200
+    max_depth: 8
+    min_samples_leaf: 5
+    class_weight: balanced
+    n_jobs: -1
+
+  logistic:
+    C: 1.0
+    class_weight: balanced
+    max_iter: 1000
+
+baseline:
+  lag_col: alvo_t1            # persistência usa a coluna t-1 pronta da base (comentar p/ recalcular por cell_id)
+  missing_lag: zero           # sem t-1 => prevê 0; o nº fica em n_missing_lag no log
+  runs_csv: experiments/runs.csv
+
+fake_data:
+  n_municipios: 60
+  start_year: 2018
+  end_year: 2024
+  missing_rate: 0.08
+
+fake_panel:
+  n_municipios: 20
+  cells_per_municipio: 30
+  start_year: 2016
+  end_year: 2025

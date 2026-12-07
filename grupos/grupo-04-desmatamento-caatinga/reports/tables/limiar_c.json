@@ -1,0 +1,25 @@
+{
+  "campeao": {
+    "modelo": "gradient_boosting",
+    "atributos": "completo",
+    "hiperparametros": {
+      "learning_rate": 0.05,
+      "max_depth": 3,
+      "max_iter": 200
+    }
+  },
+  "criterio": "max F_beta na curva PR das predições OOF do treino (beta=1.0)",
+  "limiar_c": 0.7214388469965457,
+  "validacao_oof": {
+    "precision": 0.24172498581426138,
+    "recall": 0.33720316622691293,
+    "f_beta": 0.2815908339759833
+  },
+  "teste_no_limiar_c": {
+    "precision": 0.216,
+    "recall": 0.45728264960481746,
+    "f1": 0.29340738951943973,
+    "pr_auc": 0.22694674920983823
+  },
+  "regra": "classificar a célula como risco se a probabilidade prevista >= limiar_c"
+}
